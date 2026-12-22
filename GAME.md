@@ -49,6 +49,8 @@ The defensive alignment shown on the left, and the test scenarios behind the TES
 | `js/report.js` | The halftime and final screens: score by quarter and the top players |
 | `js/season.js` | Season rules: schedule, standings and tie-breaks, playoffs, adding up stats. No drawing or saving |
 | `js/season-ui.js`, `js/season-store.js` | The season screens; saving the season and the record of past ones |
+| `js/coverage.js` | Lockdown coverage: who was on each receiver, and whether he was seen as covered |
+| `js/awards.js`, `js/awards-ui.js` | MVP, DMVP and All-Pro: the scoring, and the screen |
 | `js/season-stats.js` | The season's stats screens: any team's players, league leaders, a player's game log |
 | `js/camera.js` | What part of the field is in the picture: closing in after the snap, backing off to show what the player needs |
 | `js/quicksim.js` | Plays a whole game between two computers without drawing it |

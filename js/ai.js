@@ -4,12 +4,12 @@ import { afterKickTag, showBanner } from './game.js';
 import { doDive, doSidestep, mvg, doStiffArm } from './moves.js';
 import { aiError, hurried, launch } from './passing.js';
 import { offCall } from './coaches.js';
+import { look, misread, openness } from './coverage.js';
 import { takeOff } from './defense.js';
 import { crowdReact } from './ambience.js';
 import { addScore, driveOver } from './rules.js';
 import { PLAYS, formationOf, playable } from './playbook.js';
 import {
-  CROWD,
   bulletMax,
   computerKick,
   isRusher,
@@ -128,8 +128,6 @@ const HOLD_EXTRA = 1.0, // extra hold time, up to
   NEED0 = 18, // openness needed at first, px
   NEED_RATE = 3.5, // how fast that relaxes, px/s
   RUSH_EASE = 0.3, // how much a rusher relaxes it
-  CROWD_FEAR = 14, // how much less open a man looks for each extra defender near him, px
-  MISREAD = 0.2, // how far off his judgement of a receiver can be, px for each point of AWR he is short of 100
   PATIENCE = { MEDIUM: 0.8, 'P-ACT': 0.8, DEEP: 1.2 }, // s the most aware quarterback gives the longer routes to develop before he looks at anyone short
   LONG = 8, // yards downfield past which a throw is long, and a risk
   LONG_FEAR = 1.5, // how much more open a man must be for each yard beyond that, px
@@ -160,18 +158,8 @@ function aiQB(dt) {
     const d = Math.hypot(p.x - q.x, p.y - q.y);
     if (d > q.range * 0.97 || d < 22 || p.x < 6 || p.x > W - 6 || p.y < TOP_GOAL) continue;
     const dur = airTime(d);
-    let sep = 1e9,
-      crowd = 0;
-    for (const dd of world.defs) {
-      if (lost(dd)) continue;
-      const away = Math.hypot(dd.x - p.x, dd.y - p.y),
-        run = dd.speed * dur; // how far he can go while the ball is in the air
-      sep = Math.min(sep, away - run * 0.35);
-      if (away - run * 0.6 < CROWD) crowd++; // he can be in the crowd by the time it comes down
-    }
-    sep -= Math.max(0, crowd - 1) * CROWD_FEAR;
-    if (r.aiN === undefined) r.aiN = gauss() * (100 - q.awr) * MISREAD; // he does not read the coverage perfectly: one misread per receiver per play (not a fresh roll every tick, or the best of many rolls always looks open)
-    sep += r.aiN;
+    const sep = openness(p, dur, lost) + misread(q, r); // he does not read the coverage perfectly
+    look(r, p, dur, sep, lost);
     const yd = (G.losY - p.y) / PPY;
     if (longOnly && yd < LONG) continue;
     const back = r.pos === 'RB',

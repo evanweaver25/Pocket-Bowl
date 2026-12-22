@@ -1,4 +1,5 @@
 /* Throwing: aiming, launching, the ball in flight, catches and break-ups. */
+import { MEANT } from './coverage.js';
 import { OB, W, WORLD_H, airTime, clamp, gauss, peakFor } from './constants.js';
 import { endPlay } from './game.js';
 import { movesMode } from './moves.js';
@@ -108,6 +109,7 @@ export function launch(tx, ty, bullet) {
     }
   }
   for (const r of world.recv) r.hunt = null;
+  if (best && bd < MEANT) best.targeted = true; // thrown at, so not locked down (coverage.js)
   for (const d of world.defs) {
     // defenders read the throw too, quicker if they are aware
     d.ballT = d.ballDelay;

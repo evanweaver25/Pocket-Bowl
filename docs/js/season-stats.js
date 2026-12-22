@@ -1,5 +1,6 @@
 /* The season's stats screens: every team's players, the league leaders and one player's game log. They read a `book`, which
    is a season in progress or a finished one from the history. */
+import { lockPct } from './awards.js';
 import { $, el } from './constants.js';
 import { everyone } from './edits.js';
 import { overall } from './overall.js';
@@ -88,7 +89,8 @@ const TABLES = [
       ['SACK', s => n(s, 'sck'), true],
       ['INT', s => n(s, 'int'), true],
       ['PBU', s => n(s, 'brk'), true],
-      ['FF', s => n(s, 'ff'), true]
+      ['FF', s => n(s, 'ff'), true],
+      ['LOCK', (s, games, each, p) => (p.pos === 'CB' && s.cvr ? lockPct(s) + '%' : '-')] // cornerbacks only: it is not reliable for the rest
     ],
     sort: s => n(s, 'tkl') + n(s, 'sck') + n(s, 'int') * 2 + n(s, 'brk')
   },
@@ -165,7 +167,8 @@ const WIDTH = {
   INT: 6.2,
   LNG: 6.2,
   BRK: 6.2,
-  FUM: 6.2
+  FUM: 6.2,
+  LOCK: 8.6
 }; // or 9.4
 const gridOf = cols => cols.map(c => (WIDTH[c[0]] || 9.4) + 'cqh').join(' ');
 
@@ -222,13 +225,20 @@ export function statTables(host, book) {
     .sort((x, y) => t.sort(y.s) - t.sort(x.s));
   for (const { p, s } of listed) {
     const cells = cols.map(([, value, count]) =>
-      perGame && count === true ? per(value(s, games), games) : value(s, games, perGame)
+      perGame && count === true ? per(value(s, games), games) : value(s, games, perGame, p)
     );
     const line = playerRow(b, p, team, 'o', grid, [p.name, overall(p), ...cells]);
     line.dataset.id = p.id;
     box.appendChild(line);
   }
-  host.append(box, el('p', 'small', 'PBU: PASSES BROKEN UP. BRK: TACKLES BROKEN ON RUNS. FF: FUMBLES FORCED.'));
+  host.append(
+    box,
+    el(
+      'p',
+      'small',
+      'PBU: PASSES BROKEN UP. BRK: TACKLES BROKEN ON RUNS. FF: FUMBLES FORCED. LOCK: SHARE OF COVERAGE SNAPS A CORNERBACK LOCKED HIS MAN DOWN.'
+    )
+  );
 }
 
 const defends = (p, team) => TEAMS[team].def.includes(p); // `int` is thrown by a quarterback and caught by a defender
@@ -310,14 +320,14 @@ export function gameLog(host, book) {
           row('o', grid, [
             post ? (roundOf(book, g.week) === FINAL ? 'F' : 'SF') : g.week,
             name(opponent(g, team)),
-            ...cols.map(([, value]) => value(s, 1))
+            ...cols.map(([, value]) => value(s, 1, false, p))
           ])
         );
       }
       const each = ([, value, count]) =>
-        count === true ? per(value(total, games.length), games.length) : value(total, games.length, true);
+        count === true ? per(value(total, games.length), games.length) : value(total, games.length, true, p);
       box.append(
-        row('o mine', grid, ['', 'TOTAL', ...cols.map(([, value]) => value(total, games.length))]),
+        row('o mine', grid, ['', 'TOTAL', ...cols.map(([, value]) => value(total, games.length, false, p))]),
         row('o', grid, ['', 'PER GAME', ...cols.map(each)])
       );
     }

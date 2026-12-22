@@ -11,11 +11,36 @@ export const resetStats = () => {
 
 /* Everything counted for a player in one game. `int` is thrown for a quarterback and caught for a defender. */
 const blankStats = () => ({
-  cmp: 0, att: 0, pyd: 0, ptd: 0,
-  rec: 0, ryd: 0, ctd: 0, drp: 0,
-  rush: 0, rsyd: 0, rtd: 0, rlng: 0, cbt: 0, rbt: 0,
-  tkl: 0, brk: 0, sck: 0, int: 0, fum: 0, ff: 0, fr: 0,
-  fgm: 0, fga: 0, fglng: 0, xpm: 0, xpa: 0, punts: 0, puntyd: 0
+  cmp: 0,
+  att: 0,
+  pyd: 0,
+  ptd: 0,
+  rec: 0,
+  ryd: 0,
+  ctd: 0,
+  drp: 0,
+  rush: 0,
+  rsyd: 0,
+  rtd: 0,
+  rlng: 0,
+  cbt: 0,
+  rbt: 0,
+  cvr: 0,
+  lck: 0,
+  tkl: 0,
+  brk: 0,
+  sck: 0,
+  int: 0,
+  fum: 0,
+  ff: 0,
+  fr: 0,
+  fgm: 0,
+  fga: 0,
+  fglng: 0,
+  xpm: 0,
+  xpa: 0,
+  punts: 0,
+  puntyd: 0
 });
 export const LONGEST = ['rlng', 'fglng']; // kept as the best one, not added up
 

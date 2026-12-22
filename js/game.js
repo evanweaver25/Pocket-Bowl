@@ -4,6 +4,7 @@ import { $, BANNER_WAIT, BANNER_WAIT_MISS, OWN_GOAL, PPY, START_Y, TOP_GOAL, WOR
 import { K, XP_DIST, beginKick, startXP } from './kicking.js';
 import { PLAYS, formationOf, isKick, playable, tooLong } from './playbook.js';
 import { openDefCall } from './defcall-ui.js';
+import { settleCoverage } from './coverage.js';
 import { openHuddle } from './huddle.js';
 import { crowdReact } from './ambience.js';
 import {
@@ -223,6 +224,7 @@ function endTry(kind, why) {
 
 /* The result comes up a beat later (main.js), so the last moment of the play can be seen. */
 function finishPlay(kind, args) {
+  settleCoverage();
   G.bannerIn = { at: kind === 'incomplete' ? BANNER_WAIT_MISS : BANNER_WAIT, args };
   ball.flying = false;
   G.deadT = 0;

@@ -1,5 +1,6 @@
 /* The season screens, a view of the title screen: the week, standings and next opponent, and the record of finished
    seasons. The stats are in season-stats.js, the rules in season.js and the keeping of it in season-store.js. */
+import { awardsPage } from './awards-ui.js';
 import { $, el } from './constants.js';
 import { resumeGame, startGame } from './game.js';
 import { quickGame } from './quicksim.js';
@@ -297,6 +298,7 @@ function hub(host, s) {
   foot.append(
     button('', 'STATS', () => go('stats')),
     button('', 'LEAGUE LEADERS', () => go('leaders')),
+    ...(s.seeds ? [button('', 'AWARDS', () => go('awards'))] : []), // once the regular season is over
     button('', 'HISTORY', () => go('history')),
     ...(s.champion ? [] : [button('', 'NEW SEASON', () => go('confirm'))]), // a finished season has its own big one above
     button('', 'MAIN MENU', () => showTitle('home'))
@@ -340,6 +342,7 @@ function historyOne(host, h) {
   );
   gameList(host, 'PLAYOFFS', h.playoffs, h.team);
   table(host, h.standings, h.team, h.seeds);
+  host.appendChild(button('', 'AWARDS', () => go('awards', { past: h })));
   host.appendChild(button('', 'LEAGUE LEADERS', () => go('leaders', { past: h })));
   statTables(host, h);
 }
@@ -355,7 +358,8 @@ export function render() {
   else if (page === 'leaders' && past) {
     host.appendChild(el('h2', '', 'SEASON ' + past.number + ' LEADERS'));
     leaders(host, past);
-  } else if (!s) {
+  } else if (page === 'awards' && past) awardsPage(host, past, past.standings);
+  else if (!s) {
     host.appendChild(el('h2', '', 'SEASON'));
     if (loading) host.appendChild(el('div', 'busy', 'LOOKING FOR YOUR SAVED SEASON...'));
     else {
@@ -373,6 +377,7 @@ export function render() {
     host.appendChild(el('h2', '', 'SEASON ' + s.number + ' LEADERS'));
     leaders(host, s);
   } else if (page === 'log') gameLog(host, s);
+  else if (page === 'awards') awardsPage(host, s, standings(s));
   else if (page === 'confirm') {
     const r = standings(s).find(x => x.team === s.team);
     host.append(
