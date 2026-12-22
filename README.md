@@ -1,7 +1,7 @@
 # Pocket Bowl
 
 A retro 11-on-11 football game that installs to a phone's home screen and plays offline.
-Play it: https://evanweaver25.github.io/pocket-bowl/
+Play it: https://evanweaver25.github.io/Pocket-Bowl/
 
 On an iPhone: open that address in Safari, tap Share, then Add to Home Screen.
 
