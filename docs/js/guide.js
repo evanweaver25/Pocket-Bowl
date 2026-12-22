@@ -409,7 +409,7 @@ const RATINGS = [
   [
     'TYPE',
     'ARCHETYPES',
-    'What kind of player he is, worked out from his ratings against the rest of his position. Ratings decide whether something works; his type decides how often he tries it. The type is under his name on the roster screen, and BALANCED means nothing stands out. While the defense’s art is up it also shows over each head: GS Gunslinger, FG Field General, SC Scrambler, PWR Power, ELU Elusive, REC Receiving, DP Deep Threat, POS Possession, BLK Blocker, BLZ Blitzer, COV Coverage, RS Run Stopper, BH Ball Hawk, LCK Lockdown, EN Enforcer. It guides the computer and your teammates, never the player you are steering.',
+    'What kind of player he is, worked out from his ratings against the rest of his position. Ratings decide whether something works; his type decides how often he tries it. The type is under his name on the roster screen, and BALANCED means nothing stands out. The TYPES button beside the field before the snap shows it over each head: GS Gunslinger, FG Field General, SC Scrambler, PWR Power, ELU Elusive, REC Receiving, DP Deep Threat, POS Possession, BLK Blocker, BLZ Blitzer, COV Coverage, RS Run Stopper, BH Ball Hawk, LCK Lockdown, EN Enforcer. It guides the computer and your teammates, never the player you are steering.',
     [
       [
         'QB',

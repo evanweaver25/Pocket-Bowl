@@ -379,7 +379,7 @@ export function draw() {
   drawField(cy);
   drawChains(cy);
   if ((G.mode === 'pre' || G.mode === 'call') && !userDef()) drawFieldRoutes(cy);
-  if (G.mode === 'pre' && (userDef() || G.scout)) drawDefArt(cy);
+  if (G.mode === 'pre' && G.scout) drawDefArt(cy);
   drawGoalposts(cy);
   const all = [world.qb, ...world.recv, ...world.oline, ...world.defs].sort((a, b) => a.y - b.y);
   const mc = ball.carrier;

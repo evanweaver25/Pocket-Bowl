@@ -136,11 +136,11 @@ function lettering() {
   ctx.textBaseline = 'top';
 }
 
-/* The archetypes, short, over everyone who has one: up with the defense's art (the DEF button on offense, always on
-   defense) before the snap, and through the play. Returns their boxes so the words stay clear of them. */
+/* The archetypes, short, over everyone who has one, while the TYPES button has them shown: before the snap and through
+   the play. Returns their boxes so the words stay clear of them. */
 export function drawTypes(spot, numbers) {
   const boxes = [];
-  if (!(G.mode === 'pre' || G.mode === 'live') || !(userDef() || G.scout)) return boxes;
+  if (!(G.mode === 'pre' || G.mode === 'live') || !G.types) return boxes;
   ctx.save();
   lettering();
   const h = SIZE + 2 * DOT;
