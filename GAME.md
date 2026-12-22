@@ -1,0 +1,78 @@
+# Pocket Bowl Sideways
+
+The version played with the phone held sideways: the field runs up the middle three quarters of the screen, with a black strip for each
+thumb beside it. This is the main version. The older upright one is kept as
+it was, as a separate game with its own files.
+
+A retro 11-on-11 football game. Plain ES modules, no build step. Serve the folder with any static server
+(for example `python3 -m http.server`) and open `index.html`.
+
+## What is in the game
+
+Five formations, handoffs, quarterback runs and scrambles, passes, play action, punts, kickoffs, field goals, extra points and two-point tries; four three-minute
+quarters, three timeouts a half and overtime; fumbles, interceptions and stamina; a chip-tune crowd and music. There are eight
+teams, each with its own coach: pick yours and the computer's, then play both offense and defense, calling your own defense.
+
+Season mode: pick a team and play sixteen weeks, then the top four meet in the playoffs. Every other game is simulated with the
+real game engine. The season is saved after each game, with every team's stats (regular season and playoffs apart), league leaders, game logs and a record of finished seasons.
+
+The defensive alignment shown on the left, and the test scenarios behind the TEST button on the title screen, are for testing.
+
+## Layout
+
+| Module | What it owns |
+|---|---|
+| `js/main.js` | Frame loop, boot, reload while open |
+| `js/state.js` | Shared state: `G` (score, down, mode), `world` (qb, receivers, line, defense), `ball`, live input |
+| `js/constants.js` | Field size, helpers (`clamp`, `$`), canvas and DOM handles |
+| `js/game.js` | Rules of play flow: snap, end of play, downs, quarters, the try after a touchdown, next play |
+| `js/rules.js` | Timeouts and the running clock, when to go for two, how overtime is decided |
+| `js/overall.js` | A player's overall rating (OVR) by position |
+| `js/roster.js` | Players, their permanent IDs and ratings (SPD STR ACC CTH BLK TKL COV JUK AWR PRS STA) |
+| `js/players.js` | Building a player from ratings, movement, stamina, fumble chance, the jump and dash |
+| `js/playbook.js` | Offensive plays, and running them the other way round; defensive alignments (4-3, 3-4, nickel, dime) |
+| `js/view.js` | The screen's shape, the field's window, the thumb strips, and turning everything when the phone is held upright |
+| `js/scout.js` | The DEF button: show or hide the defense's call and assignments before the snap, on offense |
+| `js/zoom.js` | The player's own zoom setting, the - and + before the snap |
+| `js/setup.js` | Lining both teams up for a play |
+| `js/sim.js` | Per-frame simulation of a live play |
+| `js/defense.js` | Defensive AI: rush, man, zone, deep safeties, jumps and dashes |
+| `js/blocking.js` | Blocks (line, run plays, after a catch), how long they hold, and the pocket push |
+| `js/scramble.js` | Receivers working to get open after their routes |
+| `js/passing.js` | Aiming, throwing, the ball in flight, catches, drops and break-ups |
+| `js/moves.js` | The ball carrier's side step and dive |
+| `js/userdef.js` | The player's defender: move, switch, dash, jump |
+| `js/ai.js` | The computer's offense: play caller, quarterback (reads, throws, scrambles), ball carrier, field goal roll |
+| `js/huddle.js` | The two buttons between plays: run the coach's play, or pick your own |
+| `js/moments.js` | Big moments drawn after a play: the shake, the touchdown celebration, the chains moving |
+| `js/popups.js` | The small words over players (CONFUSED, JUKED!, SACK!): when each shows, which one wins, and keeping them apart. Drawing only |
+| `js/report.js` | The halftime and final screens: score by quarter and the top players |
+| `js/season.js` | Season rules: schedule, standings and tie-breaks, playoffs, adding up stats. No drawing or saving |
+| `js/season-ui.js`, `js/season-store.js` | The season screens; saving the season and the record of past ones |
+| `js/season-stats.js` | The season's stats screens: any team's players, league leaders, a player's game log |
+| `js/camera.js` | What part of the field is in the picture: closing in after the snap, backing off to show what the player needs |
+| `js/quicksim.js` | Plays a whole game between two computers without drawing it |
+| `js/store.js` | Finding the viewer's private saved data, for ratings and seasons |
+| `js/kicking.js`, `js/draw-kick.js` | The kick meter for field goals, punts and kickoffs, and its drawing |
+| `js/punt.js` | Punt and kickoff returns |
+| `js/input.js` | Keyboard, mouse and touch |
+| `js/ui.js` | HUD, play-call menu, timeout bar, title views |
+| `js/defcall-ui.js` | The defensive play-call screen |
+| `js/archetypes.js` | What type each player is, from his ratings, how that changes how often he does things, and how far a coach bends to it |
+| `js/coaches.js` | Coaches: play calling and defensive tendencies |
+| `js/teams-ui.js` | Picking your team and the opponent |
+| `js/roster-ui.js` | Roster screen and the ratings editor |
+| `js/edits.js` | Your changes to the ratings, and saving them |
+| `js/stats.js` | Game stats and the stats screen |
+| `js/guide.js` | The ratings guide screen. Its text is written by hand: update it when a rule changes |
+| `js/sound.js` | Sound effects |
+| `js/ambience.js` | The crowd and the music, generated in the browser (no sound files) |
+| `js/render.js`, `js/art.js` | Drawing the field and players; route and defense art |
+
+State that changes during a play lives on `world` (for example `world.qb`), not in module variables, so any module can read it.
+
+## Both sides of the ball
+
+`G.off` is who has the ball ('home' = the player's team, 'away' = the computer's). The simulation always runs
+with the offense attacking up; when the player is on defense `G.flip` mirrors the picture so the player's team still faces up.
+`G.auto = true` makes both teams computer-controlled, for test games.

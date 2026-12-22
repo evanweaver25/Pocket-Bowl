@@ -1,0 +1,457 @@
+/* Drawing the field, players, ball and aim guide each frame. */
+import { drawDefArt, drawFieldRoutes } from './art.js';
+import { END, FONT, H, OWN_GOAL, PPY, RES, TOP_GOAL, W, WORLD_H, airTime, clamp, ctx, peakFor } from './constants.js';
+import { drawGoalposts, drawKick, drawKickPanel, drawTumblingBall } from './draw-kick.js';
+import { K } from './kicking.js';
+import { seen } from './camera.js';
+import { drawChains, drawParty, firstDownY, shakeOffset } from './moments.js';
+import { aimTarget } from './passing.js';
+import { JUMP_TIME, routePos } from './players.js';
+import { drawPops, drawTypes, fakedOut } from './popups.js';
+import { ROSTER, other } from './roster.js';
+import { G, ball, userDef, userOff, world } from './state.js';
+
+export const DIG = {
+  0: ['111', '101', '101', '101', '111'],
+  1: ['110', '010', '010', '010', '111'],
+  2: ['111', '001', '111', '100', '111'],
+  3: ['111', '001', '111', '001', '111'],
+  4: ['101', '101', '111', '001', '001'],
+  5: ['111', '100', '111', '001', '111'],
+  6: ['111', '100', '111', '101', '111'],
+  7: ['111', '001', '001', '010', '010'],
+  8: ['111', '101', '111', '101', '111'],
+  9: ['111', '101', '111', '001', '111']
+};
+
+/* While the picture is mirrored (the player is on defense) sprites and text are flipped back upright about their own anchor. */
+export function upright(y, fn) {
+  if (!G.flip) {
+    fn();
+    return;
+  }
+  ctx.save();
+  ctx.translate(0, y);
+  ctx.scale(1, -1);
+  ctx.translate(0, -y);
+  fn();
+  ctx.restore();
+}
+
+/* A player's jersey number just over his head: small digits, outlined in black so they read against the grass. */
+function drawTag(x, y, n, dim) {
+  upright(y, () => {
+    const digits = String(n),
+      left = x - ((digits.length * 5 - 2) >> 1); // each digit is 3 wide, 2 apart
+    const paint = (color, dx, dy) => {
+      ctx.fillStyle = color;
+      [...digits].forEach((ch, i) => {
+        const g = DIG[ch];
+        for (let r = 0; r < 5; r++)
+          for (let k = 0; k < 3; k++) if (g[r][k] === '1') ctx.fillRect(left + i * 5 + k + dx, y - 2 + r + dy, 1, 1);
+      });
+    };
+    // above, below and either side only: the corners stay open, so the outline follows the digits and does not become a box
+    for (const [dx, dy] of [
+      [-1, 0],
+      [1, 0],
+      [0, -1],
+      [0, 1]
+    ])
+      paint('#000000', dx, dy);
+    paint(dim ? '#b0b6c0' : '#ffd23f', 0, 0);
+  });
+}
+
+const APRON = 26; // px of grass past each sideline, before the dark of the stands
+function drawField(cy) {
+  const h = seen(),
+    left = G.camX - 5;
+  ctx.fillStyle = '#0d131c';
+  ctx.fillRect(left, -5, W / G.zoom + 10, h + 10); // past the sidelines, when the picture is wider than the field
+  ctx.fillStyle = '#1d5c29';
+  ctx.fillRect(-APRON, -5, W + 2 * APRON, h + 10);
+  ctx.fillStyle = '#2a7d35';
+  ctx.fillRect(0, -5, W, h + 10); // grass beyond the end zones, where the camera runs past the field
+  for (let k = 0; k < 4; k++) {
+    // mowing stripes behind each end zone, and the end lines
+    ctx.fillStyle = k % 2 ? '#2f8c3b' : '#2a7d35';
+    ctx.fillRect(0, -(k + 1) * 5 * PPY - cy, W, 5 * PPY);
+    ctx.fillRect(0, WORLD_H + k * 5 * PPY - cy, W, 5 * PPY);
+  }
+  ctx.fillStyle = '#f3f0e2';
+  ctx.fillRect(0, -cy - 1, W, 2);
+  ctx.fillRect(0, WORLD_H - cy - 1, W, 2);
+  const dt = other(G.off); // the top end zone belongs to the defense, the bottom to the offense
+  ctx.fillStyle = ROSTER[dt].kit.dark;
+  ctx.fillRect(0, 0 - cy, W, END);
+  ctx.fillStyle = ROSTER[G.off].kit.dark;
+  ctx.fillRect(0, OWN_GOAL - cy, W, END);
+  for (let k = 0; k < 20; k++) {
+    ctx.fillStyle = k % 2 ? '#2a7d35' : '#2f8c3b';
+    ctx.fillRect(0, TOP_GOAL + k * 5 * PPY - cy, W, 5 * PPY);
+  }
+  ctx.fillStyle = '#f3f0e2';
+  for (let k = 0; k <= 20; k++) {
+    const y = TOP_GOAL + k * 5 * PPY - cy;
+    if (y < -4 || y > h + 4) continue;
+    if (k === 0 || k === 20) ctx.fillRect(0, y - 1, W, 2);
+    else ctx.fillRect(0, y, W, 1);
+  }
+  for (let yd = 1; yd < 100; yd++) {
+    if (yd % 5 === 0) continue;
+    const y = TOP_GOAL + yd * PPY - cy;
+    if (y < -2 || y > h + 2) continue;
+    ctx.fillRect(80, y, 5, 1);
+    ctx.fillRect(W - 85, y, 5, 1);
+    ctx.fillRect(4, y, 4, 1);
+    ctx.fillRect(W - 8, y, 4, 1);
+  }
+  ctx.fillRect(0, -5, 2, h + 10);
+  ctx.fillRect(W - 2, -5, 2, h + 10);
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'middle';
+  ctx.font = '8px ' + FONT;
+  ctx.globalAlpha = 0.85;
+  for (let k = 2; k <= 18; k += 2) {
+    const y = TOP_GOAL + k * 5 * PPY - cy + 13;
+    if (y < -10 || y > h + 10) continue;
+    const label = String(k * 5 <= 50 ? k * 5 : 100 - k * 5);
+    upright(y, () => {
+      ctx.fillText(label, 34, y);
+      ctx.fillText(label, W - 34, y);
+    });
+  }
+  ctx.globalAlpha = 0.9;
+  ctx.font = '14px ' + FONT;
+  upright(END / 2 - cy, () => ctx.fillText(ROSTER[dt].name, W / 2, END / 2 - cy));
+  upright(OWN_GOAL + END / 2 - cy, () => ctx.fillText(ROSTER[G.off].name, W / 2, OWN_GOAL + END / 2 - cy));
+  ctx.globalAlpha = 1;
+  // line of scrimmage and first-down line
+  const ly = Math.round(G.losY - cy);
+  ctx.fillStyle = '#6cb6ff';
+  ctx.fillRect(0, ly, W, 1);
+  const fy = firstDownY();
+  if (fy > TOP_GOAL) {
+    ctx.fillStyle = '#ffd23f';
+    ctx.fillRect(0, Math.round(fy - cy) - 1, W, 2);
+  }
+}
+
+/* Who the ball is drawn on. When your defender has bought a play-action fake, you see it with the back until he catches on. */
+function showsBall(p) {
+  if (fakedOut()) return p === world.ctrl.mark;
+  return ball.carrier === p || G.pickedBy === p;
+}
+
+function drawPlayer(p, cy) {
+  const x = Math.round(p.x),
+    y = Math.round(p.y - cy);
+  if (y < -24 || y > seen() + 24) return;
+  const front = (p.team === 'home') === !!p.turned; // the home team is usually seen from behind; a defender who has turned around is not
+  upright(y, () => drawBody(p, x, y, { front, hasBall: showsBall(p) }));
+}
+
+/* One player's sprite with his feet at (x, y + 5). `front` is facing the camera. */
+export function drawBody(p, x, y, { front, hasBall }) {
+  const off = p.team === 'home',
+    kit = ROSTER[p.team].kit,
+    step = Math.floor(p.anim) % 2;
+  ctx.fillStyle = 'rgba(0,0,0,.3)';
+  ctx.fillRect(x - 4, y + 5, 9, 2);
+  const jmp = p.jump > 0,
+    lift = jmp ? Math.round(Math.sin(Math.PI * (1 - p.jump / JUMP_TIME)) * 7) : 0; // a jump lifts the body off its shadow
+  ctx.save();
+  ctx.translate(0, -lift);
+  ctx.fillStyle = off ? '#f3f3f3' : '#cfd4de';
+  ctx.fillRect(x - 2, y + 2, 2, step ? 4 : 3);
+  ctx.fillRect(x + 1, y + 2, 2, step ? 3 : 4);
+  const bw = p.role === 'OL' ? 1 : 0; // linemen are wider
+  ctx.fillStyle = kit.main;
+  ctx.fillRect(x - 3 - bw, y - 2, 7 + 2 * bw, 5);
+  ctx.fillStyle = kit.trim;
+  ctx.fillRect(x - 3 - bw, y, 7 + 2 * bw, 1);
+  ctx.fillStyle = '#e2b38a';
+  ctx.fillRect(x - 4 - bw, y - 1, 1, 3);
+  ctx.fillRect(x + 4 + bw, y - 1, 1, 3);
+  ctx.fillStyle = kit.dark;
+  ctx.fillRect(x - 2, y - 6, 5, 4);
+  ctx.fillStyle = off ? '#ffffff' : '#e6e9f0';
+  ctx.fillRect(x - 1, y - 6, 3, 1);
+  if (front) {
+    ctx.fillStyle = '#e2b38a';
+    ctx.fillRect(x - 1, y - 3, 3, 1);
+  }
+  if (hasBall) {
+    ctx.fillStyle = '#7a4a1e';
+    ctx.fillRect(x + 3, y - 3, 3, 3);
+    ctx.fillStyle = '#fff';
+    ctx.fillRect(x + 4, y - 2, 1, 1);
+  }
+  if (p.stiff > 0) {
+    // one arm locked out toward the man
+    const s = p.stiffDir;
+    ctx.fillStyle = '#e2b38a';
+    ctx.fillRect(s > 0 ? x + 4 + bw : x - 9 - bw, y - 2, 6, 2);
+    ctx.fillStyle = '#ffffff';
+    ctx.fillRect(s > 0 ? x + 9 + bw : x - 11 - bw, y - 3, 3, 4);
+  }
+  if (jmp) {
+    // both arms straight up, hands open
+    ctx.fillStyle = '#e2b38a';
+    ctx.fillRect(x - 5 - bw, y - 8, 2, 6);
+    ctx.fillRect(x + 4 + bw, y - 8, 2, 6);
+    ctx.fillStyle = '#ffffff';
+    ctx.fillRect(x - 6 - bw, y - 10, 4, 3);
+    ctx.fillRect(x + 3 + bw, y - 10, 4, 3);
+  }
+  ctx.restore();
+}
+
+/* Where the punt will come down: a ring that tightens as the ball drops, with the catch zone as its edge. */
+function drawLanding(cy) {
+  const x = ball.tx,
+    y = ball.ty - cy,
+    k = 1 - ball.prog;
+  ctx.save();
+  ctx.lineWidth = 1.5;
+  ctx.strokeStyle = 'rgba(255,255,255,.9)';
+  ctx.setLineDash([3, 3]);
+  ctx.beginPath();
+  ctx.arc(x, y, 16, 0, Math.PI * 2);
+  ctx.stroke();
+  ctx.setLineDash([]);
+  ctx.strokeStyle = 'rgba(255,210,63,.95)';
+  ctx.beginPath();
+  ctx.arc(x, y, 3 + 13 * k, 0, Math.PI * 2);
+  ctx.stroke();
+  ctx.fillStyle = 'rgba(255,210,63,.9)';
+  ctx.fillRect(Math.round(x) - 1, Math.round(y) - 1, 3, 3);
+  ctx.restore();
+}
+
+function drawBallFlying(cy) {
+  const arc = Math.sin(ball.prog * Math.PI) * ball.peak;
+  const gx = Math.round(ball.x),
+    gy = Math.round(ball.y - cy);
+  if (ball.bullet) {
+    // speed trail
+    const dx = ball.tx - ball.sx,
+      dy = ball.ty - ball.sy,
+      l = Math.hypot(dx, dy) || 1;
+    for (let k = 1; k <= 4; k++) {
+      ctx.fillStyle = 'rgba(255,200,120,' + (0.55 - k * 0.11) + ')';
+      ctx.fillRect(Math.round(gx - (dx / l) * k * 6) - 1, Math.round(gy - 6 - (dy / l) * k * 6), 3, 3);
+    }
+  }
+  upright(gy, () => {
+    ctx.fillStyle = 'rgba(0,0,0,.35)';
+    ctx.fillRect(gx - 2, gy, 4, 2);
+    const by = Math.round(gy - arc - 3);
+    if (G.play.kind === 'ret') {
+      // a punt or kickoff tumbles; a pass keeps its spiral
+      drawTumblingBall(gx, by, ball.t, ball.ty > ball.sy !== G.flip);
+      return;
+    }
+    ctx.fillStyle = '#7a4a1e';
+    ctx.fillRect(gx - 1, by - 2, 3, 5);
+    ctx.fillStyle = '#9a6430';
+    ctx.fillRect(gx, by - 2, 1, 5);
+    ctx.fillStyle = '#fff';
+    ctx.fillRect(gx, by, 1, 1);
+  });
+}
+
+/* A ball on or near the turf, h above it, with its shadow: tumbling while it bounces, flat once it stops. */
+function drawGroundBall(cy, x, y, h, rolling, t, down) {
+  const gx = Math.round(x),
+    gy = Math.round(y - cy);
+  upright(gy, () => {
+    ctx.fillStyle = 'rgba(0,0,0,.35)';
+    ctx.fillRect(gx - 2, gy, 4, 2);
+    const by = Math.round(gy - h - 2);
+    if (rolling) {
+      drawTumblingBall(gx, by, t, down !== G.flip);
+      return;
+    }
+    ctx.fillStyle = '#7a4a1e';
+    ctx.fillRect(gx - 2, by - 1, 5, 3);
+    ctx.fillStyle = '#fff';
+    ctx.fillRect(gx, by, 1, 1);
+  });
+}
+
+/* The ball after an incompletion: the same size as a ball in play, with a small ring spreading from where it came down
+   so the eye finds it. */
+function drawDownBall(cy) {
+  const b = G.downBall,
+    gx = Math.round(b.x),
+    gy = Math.round(b.y - cy),
+    k = G.deadT / 0.5;
+  if (k < 1)
+    upright(gy, () => {
+      ctx.strokeStyle = 'rgba(255,255,255,' + (0.8 * (1 - k)).toFixed(2) + ')';
+      ctx.lineWidth = 1;
+      ctx.beginPath();
+      ctx.ellipse(gx, gy + 1, 4 + k * 7, 2 + k * 3.5, 0, 0, Math.PI * 2);
+      ctx.stroke();
+    });
+  drawGroundBall(cy, b.x, b.y, b.h, b.vz !== 0 || b.h > 0, b.t, b.down);
+}
+
+function drawAimGuide(cy) {
+  if (!(
+    userOff() &&
+    G.mode === 'live' &&
+    G.play.kind === 'pass' &&
+    ball.carrier === world.qb &&
+    !ball.flying &&
+    !world.qb.crossed
+  ))
+    return;
+  const a = aimTarget();
+  if (!a) return;
+  const d = Math.hypot(a.tx - world.qb.x, a.ty - world.qb.y),
+    pk = a.bullet ? 3 : peakFor(d),
+    dur = Math.max(0.2, airTime(d, a.bullet));
+  let on = false,
+    ringR = 13,
+    nearest = 1e9;
+  const ghosts = world.recv.map(r => routePos(r, dur));
+  ghosts.forEach((g, i) => {
+    const dd = Math.hypot(g.x - a.tx, g.y - a.ty);
+    if (dd < world.recv[i].catchR) on = true;
+    if (dd < nearest) {
+      // the ring shows the reach of the receiver nearest the spot
+      nearest = dd;
+      ringR = world.recv[i].catchR;
+    }
+  });
+  const col = on ? '#7dff7d' : a.bullet ? '#ff8a3d' : '#ffd23f';
+  // where each receiver will be when the ball lands
+  ctx.lineWidth = 1;
+  ctx.strokeStyle = on ? 'rgba(125,255,125,.9)' : 'rgba(255,255,255,.6)';
+  for (const g of ghosts) ctx.strokeRect(Math.round(g.x) - 3.5, Math.round(g.y - cy) - 3.5, 7, 7);
+  // dotted arc
+  const n = Math.max(10, Math.round(d / 5));
+  ctx.fillStyle = '#ffffff';
+  for (let i = 1; i < n; i += 2) {
+    const p = i / n,
+      gx = world.qb.x + (a.tx - world.qb.x) * p,
+      gy = world.qb.y + (a.ty - world.qb.y) * p - Math.sin(p * Math.PI) * pk - 4;
+    ctx.fillRect(Math.round(gx) - 1, Math.round(gy - cy) - 1, 2, 2);
+  }
+  // landing ring and distance
+  ctx.strokeStyle = col;
+  ctx.lineWidth = 1.5;
+  ctx.beginPath();
+  ctx.arc(a.tx, a.ty - cy, ringR, 0, Math.PI * 2);
+  ctx.stroke();
+  ctx.fillStyle = col;
+  ctx.fillRect(Math.round(a.tx) - 1, Math.round(a.ty - cy) - 1, 3, 3);
+  ctx.font = '8px ' + FONT;
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'middle';
+  const label = Math.round(d / PPY) + ' YD' + (a.bullet ? ' BULLET' : ''),
+    half = ctx.measureText(label).width / 2 + 3;
+  ctx.fillText(
+    label,
+    clamp(a.tx, G.camX + half, G.camX + W / G.zoom - half),
+    a.ty - cy + (ringR + 7) * (a.ty - cy < ringR + 16 ? 1 : -1) // under the ring when there is no room over it
+  );
+}
+
+export function draw() {
+  const off = shakeOffset(),
+    numbers = [], // where the receivers' numbers are
+    snap = v => Math.round(v * G.zoom * RES) / (G.zoom * RES), // whole canvas pixels, so nothing shimmers as it pans
+    cy = snap(G.cam) + off.y,
+    camX = snap(G.camX);
+  ctx.save();
+  ctx.translate(off.x, 0);
+  if (G.flip) {
+    // the player's defense faces up the screen
+    ctx.translate(0, H);
+    ctx.scale(1, -1);
+  }
+  ctx.scale(G.zoom, G.zoom);
+  ctx.translate(-camX, 0);
+  drawField(cy);
+  drawChains(cy);
+  if ((G.mode === 'pre' || G.mode === 'call') && !userDef()) drawFieldRoutes(cy);
+  if (G.mode === 'pre' && (userDef() || G.scout)) drawDefArt(cy);
+  drawGoalposts(cy);
+  const all = [world.qb, ...world.recv, ...world.oline, ...world.defs].sort((a, b) => a.y - b.y);
+  const mc = ball.carrier;
+  if (mc && mc.mv && mc.mv.type === 'step') {
+    // afterimages behind a side step
+    ctx.globalAlpha = 0.35;
+    for (let i = 1; i <= 2; i++)
+      drawPlayer(Object.assign(Object.create(null), mc, { x: mc.x - mc.mv.dir * i * 6 }), cy);
+    ctx.globalAlpha = 1;
+  }
+  for (const p of all) drawPlayer(p, cy);
+  // sparks where a block is holding
+  if (G.mode === 'live')
+    for (const o of world.oline) {
+      const d = o.eng || (o.help && o.help.helper ? o.help : null); // his own man, or the one he is helping with
+      if (d) {
+        const mx = Math.round((o.x + d.x) / 2),
+          my = Math.round((o.y + d.y) / 2 - cy),
+          f = Math.floor(performance.now() / 110) % 2;
+        ctx.fillStyle = '#fff';
+        ctx.fillRect(mx - 3 + f * 4, my - 4, 2, 2);
+        ctx.fillRect(mx + 2 - f * 4, my - 2, 2, 2);
+      }
+    }
+  // control ring
+  if (world.ctrl && G.mode !== 'dead') {
+    const x = Math.round(world.ctrl.x),
+      y = Math.round(world.ctrl.y - cy);
+    ctx.strokeStyle = '#ffd23f';
+    ctx.lineWidth = 1;
+    ctx.beginPath();
+    ctx.ellipse(x + 0.5, y + (G.flip ? -6.5 : 6.5), 7, 3, 0, 0, Math.PI * 2);
+    ctx.stroke();
+  }
+  // receiver numbers while a throw is possible
+  const canThrow =
+    userOff() && G.play.kind === 'pass' && (G.mode === 'live' || G.mode === 'pre') && ball.carrier === world.qb;
+  if (canThrow)
+    for (const r of world.recv) {
+      // the number of a man outside the picture stays at its edge
+      const x = clamp(r.x, G.camX + 9, G.camX + W / G.zoom - 9);
+      const y = Math.max(Math.ceil(9 / G.zoom), Math.round(r.y - cy) - 11),
+        w = String(r.no).length * 5 + 2;
+      drawTag(Math.round(x), y, r.no, world.qb.crossed);
+      numbers.push({ x: (x - w / 2 - camX) * G.zoom, y: (y - 4) * G.zoom, w: w * G.zoom, h: 9 * G.zoom });
+    }
+  drawAimGuide(cy);
+  if (K.active) drawKick(cy);
+  if (ball.flying && G.play.kind === 'ret') drawLanding(cy);
+  if (ball.flying) drawBallFlying(cy);
+  if (ball.loose) {
+    const L = ball.loose; // still bouncing: keeps tumbling until it stops
+    drawGroundBall(cy, ball.x, ball.y, ball.h, L.t < L.dur, L.t, L.vy > 0);
+  }
+  if (G.downBall) drawDownBall(cy);
+  // tackle burst
+  if (G.fx && G.fx.t < 0.5) {
+    const x = G.fx.x,
+      y = G.fx.y - cy,
+      r = 4 + G.fx.t * 26;
+    ctx.fillStyle = Math.floor(G.fx.t * 20) % 2 ? '#ffffff' : '#ffd23f';
+    for (let i = 0; i < 8; i++) {
+      const a = (i * Math.PI) / 4;
+      ctx.fillRect(Math.round(x + Math.cos(a) * r) - 1, Math.round(y + Math.sin(a) * r) - 1, 3, 3);
+    }
+  }
+  ctx.restore();
+  const spot = (x, y) => {
+    const down = (y - cy) * G.zoom;
+    return { x: (x - camX) * G.zoom + off.x, y: G.flip ? H - down : down };
+  };
+  drawPops(spot, numbers, K.active ? [] : drawTypes(spot, numbers));
+  if (K.active) drawKickPanel();
+  drawParty();
+}

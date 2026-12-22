@@ -1,0 +1,477 @@
+/* The ratings guide: every rating, and what it changes in the game. Example numbers come from mk() itself, so they cannot drift from the real formulas. */
+import { $, screenEl } from './constants.js';
+import {
+  CARRY_DRAIN,
+  JUKE_COST,
+  jukeChance,
+  JUKE_PAR,
+  STIFF_COOL,
+  STIFF_COST,
+  STIFF_HIT,
+  STIFF_MAX,
+  HIT_COST,
+  HIT_MUL,
+  FUMBLE,
+  bulletMax,
+  fumbleChance,
+  mk,
+  dropChance,
+  fakeOdds,
+  fakeHold,
+  FAKE_SPREAD,
+  MISS_TIME,
+  breakTackleChance,
+  computerKick,
+  runRead
+} from './players.js';
+import { DRIVE, PUSH, leverage } from './blocking.js';
+import { OVERALL } from './overall.js';
+import { STR_POS } from './roster.js';
+
+const base = v => ({
+  name: 'X',
+  no: 0,
+  pos: 'X',
+  awr: v,
+  prs: v,
+  spd: v,
+  acc: v,
+  cth: v,
+  blk: v,
+  tkl: v,
+  cov: v,
+  bsk: v,
+  juk: v,
+  sta: v,
+  str: v
+});
+const lo = mk('home', 'WR', 0, 0, base(40)),
+  hi = mk('home', 'WR', 0, 0, base(90));
+const yd = px => (px / 9).toFixed(1);
+const pair = (f, unit = '') => '40: ' + f(lo) + unit + '   90: ' + f(hi) + unit;
+
+/* How often the computer makes a kick, from trying it many times over. */
+const kicks = (acc, D) => {
+  let made = 0;
+  for (let i = 0; i < 4000; i++) if (computerKick({ str: 70, acc }, D) === 'good') made++;
+  return Math.round(made / 40);
+};
+
+/* Two linemen against each other: how fast the blocked man goes back on a run, and forward on a pass. */
+const usual = mk('home', 'DL', 0, 0, { ...base(42), str: 85 });
+const drive = (b, d) => yd(DRIVE * leverage({ str: b }, { str: d }));
+const push = (b, d) => yd((usual.speed * PUSH) / leverage({ str: b }, { str: d }));
+
+const RATINGS = [
+  [
+    'OVR',
+    'OVERALL',
+    'The average of the ratings that do the most for each position. It is best for comparing players at the same one.',
+    [
+      ...['QB', 'RB', 'WR', 'TE', 'LT', 'DL', 'LB', 'CB', 'S', 'K'].map(pos => [
+        pos === 'LT' ? 'Offensive line' : pos,
+        OVERALL[pos].map(k => k.toUpperCase()).join(', ')
+      ]),
+      ['In the game', "Only a running back's counts: the higher it is, the better he sells play action."]
+    ]
+  ],
+  [
+    'SPD',
+    'SPEED',
+    'How fast a player runs. Every player, on every play.',
+    [
+      ['Top speed', pair(p => yd(p.speed), ' yd/s')],
+      ['Fast players', 'Each point above 55 counts for more, so the quickest players pull away.'],
+      ['Also', 'Longer routes, faster pursuit, and who can run down a ball carrier.'],
+      [
+        'AI quarterback',
+        "His coach's taste for quarterback runs and scrambles is scaled by his SPD: almost none at 45, all of it at 80. Sneaks ignore it."
+      ]
+    ]
+  ],
+  [
+    'STR',
+    'STRENGTH',
+    'Moving the man in a block, breaking tackles and fumbles, arm strength for a quarterback, leg strength for a kicker.',
+    [
+      [
+        'Breaking a tackle',
+        "When a tackle would land, the carrier's STR is set against the tackler's TKL: 15% when they are level, 0.5% more or less per point, never under 3% or over 45%. The man he runs through cannot take him down for " +
+          MISS_TIME +
+          " s. It works the same for your players and the computer's."
+      ],
+      [
+        'Examples',
+        'STR 88 against TKL 70: ' +
+          Math.round(breakTackleChance({ might: 88 }, { tkl: 70 }) * 100) +
+          '%.  STR 40 against TKL 80: ' +
+          Math.round(breakTackleChance({ might: 40 }, { tkl: 80 }) * 100) +
+          '%.'
+      ],
+      [
+        'Stiff arm',
+        'Flick the right stick down while carrying the ball. The next man to reach you from the side or in front is held off more often the more STR beats his TKL: 50% when level, 1% more or less per point, between 20% and ' +
+          Math.round(STIFF_MAX * 100) +
+          '%, and ' +
+          Math.round(STIFF_HIT * 100) +
+          '% of that against a hit. It costs ' +
+          STIFF_COST +
+          ' stamina and shares the recharge of the side step. It does nothing against a man behind you. The gamble: for ' +
+          STIFF_COOL +
+          ' s after putting the arm out you cannot stiff arm again or break a tackle, so it is best against one man, not a crowd.'
+      ],
+      [
+        'Fumbles',
+        'Tackle fumble chance = ' +
+          FUMBLE.base * 100 +
+          '% + ' +
+          FUMBLE.str * 100 +
+          '% x (tackler STR - carrier STR) / 100 + ' +
+          FUMBLE.tired * 100 +
+          '% x how tired the carrier is. A hit multiplies it by ' +
+          HIT_MUL +
+          '. An even matchup is ' +
+          Math.round(fumbleChance({ might: 75 }, { might: 75, stam: 90, sta: 90 }) * 100) +
+          '%. The defense recovers half.'
+      ],
+      [
+        'Run blocks',
+        "STR counts as much as BLK in how long one lasts. The blocker's STR against the defender's decides how fast he drives him back. Even: " +
+          drive(85, 85) +
+          ' yd/s.  95 against 75: ' +
+          drive(95, 75) +
+          '.  75 against 95: ' +
+          drive(75, 95) +
+          '.'
+      ],
+      [
+        'Pass blocks',
+        'A stronger rusher walks the pocket back faster, about ' +
+          push(75, 95) +
+          ' yd/s with 95 against 75, ' +
+          push(85, 85) +
+          ' when even and ' +
+          push(95, 75) +
+          ' with 75 against 95.'
+      ],
+      ['Longest throw (QB)', pair(p => yd(p.range), ' yd')],
+      ['Bullet reach (QB)', pair(p => yd(bulletMax(p)), ' yd') + ' (a bullet is fast and flat but short)'],
+      [
+        'Kicks (K)',
+        'At full power a field goal carries 30 + 0.45 x STR yards, a punt 30 + 0.4 x STR and a kickoff 30 + 0.55 x STR.'
+      ],
+      [
+        'QBs and kickers in contact',
+        'Their STR is an arm or a leg. When tackled or tackling, a QB counts as ' +
+          STR_POS.QB +
+          ' and a kicker as ' +
+          STR_POS.K +
+          '.'
+      ]
+    ]
+  ],
+  [
+    'ACC',
+    'ACCURACY',
+    'Quarterbacks and kickers only.',
+    [
+      ['Your throws', 'Below 85, passes stray from where you aim: more the lower the rating and the longer the throw.'],
+      [
+        'Hurried throws',
+        "With a defender within about 2.7 yards of the QB every throw strays more, whatever his rating: less with a higher ACC, more the longer the throw. HURRIED shows under your QB while you aim. It is the same for the computer's QB."
+      ],
+      ['AI quarterback', 'A higher rating means a tighter spread on his throws, and the spread grows with distance.'],
+      [
+        'Your kicks',
+        'A more accurate kicker has an arrow that sways more slowly, so it is easier to stop on the target.'
+      ],
+      [
+        "Computer's field goals",
+        'Worked out from STR, ACC and distance, the same way for extra points. ACC 80: ' +
+          kicks(80, 32) +
+          '% from 32 yd, ' +
+          kicks(80, 50) +
+          '% from 50. ACC 50: ' +
+          kicks(50, 32) +
+          '% and ' +
+          kicks(50, 50) +
+          '% (STR 70).'
+      ],
+      ["Computer's punts", 'ACC decides how close they come to the spot it is aiming for.']
+    ]
+  ],
+  [
+    'CTH',
+    'CATCHING',
+    'Receivers catching the ball.',
+    [
+      ['Catch radius', pair(p => yd(p.catchR), ' yd')],
+      ['Drop chance', pair(p => Math.round(dropChance(p) * 100), '%') + ' on a ball that reaches him']
+    ]
+  ],
+  [
+    'BLK',
+    'BLOCKING',
+    'Offensive line, tight ends and receivers blocking.',
+    [
+      [
+        'Hold time',
+        "A pass block lasts longer the bigger BLK is compared with the rusher's PRS. On a run it is BLK and STR together against his PRS and STR. The ratio is capped between half and double. Who gets moved while it lasts is down to STR."
+      ],
+      [
+        'Double team',
+        'On a pass, a center with nobody to block helps a guard with the better inside rusher. The block lasts half as long again, the pocket is pushed back half as fast, and whenever an inside rusher beats his guard the center gets one short try at him. A blitz up the middle pulls the center away.'
+      ],
+      ['Pocket reach', pair(p => yd(p.pickup), ' yd') + ' (how far a blocker looks for a rusher)'],
+      [
+        'Run plays',
+        'Receivers and the TE who are not carrying the ball block upfield. The TE holds his blocks much longer.'
+      ],
+      [
+        'After a catch',
+        'The other receivers go to block. BLK decides whether he gets his man and how long he keeps him.'
+      ]
+    ]
+  ],
+  [
+    'TKL',
+    'TACKLING',
+    'Defenders bringing down the ball carrier.',
+    [
+      ['Tackle reach', pair(p => yd(p.tkR), ' yd')],
+      [
+        'Finishing it',
+        "Set against the carrier's STR (see STR) and JUK (see JUK): the more TKL, the fewer tackles broken and jukes that work."
+      ],
+      [
+        'After a whiff',
+        'A juked or missed tackler is down for ' +
+          lo.stunT.toFixed(2) +
+          ' s at 40, ' +
+          hi.stunT.toFixed(2) +
+          ' s at 90.'
+      ]
+    ]
+  ],
+  [
+    'COV',
+    'COVERAGE',
+    'Defenders staying with their receivers.',
+    [
+      ['Reaction after the snap', pair(p => p.react.toFixed(2), ' s')],
+      ['Man coverage cushion', pair(p => yd(p.cushion), ' yd') + ' (more COV, a tighter gap)'],
+      [
+        'Reading a cut',
+        pair(p => p.cutLag.toFixed(2), ' s') +
+          '. Until then he keeps going the way the receiver was heading, so a sharp cut leaves him behind. It works the same in man and zone.'
+      ],
+      [
+        'Playing a zone',
+        'Above 55 COV he starts to come down to a receiver crossing in front of his zone, and to stay closer to a man inside it. At 90 COV he does both fully. At 55 or less a shallow crosser runs underneath him.'
+      ],
+      [
+        'Buying a fake handoff',
+        pair(p => Math.round(fakeOdds(p) * 100), '%') +
+          ' chance when AWR is the same, against an ordinary back (play action)'
+      ]
+    ]
+  ],
+  [
+    'BSK',
+    'BALL SKILLS',
+    'Defenders playing the ball: break-ups and interceptions.',
+    [
+      ['Break-up reach', pair(p => yd(p.reach), ' yd')],
+      [
+        'Break-up chance',
+        pair(p => Math.round(p.brk * 100), '%') +
+          ' against a lob when in position (rises with the square of BSK). On a bullet it is 1.6 times that from in front and 0.4 times from behind'
+      ],
+      [
+        'Interception',
+        'Once he gets a hand on it he picks it off with 6% + 0.35% per point of BSK, plus 14% if he jumped for it. It is much likelier on a bullet from in front, and less than half as likely from behind.'
+      ],
+      [
+        'Lob or bullet',
+        'A lob goes over a defender standing between the QB and the receiver, but it gives one behind him time to close. A bullet beats the man behind, but one in the lane reaches further into it and is far more likely to pick it off. Pass rushers bat down about 1 bullet in 20 that passes within their reach.'
+      ],
+      [
+        'A crowd',
+        'Two defenders within 2 yards of the ball as it lands spoil about 30% of the catches left, three or more about 50%. BSK moves that by 5 points at most.'
+      ]
+    ]
+  ],
+  [
+    'JUK',
+    'JUKING',
+    'Ball carriers using the side step.',
+    [
+      ['Beating a man', pair(p => Math.round(jukeChance(p, { tkl: JUKE_PAR }) * 100), '% against TKL ' + JUKE_PAR)],
+      [
+        'The tackler',
+        'Each point of TKL above ' +
+          JUKE_PAR +
+          ' takes half a point off the chance, and each point below adds half, between 30% and 85%.'
+      ],
+      ['Side step size', pair(p => yd(p.jukeD), ' yd')],
+      ['Recharge', pair(p => p.jukeCd.toFixed(2), ' s')],
+      [
+        'Cost',
+        'Each juke uses ' +
+          JUKE_COST +
+          ' stamina. Forward speed is halved while juking, and a tackler who touches you in that moment whiffs if the juke works. If it fails he makes the tackle: there is no broken tackle roll.'
+      ]
+    ]
+  ],
+  [
+    'AWR',
+    'AWARENESS',
+    'How quickly a player reads the play.',
+    [
+      [
+        'Receivers and defenders',
+        'After a throw they break toward the ball in ' +
+          hi.ballDelay.toFixed(2) +
+          ' s at 90, ' +
+          lo.ballDelay.toFixed(2) +
+          ' s at 40.'
+      ],
+      [
+        'AI quarterback',
+        'A higher rating means a quicker read, he misreads fewer open receivers, and he judges a running lane better.'
+      ],
+      [
+        'Fooled by a fake blitz',
+        'A man who creeps up and then drops out can fool the AI quarterback: the lower his AWR, the likelier. A fooled quarterback hurries, and for a second or two throws as if that man were not there.'
+      ],
+      [
+        'Spotting a QB run',
+        'Once a quarterback takes off, a defender in man coverage goes after him in ' +
+          runRead(hi).toFixed(2) +
+          ' s at 90, ' +
+          runRead(lo).toFixed(2) +
+          ' s at 40. In zone he sees it sooner; with his back turned, later.'
+      ],
+      [
+        'Selling play action',
+        "The higher the back's OVR, the more the defense fears the run. A 90 rather than a 60 adds " +
+          Math.round((fakeOdds(lo, 90) - fakeOdds(lo, 60)) * 100) +
+          " points to each defender's chance of buying the fake. It does not change how long he is fooled."
+      ],
+      [
+        'Fooled by play action',
+        'He chases the back for about ' +
+          (fakeHold(hi) + FAKE_SPREAD / 2).toFixed(1) +
+          ' s at 90, ' +
+          (fakeHold(lo) + FAKE_SPREAD / 2).toFixed(1) +
+          ' s at 40. Awareness also counts for more than coverage in whether he buys it. Your own defender rolls too: if he buys it, you see the ball with the back.'
+      ]
+    ]
+  ],
+  [
+    'PRS',
+    'PASS RUSH',
+    'Defensive linemen and blitzers beating blocks.',
+    [
+      [
+        'Beating a block',
+        'The block ratio is BLK divided by PRS (on a run, STR counts as much on both sides). A rusher with a high PRS gets away sooner. How far he pushes the pocket back is down to STR.'
+      ]
+    ]
+  ],
+  [
+    'STA',
+    'STAMINA',
+    'Refills to the cap on every snap.',
+    [
+      [
+        'Speed',
+        'A ball carrier or a defender slows as stamina drops: half speed at zero. A defender also moves slower while jumping.'
+      ],
+      [
+        'Carrying the ball',
+        'A ball carrier loses ' +
+          CARRY_DRAIN +
+          ' stamina every second, so a long run slows him and the defense catches up. A QB still in the pocket does not lose any.'
+      ],
+      [
+        'Spending it',
+        'A juke costs ' +
+          JUKE_COST +
+          ', a stiff arm ' +
+          STIFF_COST +
+          ', a hit costs ' +
+          HIT_COST +
+          '. With less than the cost, the move is refused.'
+      ]
+    ]
+  ],
+  [
+    'TYPE',
+    'ARCHETYPES',
+    'What kind of player he is, worked out from his ratings against the rest of his position. Ratings decide whether something works; his type decides how often he tries it. The type is under his name on the roster screen, and BALANCED means nothing stands out. While the defense’s art is up it also shows over each head: GS Gunslinger, FG Field General, SC Scrambler, PWR Power, ELU Elusive, REC Receiving, DP Deep Threat, POS Possession, BLK Blocker, BLZ Blitzer, COV Coverage, RS Run Stopper, BH Ball Hawk, LCK Lockdown, EN Enforcer. It guides the computer and your teammates, never the player you are steering.',
+    [
+      [
+        'QB',
+        'Gunslinger: more deep throws, to tighter windows. Field General: waits longer for his long routes, runs less. Scrambler: takes off more.'
+      ],
+      [
+        'RB',
+        'Power: stiff arms sooner, even with a second man near. Elusive: jukes unless the arm is a safe bet. Receiving: thrown to more.'
+      ],
+      [
+        'WR and TE',
+        'Deep Threat: looked for downfield. Possession: looked for on short throws. Blocker (TE): thrown to less.'
+      ],
+      [
+        'LB',
+        'Blitzer: sent most often, and goes for the sack. Coverage: rarely sent, jumps for more passes. Run Stopper: more big hits.'
+      ],
+      [
+        'CB and S',
+        'Ball Hawk: jumps for more passes. Lockdown: stays with his man, fewer jumps and big hits. Enforcer: more big hits, sent more often.'
+      ],
+      [
+        'The coach',
+        'He still makes the calls. How far he bends them to his players is ADAPTS on his card, and it never moves a call by more than 10 points: a Blitzer brings more blitzes, a Gunslinger more deep calls, a Scrambler more quarterback runs.'
+      ]
+    ]
+  ]
+];
+
+function buildGuide() {
+  const host = $('gbody');
+  if (host.childElementCount) return;
+  for (const [key, name, intro, rows] of RATINGS) {
+    const c = document.createElement('div');
+    c.className = 'gcard';
+    const h = document.createElement('div');
+    h.className = 'gh';
+    const b = document.createElement('b');
+    b.textContent = key;
+    h.append(b, ' ' + name);
+    const p = document.createElement('div');
+    p.className = 'gi';
+    p.textContent = intro;
+    c.append(h, p);
+    for (const [k, v] of rows) {
+      const r = document.createElement('div');
+      r.className = 'gr';
+      const kk = document.createElement('span');
+      kk.textContent = k;
+      const vv = document.createElement('span');
+      vv.textContent = v;
+      r.append(kk, vv);
+      c.append(r);
+    }
+    host.append(c);
+  }
+}
+
+export function toggleGuide(on) {
+  screenEl.classList.toggle('guide', on);
+  if (on) {
+    buildGuide();
+    $('gbody').scrollTop = 0;
+  }
+}

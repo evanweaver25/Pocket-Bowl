@@ -1,0 +1,159 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Pocket Bowl</title>
+<meta name="description" content="11 on 11 retro football. Plays offline.">
+<meta name="theme-color" content="#0b0f16">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black">
+<meta name="apple-mobile-web-app-title" content="Pocket Bowl">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/png" href="app/icons/icon-192.png">
+<link rel="apple-touch-icon" href="app/icons/icon-180.png">
+<link rel="preload" href="app/fonts/press-start-2p.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="css/style.css">
+<link rel="stylesheet" href="app/app.css">
+</head>
+<body>
+<div id="stage">
+  <div id="screen" data-mode="title">
+    <div id="field"><canvas id="cv" width="270" height="164" aria-label="Football field"></canvas></div>
+
+    <div id="hud">
+      <div class="team home" id="hh"><i></i><span id="hn">BEARS</span><b id="sh">00</b><u id="th" hidden><em></em><em></em><em></em></u></div>
+      <div class="mid"><span id="dd">1ST &amp; 10</span><span id="bo">OWN 25</span></div>
+      <div class="team away" id="ha"><b id="sa">00</b><span id="an">WOLVES</span><i></i><u id="ta" hidden><em></em><em></em><em></em></u></div>
+    </div>
+
+    <div id="toast" hidden><span id="toastText"></span></div>
+    <div id="banner"><div class="t" id="bt"></div><div class="s" id="bs"></div><div class="g" id="bg"></div></div>
+
+    <div id="prompt">
+      <div class="go"><span class="touch">TAP TO SNAP</span><span class="kbd">SPACE OR CLICK TO SNAP</span></div>
+      <div class="hint khint"><span class="touch">AFTER THE SNAP, TAP TO STOP THE SWAYING ARROW STRAIGHT, THEN TAP AGAIN TO STOP THE POWER BAR.</span><span class="kbd">PRESS SPACE OR CLICK TO STOP THE ARROW, THEN AGAIN FOR POWER.</span></div>
+      <div class="hint"><span class="touch">TOUCH EITHER SIDE TO SNAP. LEFT THUMB MOVES. RIGHT THUMB: PULL BACK TO LOB, PUSH UP FOR A BULLET. CARRYING IT: FLICK SIDEWAYS TO JUKE, UP TO DIVE, DOWN TO STIFF ARM.</span><span class="kbd">ARROWS OR WASD MOVE. DRAG THE MOUSE BACK TO LOB OR FORWARD FOR A BULLET. KEYS 1-5 AUTO-THROW, 1 BEING THE FAR LEFT RECEIVER AND 5 THE FAR RIGHT (SHIFT FOR A BULLET). Q E SIDE STEP, F DIVE, G STIFF ARM.</span></div>
+      <div class="hint dhint"><span class="touch">TAP A DEFENDER TO PICK HIM, THEN TOUCH EITHER SIDE TO SNAP. LEFT THUMB MOVES HIM. RIGHT THUMB: DRAG ANY WAY TO DASH AND HIT. TAP TO JUMP FOR THE BALL.</span><span class="kbd">Q E (OR CLICK A DEFENDER) PICK YOUR PLAYER, SPACE TO SNAP. ARROWS OR WASD MOVE. F DASH AT THE BALL CARRIER. G JUMP.</span></div>
+    </div>
+
+    <div id="pstrip" data-ui><span><span id="pdef"></span><span id="pname"></span></span><button type="button" id="chg">CHANGE <span id="chgw">PLAY</span><span class="kbd"> (C)</span></button></div>
+
+    <div id="dline"></div>
+
+    <div id="dcall" data-ui>
+      <div class="ch"><span id="dtitle">CALL THE DEFENSE</span><span class="hb"><button type="button" id="dback" hidden>BACK</button><button type="button" id="dmenu">&lt; MENU</button><button type="button" id="droster">ROSTER</button><button type="button" id="dstats">STATS</button><button type="button" id="dguide">RATINGS</button></span></div>
+      <div class="tobar" hidden><span></span><button type="button" class="tobtn">TIMEOUT</button></div>
+      <div id="dinfo"></div>
+      <canvas id="dprev" width="270" height="190" aria-label="How your call lines up"></canvas>
+      <div class="dset"><span>FRONT</span><div id="dfront"></div></div>
+      <div class="dset"><span>COVER</span><div id="dcov"></div></div>
+      <div class="dset"><span>BLITZ</span><div id="dblitz"></div></div>
+      <div id="dquick"><button type="button" id="dcoach">COACH'S CALL</button><button type="button" id="dlast">LAST CALL</button></div>
+      <button type="button" id="dgo">BREAK HUDDLE</button>
+    </div>
+
+    <div id="pat" data-ui>
+      <h2>TOUCHDOWN!</h2>
+      <button type="button" id="patKick">KICK THE EXTRA POINT<small>+1<span class="kbd"> (1)</span></small></button>
+      <button type="button" id="patTwo">GO FOR TWO<small>+2<span class="kbd"> (2)</span></small></button>
+    </div>
+
+    <div id="report" data-ui></div>
+
+    <div id="huddle" data-ui>
+      <div class="tobar" hidden><span></span><button type="button" class="tobtn">TIMEOUT</button></div>
+      <button type="button" id="hcoach"><span id="hcoachT">COACH'S PLAY</span><small class="kbd">(1)</small><b id="hcoachN"></b></button>
+      <button type="button" id="hpick"><span id="hpickT">PICK A PLAY</span><small class="kbd">(2)</small></button>
+      <button type="button" id="hsame" hidden><span>SAME AGAIN</span><small class="kbd">(3)</small><b id="hsameN"></b></button>
+    </div>
+
+    <div id="call" data-ui>
+      <div class="ch"><span>CALL A PLAY</span><span class="hb"><button type="button" id="callMenu">&lt; MENU</button><button type="button" id="rosterBtn">ROSTER</button><button type="button" id="statsBtn">STATS</button><button type="button" id="guideBtn">RATINGS</button><button type="button" id="back">BACK</button></span></div>
+      <div class="tobar" hidden><span></span><button type="button" class="tobtn">TIMEOUT</button></div>
+      <div id="forms"></div>
+      <div id="ptabs"></div>
+      <div id="cards"></div>
+    </div>
+
+    <div id="roster" data-ui>
+      <div class="ch"><span id="rtitle">ROSTER</span><span class="hb"><button type="button" id="rback">&lt; BACK</button></span></div>
+      <div id="rtabs"></div>
+      <div id="rsave"></div>
+      <div id="rbody"></div>
+      <button type="button" id="rreset" hidden>RESET ALL PLAYERS</button>
+      <div class="rleg">Tap a player to change his ratings. A dash means that rating does nothing for his position. Gold means you changed it. Changes take effect from the next play.</div>
+    </div>
+    <div id="stats" data-ui>
+      <div class="ch"><span>GAME STATS</span><span class="hb"><button type="button" id="sclose">&lt; BACK</button></span></div>
+      <div id="stabs"></div>
+      <div id="sbody"></div>
+    </div>
+    <div id="guide" data-ui>
+      <div class="ch"><span>RATINGS GUIDE</span><span class="hb"><button type="button" id="gclose">&lt; BACK</button></span></div>
+      <div id="gbody"></div>
+    </div>
+    <div id="who"></div>
+    <div id="sta"><span id="stat">STA</span><i><b id="stab"></b></i></div>
+
+    <div id="stick"><i></i></div>
+    <div id="astick"><i></i></div>
+    <div class="ring" id="ringL">MOVE</div><div class="ring" id="ringR">THROW</div>
+    <div id="sounds" data-ui>
+      <button type="button" id="mute">SND</button>
+      <button type="button" id="crowd">CROWD</button>
+      <button type="button" id="music">MUSIC</button>
+    </div>
+    <button type="button" id="menuBtn" data-ui>&lt; MENU</button>
+    <div id="zoom" data-ui><button type="button" id="zoomOut" aria-label="Zoom out">-</button><span id="zoomAt">100</span><button type="button" id="zoomIn" aria-label="Zoom in">+</button></div>
+
+    <button type="button" id="scout" data-ui>DEF SHOWN</button>
+
+    <div id="title" data-view="home">
+      <header>
+        <h1>POCKET BOWL</h1>
+        <div class="sub">11 ON 11 FOOTBALL</div>
+        <div id="final"></div>
+      </header>
+      <div id="home" data-ui>
+        <button type="button" id="resumeBtn" hidden>RESUME</button>
+        <button type="button" id="playBtn" data-only="both">PLAY</button>
+        <button type="button" id="seasonBtn">SEASON</button>
+        <div class="row three">
+          <button type="button" id="rosterBtn2">ROSTER<small class="kbd"> (R)</small></button>
+          <button type="button" id="guideBtn2">RATINGS</button>
+          <button type="button" id="testBtn">TEST<small class="kbd"> (T)</small></button>
+        </div>
+        <div class="row three">
+          <button type="button" id="sndBtn">SND ON</button>
+          <button type="button" id="crowdBtn">CROWD ON</button>
+          <button type="button" id="musBtn">MUSIC ON</button>
+        </div>
+      </div>
+      <div id="teams">
+        <h2 id="teamsHead">PICK YOUR TEAM</h2>
+        <p id="teamsSub"></p>
+        <div id="teamList"></div>
+        <button type="button" id="teamsBack">&lt; BACK</button>
+      </div>
+      <div id="season" data-ui></div>
+      <div id="tests" data-ui>
+        <h2>TEST SCENARIOS</h2>
+        <button type="button" data-only="off">OFFENSE ONLY<small class="kbd"> (1)</small></button>
+        <button type="button" data-only="def">DEFENSE ONLY<small class="kbd"> (2)</small></button>
+        <label class="testRow">OFF / DEF START AT <select id="startYd"><option value="10">OWN 10</option><option value="20" selected>OWN 20</option><option value="30">OWN 30</option><option value="40">OWN 40</option><option value="50">50 YARD LINE</option><option value="60">OPP 40</option><option value="70">OPP 30</option><option value="80">OPP 20</option><option value="90">OPP 10</option></select></label>
+        <label class="testRow">DEF ONLY: THEY CALL <select id="drill"><option value="" selected>ANY PLAY</option><option value="RUN">RB RUNS ONLY</option><option value="PASS">PASSES ONLY</option><option value="P-ACT">PLAY ACTION ONLY</option><option value="QB">QB RUNS ONLY</option></select></label>
+        <button type="button" data-only="punt">PUNT TEST<small class="kbd"> (3)</small></button>
+        <button type="button" data-only="fg">FIELD GOAL TEST<small class="kbd"> (4)</small></button>
+        <button type="button" data-only="kickoff">KICKOFF TEST<small class="kbd"> (5)</small></button>
+        <button type="button" id="testBack">&lt; BACK<small class="kbd"> (ESC)</small></button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script type="module" src="js/main.js"></script>
+<script type="module" src="app/app.js"></script>
+</body>
+</html>

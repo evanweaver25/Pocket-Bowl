@@ -1,0 +1,22 @@
+/* Only in the installable app: the font from its own files, the line under the title menu, and the saves screen. */
+@font-face{font-family:"Press Start 2P";src:url(fonts/press-start-2p.woff2) format("woff2");font-display:block}
+html,body{background:#000}
+#title[data-view="home"]{gap:4.6cqh}
+#title .appbar{display:flex;align-items:center;justify-content:space-between;gap:3cqh;width:116cqh;font-size:max(7px,2.3cqh);color:#9fb0c6;text-align:left}
+#title:not([data-view="home"]) .appbar{display:none}
+#title .appbar button{font-size:2.6cqh;padding:2.4cqh 3cqh;border-color:#3a4658;color:var(--chalk);white-space:nowrap}
+#title .appbar button[hidden]{display:none}
+#title .appbar #appUpdate{color:var(--ink);background:var(--gold);border-color:var(--gold)}
+#appState{flex:1;line-height:1.6}
+#saves{position:absolute;inset:0;z-index:30;display:flex;flex-direction:column;align-items:center;justify-content:safe center;gap:3.4cqh;padding:3cqh;text-align:center;background:#080c12;overflow-y:auto;touch-action:pan-x pan-y}
+#saves[hidden]{display:none}
+#saves h2{font-weight:400;font-size:5cqh;color:var(--gold)}
+#saves p{font-size:max(8px,2.5cqh);line-height:1.8;max-width:130cqh;white-space:pre-line}
+#saves #savesMsg{color:var(--gold)}
+#saves #savesMsg:empty{display:none}
+#saves .choices{display:grid;grid-template-columns:1fr 1fr;gap:2.6cqh;width:116cqh}
+#saves button{font-family:var(--pixel);font-size:3cqh;color:var(--gold);background:#1d2735;border:.6cqh solid var(--gold);padding:3.4cqh 2cqh;cursor:pointer}
+#saves button[hidden]{display:none}
+#saves button:focus-visible{outline:.7cqh solid var(--chalk);outline-offset:.4cqh}
+#saves button.plain{border-color:#3a4658;color:var(--chalk)}
+#saves button.go{background:var(--gold);color:var(--ink)}

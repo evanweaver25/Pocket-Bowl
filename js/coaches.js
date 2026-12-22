@@ -1,0 +1,252 @@
+/* The coaches: how each likes to attack and to defend. A team names its coach in roster.js, so a coach can later be moved
+   to a team that does not suit him. The computer's offense and both defenses are called from here.
+
+   run     share of runs on 1st down (other downs move up or down from it)
+   qbRun   share of his run calls that go to the quarterback, and
+   scramble  share of pass plays on which the quarterback takes off. Both are scaled by the quarterback's SPD
+   depth   how much he likes short, medium and deep passes (1 = ordinary)
+   sets    how often he lines up in each formation
+   front   his base defense, '43' or '34'; the other one is his change-up
+   nickel  how often he brings in the nickel against three receivers
+   dime    how often he goes to dime against four receivers (more often against five); otherwise nickel
+   man     share of man coverage; the rest is zone
+   blitz   how often he sends an extra man, and `send` the positions he may send
+   fake    how often one of those only shows blitz, and drops back at the snap
+   flex    how far he bends his calls to what his players do best (0 not at all, 1 fully; archetypes.js) */
+import { blitzPull, nudge, pull } from './archetypes.js';
+import { clamp } from './constants.js';
+import { legs } from './players.js';
+
+export const COACHES = {
+  calloway: {
+    name: 'ROY CALLOWAY',
+    style: 'BALANCED',
+    run: 0.5,
+    qbRun: 0.1,
+    scramble: 0.08,
+    depth: { SHORT: 1, MEDIUM: 1.1, DEEP: 1.1 },
+    sets: { '5wr': 1, '4wr': 2, '3wr': 4, '2te': 2, '2rb': 1 },
+    front: '43',
+    nickel: 0.3,
+    dime: 0.3,
+    man: 0.65,
+    blitz: 0.2,
+    fake: 0.12,
+    flex: 0.5,
+    send: [['LB'], ['CB'], ['S']]
+  },
+  harlow: {
+    name: 'DEX HARLOW',
+    style: 'AIR IT OUT',
+    run: 0.3,
+    qbRun: 0,
+    scramble: 0.04,
+    depth: { SHORT: 0.9, MEDIUM: 1.2, DEEP: 1.4 },
+    sets: { '5wr': 2, '4wr': 4, '3wr': 4 },
+    front: '43',
+    nickel: 0.5,
+    dime: 0.35,
+    man: 0.5,
+    blitz: 0.12,
+    fake: 0.08,
+    flex: 0.4,
+    send: [['LB']]
+  },
+  grimes: {
+    name: 'MACK GRIMES',
+    style: 'SMASHMOUTH',
+    run: 0.72,
+    qbRun: 0.05,
+    scramble: 0.05,
+    depth: { SHORT: 1.4, MEDIUM: 1, DEEP: 0.6 },
+    sets: { '3wr': 2, '2te': 5, '2rb': 3 },
+    front: '43',
+    nickel: 0.15,
+    dime: 0.15,
+    man: 0.2,
+    blitz: 0.15,
+    fake: 0.05,
+    flex: 0.6,
+    send: [['LB']]
+  },
+  bigsby: {
+    name: 'HAL BIGSBY',
+    style: 'PLAY IT SAFE',
+    run: 0.6,
+    qbRun: 0.05,
+    scramble: 0.1,
+    depth: { SHORT: 1.7, MEDIUM: 0.8, DEEP: 0.35 },
+    sets: { '4wr': 1, '3wr': 6, '2te': 3, '2rb': 1 },
+    front: '43',
+    nickel: 0.35,
+    dime: 0.25,
+    man: 0.25,
+    blitz: 0.08,
+    fake: 0.05,
+    flex: 0.2,
+    send: [['LB']]
+  },
+  strand: {
+    name: 'VIVIAN STRAND',
+    style: 'SHUT IT DOWN',
+    run: 0.55,
+    qbRun: 0.05,
+    scramble: 0.05,
+    depth: { SHORT: 1.7, MEDIUM: 0.85, DEEP: 0.45 },
+    sets: { '4wr': 1, '3wr': 5, '2te': 3, '2rb': 1 },
+    front: '43',
+    nickel: 0.7,
+    dime: 0.6,
+    man: 0.8,
+    blitz: 0.05,
+    fake: 0.08,
+    flex: 0.3,
+    send: [['LB']]
+  },
+  vollmer: {
+    name: 'RICK VOLLMER',
+    style: 'GO DEEP',
+    run: 0.35,
+    qbRun: 0.2,
+    scramble: 0.12,
+    depth: { SHORT: 0.7, MEDIUM: 1, DEEP: 2.2 },
+    sets: { '5wr': 4, '4wr': 5, '3wr': 2 },
+    front: '43',
+    nickel: 0.4,
+    dime: 0.35,
+    man: 0.5,
+    blitz: 0.2,
+    fake: 0.12,
+    flex: 0.7,
+    send: [['LB'], ['CB']]
+  },
+  demarco: {
+    name: 'SAL DEMARCO',
+    style: 'BRING HEAT',
+    run: 0.5,
+    qbRun: 0.12,
+    scramble: 0.1,
+    depth: { SHORT: 1, MEDIUM: 1, DEEP: 1 },
+    sets: { '4wr': 2, '3wr': 4, '2te': 2, '2rb': 1 },
+    front: '34',
+    nickel: 0.25,
+    dime: 0.2,
+    man: 0.85,
+    blitz: 0.4,
+    fake: 0.2,
+    flex: 0.5,
+    send: [['LB'], ['S'], ['CB']]
+  },
+  prior: {
+    name: 'HELEN PRIOR',
+    style: 'DEATH BY INCHES',
+    run: 0.4,
+    qbRun: 0,
+    scramble: 0.03,
+    depth: { SHORT: 1.5, MEDIUM: 1.35, DEEP: 0.3 },
+    sets: { '4wr': 1, '3wr': 3, '2te': 6 },
+    front: '43',
+    nickel: 0.4,
+    dime: 0.35,
+    man: 0.15,
+    blitz: 0.02,
+    fake: 0.12,
+    flex: 0.3,
+    send: [['LB']]
+  }
+};
+
+/* One of the keys of `weights`, chosen by r (0 to 1) in proportion to their values. */
+function weighted(weights, r = Math.random()) {
+  const list = Object.entries(weights);
+  let left = r * list.reduce((sum, [, w]) => sum + w, 0);
+  for (const [key, w] of list) if ((left -= w) < 0) return key;
+  return list[list.length - 1][0];
+}
+
+/* How passes split by situation before the coach's taste is applied. */
+const SPLIT = {
+  short: { SHORT: 1, MEDIUM: 0, DEEP: 0 },
+  long: { SHORT: 0.32, MEDIUM: 0.43, DEEP: 0.25 },
+  first: { SHORT: 0.56, MEDIUM: 0.29, DEEP: 0.15 },
+  other: { SHORT: 0.43, MEDIUM: 0.36, DEEP: 0.21 }
+};
+const passWeights = (coach, when) =>
+  Object.fromEntries(Object.entries(SPLIT[when]).map(([tag, w]) => [tag, w * coach.depth[tag]]));
+
+/* A big arm talks him into a few more deep ones: the share of DEEP moves, the others keep their balance. */
+function goDeeper(w, coach, qb) {
+  const all = w.SHORT + w.MEDIUM + w.DEEP,
+    share = w.DEEP / all,
+    want = nudge(share, coach.flex, pull(qb, 'GUNSLINGER'));
+  return want === share ? w : { ...w, DEEP: ((all - w.DEEP) * want) / (1 - want) };
+}
+
+/* The kind of play and the formation for this down and distance. A handoff only comes from a formation with a running
+   back; a quarterback run comes from any. With a yard to go the quarterback run is a sneak, which takes no speed.
+   `drill` (defense only practice) settles the kind of play: RUN, PASS, P-ACT or QB. */
+export function offCall(coach, qb, down, toGo, toGoal, hasBack, drill = '') {
+  const when = toGo <= 2 ? 'short' : toGo >= 8 && down >= 2 ? 'long' : down === 1 ? 'first' : 'other';
+  const scale = { short: 1.1, long: 0.22, first: 1, other: 0.55 }[when];
+  const run = drill ? drill === 'RUN' || drill === 'QB' : Math.random() < clamp(coach.run * scale, 0, 0.9);
+  let tag = run ? 'RUN' : weighted(goDeeper(passWeights(coach, when), coach, qb));
+  if (toGoal < 8 && tag === 'DEEP') tag = 'MEDIUM';
+  const sneak = toGo <= 1;
+  if (run && (drill ? drill === 'QB' : Math.random() < (sneak ? coach.qbRun : nudge(coach.qbRun * legs(qb), coach.flex, pull(qb, 'SCRAMBLER')))))
+    return { tag: 'QB', sneak, form: weighted(coach.sets) };
+  const sets = Object.entries(coach.sets).filter(([id]) => !(run || drill === 'P-ACT') || hasBack(id));
+  return { tag, form: weighted(Object.fromEntries(sets)) };
+}
+
+/* How often he shows each front against `wr` receivers. He has a favorite, and always something else now and then. */
+const CHANGE_UP = 0.25; // share of his base snaps he plays from the other base front
+function fronts(coach, wr) {
+  const spare = coach.front === '43' ? '34' : '43',
+    base = share => ({ [coach.front]: share * (1 - CHANGE_UP), [spare]: share * CHANGE_UP });
+  if (wr >= 4) {
+    const dime = coach.dime + (wr === 5 ? 0.25 : 0);
+    return { dime, nickel: (1 - dime) * 0.85, ...base((1 - dime) * 0.15) };
+  }
+  if (wr === 3) return { nickel: coach.nickel, dime: 0.07, ...base(0.93 - coach.nickel) };
+  return { nickel: 0.15, ...base(0.85) };
+}
+
+/* The defense he sends out against a formation with `wr` receivers. The dice are rolled once a play, so changing
+   plays within a formation gets the same answer. `def` is his defense: a blitzer among the men he sends brings more blitzes. */
+export function defCall(coach, wr, dice, def) {
+  const align = weighted(fronts(coach, wr), dice[0]),
+    who = coach.send[Math.floor(dice[3] * coach.send.length)],
+    rate = nudge(coach.blitz, coach.flex, Math.max(...who.map(role => blitzPull(def, role)))),
+    comes = dice[2] < rate,
+    shows = !comes && dice[2] < rate + coach.fake;
+  return {
+    align,
+    coverage: dice[1] < coach.man ? 'man' : 'zone',
+    blitz: comes ? who : [],
+    fake: shows ? who : []
+  };
+}
+
+/* His tendencies in words, as [label, value] rows. */
+export function describe(coach) {
+  const pct = v => Math.round(v * 100) + '%',
+    w = passWeights(coach, 'other'),
+    all = w.SHORT + w.MEDIUM + w.DEEP,
+    top = Object.entries(coach.sets).sort((a, b) => b[1] - a[1])[0][0];
+  const SETS = { '5wr': 'EMPTY, 5 WR', '4wr': '4 WR', '3wr': '3 WR', '2te': '2 TIGHT ENDS', '2rb': '2 BACKS' };
+  return [
+    ['1ST DOWN', 'RUN ' + pct(coach.run) + '  PASS ' + pct(1 - coach.run)],
+    ['QB RUNS', pct(coach.qbRun) + ' OF RUNS'],
+    ['SCRAMBLES', pct(coach.scramble) + ' OF PASSES'],
+    ['PASSES', 'SHORT ' + pct(w.SHORT / all) + '  MID ' + pct(w.MEDIUM / all) + '  DEEP ' + pct(w.DEEP / all)],
+    ['LIKES', SETS[top]],
+    ['BASE', (coach.front === '34' ? '3-4, SOME 4-3' : '4-3, SOME 3-4') + '\nNICKEL VS 3 WR ' + pct(coach.nickel)],
+    ['VS 4+ WR', 'DIME ' + pct(coach.dime) + ', ELSE MOSTLY NICKEL'],
+    ['COVERAGE', 'MAN ' + pct(coach.man) + '  ZONE ' + pct(1 - coach.man)],
+    ['BLITZ', pct(coach.blitz) + ' (' + coach.send.map(s => s.join('+')).join(', ') + ')\nFAKES IT ' + pct(coach.fake)],
+    ['ADAPTS', (coach.flex >= 0.6 ? 'A LOT' : coach.flex >= 0.4 ? 'SOME' : 'A LITTLE') + ' TO HIS PLAYERS']
+  ];
+}
+
+/* His most used formation: the one your play menu opens on. */
+export const favoriteSet = coach => Object.entries(coach.sets).sort((a, b) => b[1] - a[1])[0][0];

@@ -1,0 +1,102 @@
+/* Game stats and the stats screen. */
+import { $, screenEl } from './constants.js';
+import { overall } from './overall.js';
+import { ROSTER } from './roster.js';
+
+export const ST = {};
+
+export const resetStats = () => {
+  for (const k in ST) delete ST[k];
+};
+
+/* Everything counted for a player in one game. `int` is thrown for a quarterback and caught for a defender. */
+const blankStats = () => ({
+  cmp: 0, att: 0, pyd: 0, ptd: 0,
+  rec: 0, ryd: 0, ctd: 0, drp: 0,
+  rush: 0, rsyd: 0, rtd: 0, rlng: 0, cbt: 0, rbt: 0,
+  tkl: 0, brk: 0, sck: 0, int: 0, fum: 0, ff: 0, fr: 0,
+  fgm: 0, fga: 0, fglng: 0, xpm: 0, xpa: 0, punts: 0, puntyd: 0
+});
+export const LONGEST = ['rlng', 'fglng']; // kept as the best one, not added up
+
+export const stat = p => ST[p.id] || (ST[p.id] = blankStats());
+
+/* A field goal ('fg') or extra point ('xp') by a kicker, from D yards. */
+export function kicked(k, kind, good, D) {
+  const s = stat(k);
+  s[kind + 'a']++;
+  if (!good) return;
+  s[kind + 'm']++;
+  if (kind === 'fg') s.fglng = Math.max(s.fglng, D);
+}
+
+const used = () => ROSTER.home.bench.filter(p => ST[p.id]); // bench players who have done something
+
+export const STAB = [
+  {
+    name: 'QB',
+    cols: ['CMP', 'ATT', 'PASS YDS', 'INT'],
+    keys: ['cmp', 'att', 'pyd', 'int'],
+    list: () => [ROSTER.home.qb]
+  },
+  {
+    name: 'RECEIVING',
+    cols: ['CATCH', 'YDS', 'DROPS', 'BRK TKL'],
+    keys: ['rec', 'ryd', 'drp', 'cbt'],
+    list: () => [...ROSTER.home.skill, ...used()],
+    pos: true
+  },
+  {
+    name: 'RUSHING',
+    cols: ['RUSHES', 'RUSH YDS', 'AVG', 'BRK TKL'],
+    keys: ['rush', 'rsyd', 'avg', 'rbt'],
+    list: () => [ROSTER.home.qb, ...ROSTER.home.skill, ...used()],
+    pos: true
+  },
+  {
+    name: 'DEFENSE',
+    cols: ['TKL', 'BRK', 'SACKS', 'INT'],
+    keys: ['tkl', 'brk', 'sck', 'int'],
+    list: () => ROSTER.home.def,
+    pos: true
+  }
+];
+
+let statTab = 0;
+export function setStatTab(i) {
+  statTab = i;
+  buildStats();
+}
+
+function buildStats() {
+  const t = STAB[statTab],
+    host = $('sbody');
+  host.textContent = '';
+  document.querySelectorAll('.stab').forEach((b, i) => b.classList.toggle('on', i === statTab));
+  const cols = '1fr 6cqh ' + (t.pos ? '6cqh ' : '') + t.cols.map(() => '11.6cqh').join(' ');
+  const row = (cells, cls) => {
+    const r = document.createElement('div');
+    r.className = 'srow ' + cls;
+    r.style.gridTemplateColumns = cols;
+    cells.forEach(x => {
+      const e = document.createElement('span');
+      e.textContent = x;
+      r.appendChild(e);
+    });
+    host.appendChild(r);
+  };
+  row(['PLAYER', 'OVR', ...(t.pos ? ['POS'] : []), ...t.cols], 'h');
+  const rows = t.list().map(p => ({ p, s: stat(p) }));
+  const score = x =>
+    statTab === 3 ? x.tkl + x.brk + x.sck + x.int : statTab === 0 ? x.pyd : statTab === 1 ? x.ryd : x.rsyd;
+  rows.sort((a, b) => score(b.s) - score(a.s));
+  for (const { p, s } of rows) {
+    const v = t.keys.map(k => (k === 'avg' ? (s.rush ? (s.rsyd / s.rush).toFixed(1) : '-') : s[k] || 0));
+    row(['#' + p.no + ' ' + p.first[0] + '. ' + p.name, overall(p), ...(t.pos ? [p.pos] : []), ...v], 'o');
+  }
+}
+
+export function toggleStats(on) {
+  screenEl.classList.toggle('stats', on);
+  if (on) buildStats();
+}
