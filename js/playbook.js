@@ -1,5 +1,5 @@
 /* Offensive plays and defensive alignments (4-3, 3-4, nickel, dime) with their man and zone assignments. */
-import { CX, PPY, W, clamp } from './constants.js';
+import { CX, PPY, W } from './constants.js';
 import { G } from './state.js';
 
 export const isKick = p => p.kind === 'fg' || p.kind === 'punt' || p.kind === 'kickoff';
@@ -55,7 +55,7 @@ export function lineUp(call, f) {
     }
     return { ...d, ...at, route, cont };
   });
-  return G.mirror ? mirrored({ ...pl, players }) : { ...pl, players };
+  return G.mirror ? mirrored({ ...pl, players, pos: f.pos }) : { ...pl, players, pos: f.pos };
 }
 
 /* Field goals, punts and kickoffs all line up the same way. */
@@ -284,36 +284,3 @@ export const PLAYS = [
     desc: 'Kick it away. Same arrow and power bar. Your team then covers the return.',
     players: KICK_LINE }
 ];
-
-
-/* Defensive alignments. Everybody has two safeties deep. dl is the x offset of each lineman. cov lists, left to right, the position that covers
-   each receiver in man (receivers are ranked by x). extra is an additional linebacker who rushes in man and drops in zone (3-4).
-   lb says which linebacker on the depth chart (0 is the best) takes each of those LB spots: the best man has the tight end, where the
-   ball goes most. zones are [x from center, yards deep, radius] for the corners and linebackers, left to right, in zone. */
-export const ALIGN_NAMES = { 43: '4-3', 34: '3-4', nickel: 'NICKEL', dime: 'DIME' };
-export const ALIGNS = {
-  '43':     { dl: [-24, 24, -8, 8], cov: ['CB', 'LB', 'LB', 'LB', 'CB'], lb: [2, 0, 1],
-              zones: { CB: [[-105, 5, 38], [105, 5, 38]], LB: [[-45, 8, 42], [0, 9, 42], [45, 8, 42]] } },
-  '34':     { dl: [-26, 26, 0], cov: ['CB', 'LB', 'LB', 'LB', 'CB'], lb: [2, 0, 1], extra: { role: 'LB', x: CX + 40, yd: 2.5 },
-              zones: { CB: [[-105, 5, 38], [105, 5, 38]], LB: [[-62, 8, 36], [-21, 9, 36], [21, 9, 36], [62, 8, 36]] } },
-  'nickel': { dl: [-24, 24, -8, 8], cov: ['CB', 'LB', 'LB', 'CB', 'CB'], lb: [1, 0], // three corners and two backers share five spots, whoever stands nearest
-              zones: { ALL: [[-105, 5, 40], [-45, 8, 40], [0, 9, 40], [45, 8, 40], [105, 5, 40]] } },
-  'dime':   { dl: [-24, 24, -8, 8], cov: ['CB', 'LB', 'CB', 'CB', 'CB'], lb: [0],
-              zones: { CB: [[-105, 5, 38], [-42, 6.5, 34], [42, 6.5, 34], [105, 5, 38]], LB: [[0, 9.5, 48]] } }
-};
-
-export function defLayout({ players: spots, mirror }, align) {
-  const players = mirror ? spots.map(p => ({ x: W - p.x })) : spots; // worked out the usual way round, then flipped with the play
-  const A = ALIGNS[align || '43'], L = [];
-  const rs = players.map((p, i) => ({ i, x: p.x })).sort((a, b) => a.x - b.x);
-  let lb = 0;
-  A.dl.forEach(dx => L.push({ role: 'DL', x: CX + dx, yd: 1.3 }));
-  A.cov.forEach((role, k) => {
-    const i = rs[k].i, cb = role === 'CB';
-    L.push({ role, x: clamp(players[i].x, cb ? 16 : 40, W - (cb ? 16 : 40)), yd: cb ? 7 : 4.2, cover: i, depth: cb ? undefined : A.lb[lb++] });
-  });
-  if (A.extra) L.push({ role: A.extra.role, x: A.extra.x, yd: A.extra.yd, rush: true, depth: lb });
-  if (mirror) for (const d of L) d.x = W - d.x;
-  L.push({ role: 'S', x: 70, yd: 13 }, { role: 'S', x: W - 70, yd: 13 }); // each safety keeps his own side of the field
-  return L;
-}

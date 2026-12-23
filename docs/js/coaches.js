@@ -6,10 +6,13 @@
    scramble  share of pass plays on which the quarterback takes off. Both are scaled by the quarterback's SPD
    depth   how much he likes short, medium and deep passes (1 = ordinary)
    sets    how often he lines up in each formation
-   front   his base defense, '43' or '34'; the other one is his change-up
+   baseFront  how his base package lines up, '4-3' or '3-4', and
+   goalFront  his goal line package, '6-2' or '5-3' (calls.js)
    nickel  how often he brings in the nickel against three receivers
    dime    how often he goes to dime against four receivers (more often against five); otherwise nickel
    man     share of man coverage; the rest is zone
+   single  how much he likes calls with one safety deep (Cover 1 and 3) over two or four
+   goal    his favorite man call on the goal line
    blitz   how often he sends an extra man, and `send` the positions he may send
    fake    how often one of those only shows blitz, and drops back at the snap
    flex    how far he bends his calls to what his players do best (0 not at all, 1 fully; archetypes.js) */
@@ -26,10 +29,13 @@ export const COACHES = {
     scramble: 0.08,
     depth: { SHORT: 1, MEDIUM: 1.1, DEEP: 1.1 },
     sets: { '5wr': 1, '4wr': 2, '3wr': 4, '2te': 2, '2rb': 1 },
-    front: '43',
+    baseFront: '4-3',
+    goalFront: '6-2',
     nickel: 0.3,
     dime: 0.3,
     man: 0.65,
+    single: 0.5,
+    goal: 'lock',
     blitz: 0.2,
     fake: 0.12,
     flex: 0.5,
@@ -43,10 +49,13 @@ export const COACHES = {
     scramble: 0.04,
     depth: { SHORT: 0.9, MEDIUM: 1.2, DEEP: 1.4 },
     sets: { '5wr': 2, '4wr': 4, '3wr': 4 },
-    front: '43',
+    baseFront: '4-3',
+    goalFront: '6-2',
     nickel: 0.5,
     dime: 0.35,
     man: 0.5,
+    single: 0.35,
+    goal: 'edge',
     blitz: 0.12,
     fake: 0.08,
     flex: 0.4,
@@ -60,10 +69,13 @@ export const COACHES = {
     scramble: 0.05,
     depth: { SHORT: 1.4, MEDIUM: 1, DEEP: 0.6 },
     sets: { '3wr': 2, '2te': 5, '2rb': 3 },
-    front: '43',
+    baseFront: '4-3',
+    goalFront: '6-2',
     nickel: 0.15,
     dime: 0.15,
     man: 0.2,
+    single: 0.55,
+    goal: 'gap',
     blitz: 0.15,
     fake: 0.05,
     flex: 0.6,
@@ -77,10 +89,13 @@ export const COACHES = {
     scramble: 0.1,
     depth: { SHORT: 1.7, MEDIUM: 0.8, DEEP: 0.35 },
     sets: { '4wr': 1, '3wr': 6, '2te': 3, '2rb': 1 },
-    front: '43',
+    baseFront: '4-3',
+    goalFront: '6-2',
     nickel: 0.35,
     dime: 0.25,
     man: 0.25,
+    single: 0.2,
+    goal: 'lock',
     blitz: 0.08,
     fake: 0.05,
     flex: 0.2,
@@ -94,10 +109,13 @@ export const COACHES = {
     scramble: 0.05,
     depth: { SHORT: 1.7, MEDIUM: 0.85, DEEP: 0.45 },
     sets: { '4wr': 1, '3wr': 5, '2te': 3, '2rb': 1 },
-    front: '43',
+    baseFront: '4-3',
+    goalFront: '6-2',
     nickel: 0.7,
     dime: 0.6,
     man: 0.8,
+    single: 0.35,
+    goal: 'lock',
     blitz: 0.05,
     fake: 0.08,
     flex: 0.3,
@@ -111,10 +129,13 @@ export const COACHES = {
     scramble: 0.12,
     depth: { SHORT: 0.7, MEDIUM: 1, DEEP: 2.2 },
     sets: { '5wr': 4, '4wr': 5, '3wr': 2 },
-    front: '43',
+    baseFront: '4-3',
+    goalFront: '6-2',
     nickel: 0.4,
     dime: 0.35,
     man: 0.5,
+    single: 0.45,
+    goal: 'edge',
     blitz: 0.2,
     fake: 0.12,
     flex: 0.7,
@@ -128,10 +149,13 @@ export const COACHES = {
     scramble: 0.1,
     depth: { SHORT: 1, MEDIUM: 1, DEEP: 1 },
     sets: { '4wr': 2, '3wr': 4, '2te': 2, '2rb': 1 },
-    front: '34',
+    baseFront: '3-4',
+    goalFront: '6-2',
     nickel: 0.25,
     dime: 0.2,
     man: 0.85,
+    single: 0.75,
+    goal: 'edge',
     blitz: 0.4,
     fake: 0.2,
     flex: 0.5,
@@ -145,10 +169,13 @@ export const COACHES = {
     scramble: 0.03,
     depth: { SHORT: 1.5, MEDIUM: 1.35, DEEP: 0.3 },
     sets: { '4wr': 1, '3wr': 3, '2te': 6 },
-    front: '43',
+    baseFront: '4-3',
+    goalFront: '6-2',
     nickel: 0.4,
     dime: 0.35,
     man: 0.15,
+    single: 0.25,
+    goal: 'gap',
     blitz: 0.02,
     fake: 0.12,
     flex: 0.3,
@@ -192,39 +219,53 @@ export function offCall(coach, qb, down, toGo, toGoal, hasBack, drill = '') {
   let tag = run ? 'RUN' : weighted(goDeeper(passWeights(coach, when), coach, qb));
   if (toGoal < 8 && tag === 'DEEP') tag = 'MEDIUM';
   const sneak = toGo <= 1;
-  if (run && (drill ? drill === 'QB' : Math.random() < (sneak ? coach.qbRun : nudge(coach.qbRun * legs(qb), coach.flex, pull(qb, 'SCRAMBLER')))))
+  if (
+    run &&
+    (drill
+      ? drill === 'QB'
+      : Math.random() < (sneak ? coach.qbRun : nudge(coach.qbRun * legs(qb), coach.flex, pull(qb, 'SCRAMBLER'))))
+  )
     return { tag: 'QB', sneak, form: weighted(coach.sets) };
   const sets = Object.entries(coach.sets).filter(([id]) => !(run || drill === 'P-ACT') || hasBack(id));
   return { tag, form: weighted(Object.fromEntries(sets)) };
 }
 
-/* How often he shows each front against `wr` receivers. He has a favorite, and always something else now and then. */
-const CHANGE_UP = 0.25; // share of his base snaps he plays from the other base front
-function fronts(coach, wr) {
-  const spare = coach.front === '43' ? '34' : '43',
-    base = share => ({ [coach.front]: share * (1 - CHANGE_UP), [spare]: share * CHANGE_UP });
-  if (wr >= 4) {
-    const dime = coach.dime + (wr === 5 ? 0.25 : 0);
-    return { dime, nickel: (1 - dime) * 0.85, ...base((1 - dime) * 0.15) };
-  }
-  if (wr === 3) return { nickel: coach.nickel, dime: 0.07, ...base(0.93 - coach.nickel) };
-  return { nickel: 0.15, ...base(0.85) };
+/* How often he sends out each package against `wr` receivers. The goal line comes out near his own goal, and now and then
+   with a yard to go, but seldom against a field full of receivers. */
+function packages(coach, { wr, toGoal, short }) {
+  const goal = toGoal <= 3 ? (wr > 3 ? 0.25 : 0.85) : wr > 3 ? 0 : toGoal <= 5 ? 0.4 : short ? 0.35 : 0,
+    dime = wr >= 4 ? coach.dime + (wr === 5 ? 0.25 : 0) : wr === 3 ? 0.07 : 0,
+    nickel = wr >= 4 ? (1 - dime) * 0.85 : wr === 3 ? coach.nickel : 0.15,
+    rest = 1 - goal;
+  return { goal, dime: dime * rest, nickel: nickel * rest, base: (1 - dime - nickel) * rest };
 }
 
-/* The defense he sends out against a formation with `wr` receivers. The dice are rolled once a play, so changing
-   plays within a formation gets the same answer. `def` is his defense: a blitzer among the men he sends brings more blitzes. */
-export function defCall(coach, wr, dice, def) {
-  const align = weighted(fronts(coach, wr), dice[0]),
+/* What he likes in each package, first in man and then in zone. `one` is his share of calls with a single deep safety; when
+   they need a lot of yards or time is short, he leans to those with more men deep. */
+function likes(coach, pkg, man, long) {
+  const one = coach.single * (long ? 0.6 : 1),
+    two = 1 - one,
+    four = long ? 0.75 : 0.45; // Cover 4 rather than Cover 2 or 6
+  if (pkg === 'goal') return man ? { lock: 1, gap: 1, edge: 1, [coach.goal]: 2 } : { wall: 1 };
+  if (man) return pkg === 'base' ? { c1: 1 } : { robber: one, man2: two };
+  if (pkg === 'base') return { c3: one, c4: two * four, c2: two * (1 - four) };
+  return pkg === 'nickel' ? { c3: one, c4: two } : { c4: four, c6: 1 - four };
+}
+
+/* The defense he sends out in this situation (setup.js). The dice are rolled once a play, so changing plays within a
+   formation gets the same answer. `def` is his defense: a blitzer among the men he sends brings more blitzes. */
+export function defCall(coach, when, dice, def) {
+  const pkg = weighted(packages(coach, when), dice[0]),
+    man = dice[1] < coach.man,
+    call = weighted(
+      likes(coach, pkg, man, when.long),
+      man ? dice[1] / coach.man : (dice[1] - coach.man) / (1 - coach.man)
+    ),
     who = coach.send[Math.floor(dice[3] * coach.send.length)],
     rate = nudge(coach.blitz, coach.flex, Math.max(...who.map(role => blitzPull(def, role)))),
     comes = dice[2] < rate,
     shows = !comes && dice[2] < rate + coach.fake;
-  return {
-    align,
-    coverage: dice[1] < coach.man ? 'man' : 'zone',
-    blitz: comes ? who : [],
-    fake: shows ? who : []
-  };
+  return { pkg, call, blitz: comes ? who : [], fake: shows ? who : [] };
 }
 
 /* His tendencies in words, as [label, value] rows. */
@@ -240,9 +281,9 @@ export function describe(coach) {
     ['SCRAMBLES', pct(coach.scramble) + ' OF PASSES'],
     ['PASSES', 'SHORT ' + pct(w.SHORT / all) + '  MID ' + pct(w.MEDIUM / all) + '  DEEP ' + pct(w.DEEP / all)],
     ['LIKES', SETS[top]],
-    ['BASE', (coach.front === '34' ? '3-4, SOME 4-3' : '4-3, SOME 3-4') + '\nNICKEL VS 3 WR ' + pct(coach.nickel)],
+    ['BASE', coach.baseFront + ', GOAL LINE ' + coach.goalFront + '\nNICKEL VS 3 WR ' + pct(coach.nickel)],
     ['VS 4+ WR', 'DIME ' + pct(coach.dime) + ', ELSE MOSTLY NICKEL'],
-    ['COVERAGE', 'MAN ' + pct(coach.man) + '  ZONE ' + pct(1 - coach.man)],
+    ['COVERAGE', 'MAN ' + pct(coach.man) + '  ZONE ' + pct(1 - coach.man) + '\nONE SAFETY DEEP ' + pct(coach.single)],
     ['BLITZ', pct(coach.blitz) + ' (' + coach.send.map(s => s.join('+')).join(', ') + ')\nFAKES IT ' + pct(coach.fake)],
     ['ADAPTS', (coach.flex >= 0.6 ? 'A LOT' : coach.flex >= 0.4 ? 'SOME' : 'A LITTLE') + ' TO HIS PLAYERS']
   ];

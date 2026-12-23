@@ -79,7 +79,11 @@ const button = (cls, text, onClick) => {
   b.addEventListener('click', onClick);
   return b;
 };
-const squad = () => everyone(team).filter(p => TEAMS[team].def.includes(p) === defense);
+const DEPTH = ['DL', 'LB', 'CB', 'S'];
+const squad = () => {
+  const list = everyone(team).filter(p => TEAMS[team].def.includes(p) === defense);
+  return defense ? list.sort((a, b) => DEPTH.indexOf(a.pos) - DEPTH.indexOf(b.pos)) : list; // the backup linemen are listed last (roster.js)
+};
 const isChanged = (p, k) => p[k] !== original(p, k);
 
 /* The team's coach and what he likes to call. Folded away until tapped, so the players stay on screen. */

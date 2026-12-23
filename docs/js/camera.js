@@ -61,7 +61,7 @@ function mustSee(f) {
   return list;
 }
 const passLook = () => ball.carrier === world.qb && !ball.flying && !world.qb.crossed;
-const playsDeep = d => !!d && (d.role === 'S' || G.losY - d.y >= DEEP);
+const playsDeep = d => !!d && (!!d.deep || G.losY - d.y >= DEEP);
 /* Your defender, while he is the one the picture is built around. */
 const myMan = () =>
   G.mode === 'live' && userDef() && (G.play.kind === 'pass' || G.play.kind === 'run') ? world.ctrl : null;

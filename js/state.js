@@ -42,8 +42,9 @@ export const G = {
   aiForm: '3wr', // the computer's formation this play
   committed: false, // the quarterback has taken off (defense.js)
   // what the defense is playing this snap
-  align: '43',
-  coverage: 'man',
+  pkg: 'base', // the package and the call (calls.js),
+  call: 'c1',
+  coverage: 'man', // and whether that is man or zone
   blitzWho: [], // the positions sending a man,
   fakeWho: [], // and those only showing one
   scout: false, // whether you see the other team's play art as well as your own (scout.js)

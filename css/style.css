@@ -210,10 +210,10 @@ body{font-family:var(--pixel)}
 #dinfo{font-size:2.2cqh;line-height:1.6;color:var(--chalk)}
 #dcall #dprev{grid-column:1;grid-row:3/span 6;width:100%;height:auto;object-fit:contain;image-rendering:pixelated}
 .dset{display:grid;grid-template-columns:12cqh 1fr;align-items:center;gap:1.6cqh;font-size:2cqh;color:var(--gold)}
-#dfront,#dcov,#dblitz,#dquick{display:grid;grid-template-columns:repeat(4,1fr);gap:1.2cqh}
-#dcov,#dquick{grid-template-columns:1fr 1fr}
-#dcall :is(#dfront,#dcov,#dblitz,#dquick) button{font-family:var(--pixel);font-size:2.1cqh;color:var(--chalk);background:#1d2735;border:.5cqh solid #3a4658;padding:2.3cqh 0;cursor:pointer}
-#dcall :is(#dfront,#dcov,#dblitz) button.on{background:var(--gold);border-color:var(--gold);color:var(--ink)}
+#dpkg,#dcalls,#dblitz,#dquick{display:grid;grid-template-columns:repeat(4,1fr);gap:1.2cqh}
+#dcalls,#dquick{grid-template-columns:1fr 1fr}
+#dcall :is(#dpkg,#dcalls,#dblitz,#dquick) button{font-family:var(--pixel);font-size:2.1cqh;color:var(--chalk);background:#1d2735;border:.5cqh solid #3a4658;padding:2.3cqh 0;cursor:pointer}
+#dcall :is(#dpkg,#dcalls,#dblitz) button.on{background:var(--gold);border-color:var(--gold);color:var(--ink)}
 #dcall #dblitz{grid-template-columns:repeat(3,1fr)}
 #dcall #dblitz button{padding:1.5cqh 0;line-height:1.5}
 #dblitz small{display:block;font-size:inherit;opacity:.7}

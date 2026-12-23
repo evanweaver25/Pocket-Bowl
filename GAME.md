@@ -30,7 +30,8 @@ The defensive alignment shown on the left, and the test scenarios behind the TES
 | `js/overall.js` | A player's overall rating (OVR) by position |
 | `js/roster.js` | Players, their permanent IDs and ratings (SPD STR ACC CTH BLK TKL COV JUK AWR PRS STA) |
 | `js/players.js` | Building a player from ratings, movement, stamina, fumble chance, the jump and dash |
-| `js/playbook.js` | Offensive plays, and running them the other way round; defensive alignments (4-3, 3-4, nickel, dime) |
+| `js/playbook.js` | Offensive plays, and running them the other way round |
+| `js/calls.js` | The defensive playbook: four packages of four calls, who covers whom, and where all eleven line up |
 | `js/view.js` | The screen's shape, the field's window, the thumb strips, and turning everything when the phone is held upright |
 | `js/scout.js` | The OPP ART and TYPES switches in the menu: show the other team's play art (your own is always drawn), and the player types |
 | `js/zoom.js` | The player's own zoom setting, the - and + in the menu |

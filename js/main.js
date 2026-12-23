@@ -7,6 +7,7 @@ import { updateDownBall } from './passing.js';
 import { initInput } from './input.js';
 import { K, updateKick } from './kicking.js';
 import { movesMode } from './moves.js';
+import { asCall } from './calls.js';
 import { PLAYS } from './playbook.js';
 import { draw } from './render.js';
 import { rollPlay, setupPlay } from './setup.js';
@@ -152,7 +153,6 @@ function boot(d) {
     G.losY = d.losY;
     G.fdY = d.fdY;
     G.started = true;
-    G.coverage = d.coverage === 'zone' ? 'zone' : 'man';
     G.off = d.off === 'away' ? 'away' : 'home';
     G.only = d.only || 'both';
     G.playIdx = PLAYS[d.playIdx] ? d.playIdx : 1;
@@ -173,8 +173,8 @@ function boot(d) {
     G.runoff = d.runoff || 0;
     G.ot = d.ot || null;
     if (d.line) G.line = d.line;
-    G.defPick = d.defPick || null;
-    G.testLast = d.testLast || null;
+    G.defPick = asCall(d.defPick);
+    G.testLast = d.testLast ? { ...d.testLast, def: asCall(d.testLast.def) } : null;
     Object.assign(ST, d.stats);
     G.fixture = d.fixture || null;
     // between plays, carry on with whatever was owed
@@ -209,7 +209,6 @@ window.claude?.hot?.snapshot(() => ({
   losY: G.losY,
   fdY: G.fdY,
   playIdx: G.playIdx,
-  coverage: G.coverage,
   off: G.off,
   only: G.only,
   q: G.q,

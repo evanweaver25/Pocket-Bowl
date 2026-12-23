@@ -5,7 +5,8 @@ import { aiCall } from './ai.js';
 import { $ } from './constants.js';
 import { breakDefense, openDefCall } from './defcall-ui.js';
 import { callPlay } from './game.js';
-import { ALIGN_NAMES, PLAYS, formationOf, tooLong } from './playbook.js';
+import { callName } from './calls.js';
+import { PLAYS, formationOf, tooLong } from './playbook.js';
 import { defenseName } from './setup.js';
 import { unlockAudio } from './sound.js';
 import { canSim, simDefense } from './simdrive.js';
@@ -42,9 +43,7 @@ export function openHuddle() {
 }
 
 const called = d =>
-  ALIGN_NAMES[d.align] +
-  ' ' +
-  d.coverage.toUpperCase() +
+  callName(d) +
   (d.blitz.length ? '\nBLITZ ' + d.blitz.join('+') : '') +
   (d.fake.length ? '\nFAKE ' + d.fake.join('+') : '');
 

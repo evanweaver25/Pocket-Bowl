@@ -1,7 +1,7 @@
 /* Defensive AI: rushers, man and zone coverage, deep safeties, and chasing the ball. */
 import { DRIVE, HELP_PUSH, PUSH, runBlocking } from './blocking.js';
 import { overall } from './overall.js';
-import { CX, W, clamp } from './constants.js';
+import { W, clamp } from './constants.js';
 import { G, ball, userDef, world } from './state.js';
 import {
   DASH_SPEED,
@@ -140,19 +140,22 @@ export function updateDefense(dt) {
     if (d.fooled > 0) {
       tx = d.mark.x;
       ty = d.mark.y;
+    } else if (cp && d.lane && !d.block && !G.committed && (d.y < d.lane.y - 1 || (d.lane.seal && runLook))) {
+      // a goal line rusher gets through his own gap first; the ends of an EDGE CRASH stay outside until they see who has it
+      tx = d.lane.x;
+      ty = d.lane.y;
     } else if (cp && (d.role === 'DL' || d.blitz)) {
       const at = G.committed && qbHasIt ? G.leftAt : world.qb;
       tx = at.x;
       ty = at.y;
-    } else if (cp && d.role === 'S') {
-      const left = d.homeX < CX,
-        lo = d.single || left ? 0 : CX, // on his own back there he has both halves
-        hi = !d.single && left ? CX : W + 1;
-      let deep = null;
-      for (const r of world.recv) if (r.x >= lo && r.x < hi && (!deep || r.y < deep.y)) deep = r;
-      const at = deep && seen(d, deep);
-      tx = at ? d.homeX * 0.4 + at.x * 0.6 : d.homeX;
-      ty = at ? Math.min(d.homeY, at.y - 14) : d.homeY;
+    } else if (cp && d.deep && !(runLook && d.role === 'CB')) {
+      // he stays on top of the deepest man in his part of the field
+      const z = d.deep;
+      let far = null;
+      for (const r of world.recv) if (r.x >= z.lo && r.x < z.hi && (!far || r.y < far.y)) far = r;
+      const at = far && seen(d, far);
+      tx = at ? z.x * 0.4 + at.x * 0.6 : z.x;
+      ty = at ? Math.min(z.y, at.y - 14) : z.y;
     } else if (cp && runLook) {
       // on a run look, backers hold until the handoff
       tx = d.homeX;

@@ -190,7 +190,7 @@ export const defPace = d => tired(d) * (d.jump > 0 ? JUMP_SLOW : 1);
    with his receiver sees it later. */
 export const legs = q => clamp((q.spd - 42) / 38, 0, 1.2);
 export const runRead = d =>
-  clamp(0.9 - d.awr * 0.0075, 0.15, 0.7) * (d.zone || d.role === 'S' ? 0.6 : d.turned ? 1.6 : 1);
+  clamp(0.9 - d.awr * 0.0075, 0.15, 0.7) * (d.zone || d.deep ? 0.6 : d.turned ? 1.6 : 1);
 
 /* Play action. The defender's awareness and coverage (awareness counts for more) are set against the back's overall
    rating (overall.js): the more he is feared, the more of them buy the fake handoff. The defender's awareness alone decides how long he

@@ -19,7 +19,7 @@ const P = (id, no, full, pos, [spd, cth, blk, tkl, cov, juk, awr, prs, bsk], mor
 const K = (id, no, full, str, acc) => P(id, no, full, 'K', [40, 20, 10, 10, 10, 10, 30], { str, acc });   // leg strength, accuracy
 
 /* Each team lists: the quarterback; the five skill players (WR RB TE WR WR, left to right in the base formation);
-   the bench the other formations bring on; the line; the kicker; and the defense, best first at each position. */
+   the bench the other formations bring on; the line; the kicker; and the defense, best first at each position, with two backup linemen for the goal line at the end. */
 export const TEAMS = {
   // 1. The team to beat: elite passer, back and lines, with ordinary receivers and secondary
   dragons: { name: 'DRAGONS', coach: 'calloway', style: 'TITLE CONTENDER', about: 'Elite passer, back and lines. Ordinary receivers and secondary.',
@@ -42,7 +42,8 @@ export const TEAMS = {
            P('p023', 48, 'KOFI MENSAH', 'LB', [62, 34, 64, 82, 82, 38, 79, 70, 57]), P('p024', 45, 'JOEL ASH', 'LB', [58, 30, 66, 78, 80, 32, 73, 66, 53]),
            P('p025', 22, 'ELIJAH SNOW', 'CB', [83, 66, 40, 62, 68, 55, 85, 66, 75]), P('p026', 28, 'NASIR BYRD', 'CB', [80, 60, 40, 60, 65, 50, 80, 64, 68]),
            P('p027', 39, 'COLIN PARR', 'CB', [79, 55, 38, 55, 60, 48, 70, 60, 60]), P('p028', 36, 'TRENT YOUNG', 'CB', [76, 50, 36, 52, 56, 44, 64, 58, 53]),
-           P('p029', 27, 'AUGUST REEVE', 'S', [77, 60, 58, 80, 66, 45, 86, 66, 69]), P('p030', 42, 'LEO FONTAINE', 'S', [74, 55, 62, 78, 62, 42, 80, 62, 62]) ] },
+           P('p029', 27, 'AUGUST REEVE', 'S', [77, 60, 58, 80, 66, 45, 86, 66, 69]), P('p030', 42, 'LEO FONTAINE', 'S', [74, 55, 62, 78, 62, 42, 80, 62, 62]),
+           P('p241', 71, 'BUCK HARGETT', 'DL', [37, 20, 77, 75, 17, 25, 48, 70, 18], { str: 96 }), P('p242', 76, 'TYRELL NOAKES', 'DL', [42, 20, 77, 70, 17, 25, 44, 75, 18], { str: 87 }) ] },
 
   // 2. Elite quarterback and receivers, an ordinary rest of the offense, a decent defense
   bears: { name: 'BEARS', coach: 'harlow', style: 'AIR ATTACK', about: 'Elite passer and receivers. Ordinary run game and line. Decent defense.',
@@ -65,7 +66,8 @@ export const TEAMS = {
            P('p053', 51, 'SHANE DOWD', 'LB', [60, 30, 62, 72, 72, 40, 71, 68, 46]), P('p054', 59, 'AXEL BOLT', 'LB', [52, 28, 62, 68, 68, 28, 65, 62, 42]),
            P('p055', 25, 'DEMARI TATE', 'CB', [84, 55, 40, 54, 73, 50, 70, 64, 73]), P('p056', 23, 'ROMAN MCCAY', 'CB', [81, 50, 38, 50, 71, 45, 66, 60, 68]),
            P('p057', 20, 'ISAIAH VEGA', 'CB', [80, 48, 36, 48, 66, 44, 60, 56, 62]), P('p058', 31, 'PERRY LOWE', 'CB', [78, 46, 36, 46, 64, 42, 58, 54, 59]),
-           P('p059', 30, 'MATEO ORTIZ', 'S', [78, 48, 55, 70, 74, 40, 72, 60, 69]), P('p060', 35, 'KEON SHAW', 'S', [74, 45, 60, 70, 70, 40, 64, 56, 64]) ] },
+           P('p059', 30, 'MATEO ORTIZ', 'S', [78, 48, 55, 70, 74, 40, 72, 60, 69]), P('p060', 35, 'KEON SHAW', 'S', [74, 45, 60, 70, 70, 40, 64, 56, 64]),
+           P('p243', 71, 'GRADY LOOMIS', 'DL', [35, 20, 63, 65, 22, 30, 38, 54, 20], { str: 85 }), P('p244', 76, 'OBI ANYANWU', 'DL', [40, 20, 63, 60, 22, 30, 34, 59, 20], { str: 76 }) ] },
 
   // 3. Elite back, tight ends, line and pass rush, with poor coverage
   wolves: { name: 'WOLVES', coach: 'grimes', style: 'GROUND AND POUND', about: 'Elite back, tight ends, line and pass rush. Poor coverage.',
@@ -88,7 +90,8 @@ export const TEAMS = {
            P('p083', 52, 'JAVIER SOTO', 'LB', [62, 24, 70, 82, 50, 40, 59, 86, 27]), P('p084', 58, 'DARNELL MOSS', 'LB', [54, 20, 70, 76, 44, 28, 53, 80, 22]),
            P('p085', 24, 'TERRELL DIXON', 'CB', [76, 35, 40, 55, 40, 50, 40, 58, 33]), P('p086', 21, 'ANDRE PRICE', 'CB', [74, 32, 38, 50, 38, 45, 38, 56, 30]),
            P('p087', 27, 'CORY BELL', 'CB', [72, 30, 36, 48, 34, 44, 34, 52, 26]), P('p088', 23, 'ZANE FORD', 'CB', [70, 28, 36, 46, 32, 42, 32, 50, 24]),
-           P('p089', 29, 'SILAS HART', 'S', [72, 32, 60, 78, 42, 40, 44, 68, 33]), P('p090', 37, 'MICAH COLE', 'S', [70, 30, 64, 80, 38, 40, 40, 70, 29]) ] },
+           P('p089', 29, 'SILAS HART', 'S', [72, 32, 60, 78, 42, 40, 44, 68, 33]), P('p090', 37, 'MICAH COLE', 'S', [70, 30, 64, 80, 38, 40, 40, 70, 29]),
+           P('p245', 71, 'CLETUS BARROW', 'DL', [43, 20, 77, 75, 19, 30, 38, 80, 19], { str: 89 }), P('p246', 77, 'RENZO VITALE', 'DL', [48, 20, 77, 70, 19, 30, 34, 85, 19], { str: 80 }) ] },
 
   // 4. Wins up front on both sides of the ball, with a modest passing game
   mules: { name: 'MULES', coach: 'bigsby', style: 'STRONG UP FRONT', about: 'Tough lines and a sound defense. A modest passing game.',
@@ -111,7 +114,8 @@ export const TEAMS = {
            P('p113', 49, 'GIL MARLOW', 'LB', [64, 20, 60, 78, 82, 22, 73, 64, 48]), P('p114', 40, 'NED RAINES', 'LB', [60, 18, 60, 74, 80, 20, 71, 62, 45]),
            P('p115', 24, 'TOBY SKAGGS', 'CB', [86, 34, 30, 54, 80, 35, 68, 44, 65]), P('p116', 29, 'CURTIS LAMB', 'CB', [84, 30, 30, 52, 77, 32, 66, 42, 60]),
            P('p117', 37, 'VERN HOSKINS', 'CB', [82, 28, 28, 50, 74, 30, 62, 40, 56]), P('p118', 43, 'ALVIN DEWEY', 'CB', [80, 26, 28, 48, 72, 28, 60, 38, 53]),
-           P('p119', 34, 'RALPH GUNTER', 'S', [83, 30, 44, 74, 78, 28, 70, 44, 60]), P('p120', 47, 'MONTY CRANE', 'S', [81, 28, 44, 72, 74, 26, 68, 42, 56]) ] },
+           P('p119', 34, 'RALPH GUNTER', 'S', [83, 30, 44, 74, 78, 28, 70, 44, 60]), P('p120', 47, 'MONTY CRANE', 'S', [81, 28, 44, 72, 74, 26, 68, 42, 56]),
+           P('p247', 76, 'HOMER DIGGS', 'DL', [35, 20, 73, 71, 9, 15, 21, 68, 14], { str: 97 }), P('p248', 67, 'SAUL WEXLER', 'DL', [40, 20, 73, 66, 9, 15, 17, 73, 14], { str: 88 }) ] },
 
   // ---- the newer clubs ----
   sharks: { name: 'SHARKS', coach: 'strand', style: 'LOCKDOWN DEFENSE', about: 'Smothering coverage and a sound front. Little offensive punch.',
@@ -134,7 +138,8 @@ export const TEAMS = {
            P('p143', 48, 'IDRIS AMADI', 'LB', [47, 26, 58, 60, 64, 36, 87, 52, 38]), P('p144', 58, 'SEAMUS ROURKE', 'LB', [46, 26, 58, 57, 61, 36, 84, 49, 36]),
            P('p145', 21, 'MARCEL BAPTISTE', 'CB', [73, 34, 38, 46, 94, 50, 92, 54, 76]), P('p146', 24, 'TYRELL MONROE', 'CB', [72, 34, 38, 44, 92, 50, 90, 52, 74]),
            P('p147', 27, 'QUINCY IVERSON', 'CB', [70, 34, 38, 41, 89, 50, 87, 49, 72]), P('p148', 29, 'DORIAN CHANDLER', 'CB', [69, 34, 38, 38, 86, 50, 84, 46, 70]),
-           P('p149', 31, 'RAFAEL AGUILAR', 'S', [70, 36, 52, 62, 90, 42, 92, 54, 74]), P('p150', 37, 'BRETT WINSLOW', 'S', [68, 36, 52, 59, 87, 42, 89, 51, 72]) ] },
+           P('p149', 31, 'RAFAEL AGUILAR', 'S', [70, 36, 52, 62, 90, 42, 92, 54, 74]), P('p150', 37, 'BRETT WINSLOW', 'S', [68, 36, 52, 59, 87, 42, 89, 51, 72]),
+           P('p249', 77, 'MAGNUS ROLFE', 'DL', [28, 20, 65, 57, 11, 22, 52, 50, 15], { str: 93 }), P('p250', 70, 'ISAAC TIBBS', 'DL', [33, 20, 65, 52, 11, 22, 48, 55, 15], { str: 84 }) ] },
 
   comets: { name: 'COMETS', coach: 'vollmer', style: 'SPEED AND DEEP BALLS', about: 'Blazing speed and a huge arm. Weak line and poor tackling.',
     kit: { main: '#e8b923', dark: '#8f6d00', trim: '#fff6c8' },
@@ -156,7 +161,8 @@ export const TEAMS = {
            P('p173', 57, 'SIPHO MBATHA', 'LB', [69, 34, 54, 60, 72, 40, 65, 64, 49]), P('p174', 59, 'LANE FERRIS', 'LB', [68, 34, 54, 57, 69, 40, 62, 61, 46]),
            P('p175', 22, 'DARIAN JOLLEY', 'CB', [94, 60, 34, 50, 74, 58, 58, 62, 77]), P('p176', 26, 'TERRY RAINEY', 'CB', [93, 60, 34, 48, 72, 58, 56, 60, 75]),
            P('p177', 28, 'MARQUIS ECHOLS', 'CB', [92, 60, 34, 45, 69, 58, 53, 57, 72]), P('p178', 33, 'PIERRE BENOIT', 'CB', [90, 60, 34, 42, 66, 58, 50, 54, 69]),
-           P('p179', 32, 'CRUZ ZAMORA', 'S', [90, 56, 48, 62, 72, 48, 56, 62, 73]), P('p180', 36, 'HOYT TARVER', 'S', [88, 56, 48, 59, 69, 48, 53, 59, 70]) ] },
+           P('p179', 32, 'CRUZ ZAMORA', 'S', [90, 56, 48, 62, 72, 48, 56, 62, 73]), P('p180', 36, 'HOYT TARVER', 'S', [88, 56, 48, 59, 69, 48, 53, 59, 70]),
+           P('p251', 71, 'BUDDY CREWS', 'DL', [41, 20, 65, 50, 8, 30, 37, 54, 14], { str: 79 }), P('p252', 76, 'LEVI STARK', 'DL', [46, 20, 65, 45, 8, 30, 33, 59, 14], { str: 70 }) ] },
 
   vipers: { name: 'VIPERS', coach: 'demarco', style: 'RELENTLESS BLITZ', about: 'Attacking 3-4 that blitzes from everywhere. Bites on fakes.',
     kit: { main: '#3a3f4a', dark: '#111318', trim: '#a8e63c' },
@@ -178,7 +184,8 @@ export const TEAMS = {
            P('p203', 58, 'ANTWAN MADDOX', 'LB', [65, 32, 68, 74, 74, 42, 57, 82, 49]), P('p204', 47, 'REID CORBIN', 'LB', [64, 32, 68, 71, 71, 42, 54, 79, 47]),
            P('p205', 21, 'DION LATIMER', 'CB', [84, 52, 40, 58, 78, 48, 50, 72, 76]), P('p206', 23, 'JAYLEN HOLLIS', 'CB', [83, 52, 40, 56, 76, 48, 48, 70, 74]),
            P('p207', 38, 'ELIAS PETTIFORD', 'CB', [82, 52, 40, 53, 73, 48, 45, 67, 71]), P('p208', 35, 'KORY YARBROUGH', 'CB', [80, 52, 40, 50, 70, 48, 42, 64, 68]),
-           P('p209', 41, 'WADE STEADMAN', 'S', [82, 50, 58, 76, 76, 42, 48, 74, 73]), P('p210', 43, 'BENNY RUFFIN', 'S', [80, 50, 58, 73, 73, 42, 45, 71, 70]) ] },
+           P('p209', 41, 'WADE STEADMAN', 'S', [82, 50, 58, 76, 76, 42, 48, 74, 73]), P('p210', 43, 'BENNY RUFFIN', 'S', [80, 50, 58, 73, 73, 42, 45, 71, 70]),
+           P('p253', 71, 'DUKE MERCADO', 'DL', [37, 20, 77, 68, 8, 25, 35, 62, 14], { str: 91 }), P('p254', 76, 'JONAH PELL', 'DL', [42, 20, 77, 63, 8, 25, 31, 67, 14], { str: 82 }) ] },
 
   owls: { name: 'OWLS', coach: 'prior', style: 'PRECISION PASSING', about: 'Smart, accurate and sure-handed. Slow, with no deep threat.',
     kit: { main: '#e9edf5', dark: '#1c2a5c', trim: '#31448c' },
@@ -200,7 +207,8 @@ export const TEAMS = {
            P('p233', 49, 'MARCO SANDOVAL', 'LB', [47, 40, 62, 68, 74, 28, 96, 50, 54]), P('p234', 57, 'NOLAN EVERETT', 'LB', [46, 40, 62, 65, 71, 28, 96, 47, 51]),
            P('p235', 20, 'ADRIAN MERRITT', 'CB', [73, 58, 38, 52, 73, 40, 92, 52, 75]), P('p236', 24, 'DESMOND LANGLEY', 'CB', [72, 58, 38, 50, 71, 40, 90, 50, 73]),
            P('p237', 29, 'WINSTON SOAMES', 'CB', [71, 58, 38, 48, 69, 40, 88, 48, 71]), P('p238', 39, 'ELLIOT WHITCOMB', 'CB', [70, 58, 38, 46, 67, 40, 86, 46, 69]),
-           P('p239', 31, 'GIDEON PRESCOTT', 'S', [70, 56, 56, 68, 72, 36, 94, 54, 73]), P('p240', 42, 'LUKAS ELLERY', 'S', [68, 56, 56, 65, 69, 36, 91, 51, 70]) ] }
+           P('p239', 31, 'GIDEON PRESCOTT', 'S', [70, 56, 56, 68, 72, 36, 94, 54, 73]), P('p240', 42, 'LUKAS ELLERY', 'S', [68, 56, 56, 65, 69, 36, 91, 51, 70]),
+           P('p255', 71, 'OTTO BRANNOCK', 'DL', [25, 24, 67, 60, 10, 18, 69, 42, 16], { str: 85 }), P('p256', 76, 'PERCY GANTT', 'DL', [30, 24, 67, 55, 10, 18, 65, 47, 16], { str: 76 }) ] }
 };
 for (const id in TEAMS) TEAMS[id].id = id;
 
@@ -227,4 +235,9 @@ export const coachOf = side => COACHES[ROSTER[side].coach];
 
 // the n-th best at a defensive position
 export const pickDef = (team, role, n) => ROSTER[team].def.filter(p => p.pos === role)[n];
+// the strong safety, or the free one: whichever of the two covers better stays deep
+export const safety = (team, strong) => {
+  const two = ROSTER[team].def.filter(p => p.pos === 'S').sort((a, b) => b.cov - a.cov);
+  return two[strong ? 1 : 0];
+};
 export const other = t => t === 'home' ? 'away' : 'home';

@@ -1,10 +1,12 @@
-/* The defensive play call: front, coverage and blitz, with a picture of how it lines up against their formation.
+/* The defensive play call: package, call and blitz, with a picture of how it lines up against their formation.
    It opens on your coach's suggestion; BREAK HUDDLE takes whatever is showing. In the offense test the same screen calls
    the computer's defense against you, and goes on to your play. */
+import { areaOf } from './art.js';
 import { $, PPY, W } from './constants.js';
 import { breakHuddle } from './game.js';
 import { openHuddle } from './huddle.js';
-import { ALIGN_NAMES, formationOf, isKick, PLAYS } from './playbook.js';
+import { CALLS, PACKAGES } from './calls.js';
+import { formationOf, isKick, PLAYS } from './playbook.js';
 import { ROSTER } from './roster.js';
 import { setupPlay } from './setup.js';
 import { sfx } from './sound.js';
@@ -12,7 +14,7 @@ import { G, userDef, world } from './state.js';
 import { ORD, openCall, setMode, syncTimeouts } from './ui.js';
 
 const ROLES = ['LB', 'CB', 'S'];
-const current = () => ({ align: G.align, coverage: G.coverage, blitz: [...G.blitzWho], fake: [...G.fakeWho] });
+const current = () => ({ pkg: G.pkg, call: G.call, blitz: [...G.blitzWho], fake: [...G.fakeWho] });
 const doing = role => (G.blitzWho.includes(role) ? 'blitz' : G.fakeWho.includes(role) ? 'fake' : 'off');
 
 let coachCall = null,
@@ -52,8 +54,11 @@ function show() {
   $('dtitle').textContent = them ? 'PICK THEIR DEFENSE' : 'CALL THE DEFENSE';
   $('dgo').textContent = them ? 'PICK YOUR PLAY' : 'BREAK HUDDLE';
   $('dback').hidden = !them;
-  for (const b of $('dfront').children) b.classList.toggle('on', b.dataset.v === String(G.align));
-  for (const b of $('dcov').children) b.classList.toggle('on', b.dataset.v === G.coverage);
+  for (const b of $('dpkg').children) b.classList.toggle('on', b.dataset.v === G.pkg);
+  for (const b of $('dcalls').children) {
+    b.hidden = b.dataset.pkg !== G.pkg;
+    b.classList.toggle('on', b.dataset.v === G.call);
+  }
   for (const b of $('dblitz').children) {
     b.dataset.is = doing(b.dataset.v);
     b.lastChild.textContent = b.dataset.is.toUpperCase();
@@ -83,7 +88,7 @@ function drawPreview(cvs) {
   const RED = '#ff9a9a';
   c.lineWidth = 1;
   for (const d of world.defs) {
-    const z = d.blitz ? null : d.zone || (d.role === 'S' ? { x: d.homeX, y: d.homeY - 14, r: 40 } : null),
+    const z = areaOf(d),
       rush = d.blitz || d.role === 'DL';
     c.strokeStyle = d.blitz ? '#ffd23f' : d.fake ? '#7fd4ff' : RED; // blue: a fake, and where he really goes
     c.setLineDash(rush ? [] : [3, 3]);
@@ -147,6 +152,7 @@ export function breakDefense() {
   setMode('pre');
 }
 
+/* A button that makes part of the call; `change` says which part once it is tapped. */
 function option(host, value, label, change) {
   const b = document.createElement('button');
   b.type = 'button';
@@ -154,9 +160,9 @@ function option(host, value, label, change) {
   b.textContent = label;
   b.addEventListener('click', () => {
     sfx.step();
-    call(change);
+    call(change());
   });
-  $(host).appendChild(b);
+  return $(host).appendChild(b);
 }
 
 /* A position's button goes round: he stays home, he comes, he only shows it. */
@@ -178,8 +184,10 @@ function blitzer(role) {
 }
 
 export function initDefCall() {
-  for (const id of ['43', '34', 'nickel', 'dime']) option('dfront', id, ALIGN_NAMES[id], { align: id });
-  for (const v of ['man', 'zone']) option('dcov', v, v.toUpperCase(), { coverage: v });
+  for (const [pkg, { name, calls }] of Object.entries(PACKAGES)) {
+    option('dpkg', pkg, name, () => ({ pkg, call: calls.includes(G.call) ? G.call : calls[0] })); // the same call, where this package has it
+    for (const id of calls) option('dcalls', id, CALLS[id].name, () => ({ pkg, call: id })).dataset.pkg = pkg;
+  }
   ROLES.forEach(blitzer);
   $('dcoach').addEventListener('click', () => call(coachCall));
   $('dlast').addEventListener('click', () => lastCall() && call(lastCall()));

@@ -1,7 +1,8 @@
 /* Play art: route lines, defensive assignment art and the cards in the play menu. */
 import { ROSTER } from './roster.js';
 import { CX, PPY, W, clamp, ctx } from './constants.js';
-import { defLayout, isKick } from './playbook.js';
+import { defLayout } from './calls.js';
+import { isKick } from './playbook.js';
 import { DIG } from './render.js';
 import { G, world } from './state.js';
 
@@ -31,12 +32,18 @@ function strokeRoute(c, pts, o) {
   c.restore();
 }
 
+/* The part of the field a defender looks after, as a circle; nothing for a man in man or a rusher. */
+export const areaOf = d =>
+  d.blitz
+    ? null
+    : d.zone || (d.deep ? { x: d.deep.x, y: d.deep.y - 14, r: clamp((d.deep.hi - d.deep.lo) * 0.42, 28, 44) } : null);
+
 export function drawDefArt(cy) {
   // light red: circles where defenders drop in zone, arrows at the man each one covers, arrows for rushers
   if (isKick(G.play)) return;
   const RED = 'rgba(255,128,128,.9)';
   for (const d of world.defs) {
-    const z = d.blitz ? null : d.zone || (d.role === 'S' ? { x: d.homeX, y: d.homeY - 14, r: 40 } : null),
+    const z = areaOf(d),
       dx0 = d.x,
       dy0 = d.y - cy;
     if (z) {

@@ -1,14 +1,18 @@
 /* Lines both teams up for the called play. */
 import { sendWeight } from './archetypes.js';
 import { camAt, resetCamera } from './camera.js';
-import { $, CX, PPY, W, screenEl } from './constants.js';
+import { $, CX, PPY, TOP_GOAL, W, screenEl } from './constants.js';
 import { K, setupKick } from './kicking.js';
 import { resetMoves } from './moves.js';
-import { ALIGNS, ALIGN_NAMES, PLAYS, defLayout, formationOf, isKick, lineUp, playable, tooLong } from './playbook.js';
+import { callName, defLayout, isMan } from './calls.js';
+import { PLAYS, formationOf, isKick, lineUp, playable, tooLong } from './playbook.js';
 import { defCall } from './coaches.js';
 import { mk, setRoute } from './players.js';
-import { ROSTER, coachOf, other, personnel, pickDef } from './roster.js';
+import { ROSTER, coachOf, other, personnel, pickDef, safety } from './roster.js';
 import { G, ball, userDef, userOff, world } from './state.js';
+
+const PRESS = 0.5, // share of his usual cushion a man leaves in press coverage
+  EDGE_WAIT = 0.9; // s later the ends of a goal line front come on a pass: there are more of them than blockers
 
 export function setupPlay() {
   const y0 = G.losY,
@@ -45,30 +49,23 @@ export function setupPlay() {
   });
   if (pl.side) pullGuards(pl.side);
 
-  const readRun = pl.kind === 'run' && pl.qbRun !== 'draw' ? 0.8 : 1; // the defense reads a run a bit faster
-  const cov = G.coverage,
-    used = { DL: 0, CB: 0, S: 0 };
-  world.defs = defLayout(pl, G.align).map(L => {
-    const d = mk(DT, L.role, L.x, Math.max(4, y0 - L.yd * PPY), pickDef(DT, L.role, L.depth ?? used[L.role]++));
+  const readRun = pl.kind === 'run' && pl.qbRun !== 'draw' ? 0.8 : 1, // the defense reads a run a bit faster
+    at = yd => Math.max(4, y0 - yd * PPY);
+  world.defs = defLayout(pl, G.pkg, G.call, coachOf(DT)).map(L => {
+    const d = mk(DT, L.role, L.x, at(L.yd), L.role === 'S' ? safety(DT, L.ss) : pickDef(DT, L.role, L.n));
     d.homeX = d.x;
     d.homeY = d.y;
     if (L.cover !== undefined) d.cover = world.recv[L.cover];
-    if (L.rush && cov === 'man') d.blitz = true; // the extra 3-4 linebacker is the fourth rusher in man
-    d.delay = d.react * readRun;
+    if (L.zone) d.zone = { x: cx + L.zone[0], y: Math.max(10, y0 - L.zone[1] * PPY), r: L.zone[2] };
+    if (L.deep) d.deep = { ...L.deep, y: at(L.deep.yd) };
+    if (L.lane) d.lane = { x: L.lane, y: y0 + (L.seal ? 0 : PPY), seal: L.seal };
+    if (L.press) d.cushion *= PRESS;
+    if (L.rush) d.blitz = true; // the outside linebacker who is the fourth rusher in a 3-4
+    d.ss = !!L.ss;
+    d.spare = !!L.spare;
+    d.delay = d.react * readRun + (L.edge && pl.kind === 'pass' ? EDGE_WAIT : 0);
     return d;
   });
-  if (cov === 'zone') {
-    // corners and linebackers each take a zone, left to right
-    const Z = ALIGNS[G.align].zones;
-    for (const role of ['LB', 'CB', 'ALL']) {
-      const ds = world.defs
-        .filter(d => (role === 'ALL' ? d.role === 'LB' || d.role === 'CB' : d.role === role))
-        .sort((a, b) => a.x - b.x);
-      (Z[role] || []).forEach(([dx, yd, r], k) => {
-        if (ds[k]) ds[k].zone = { x: cx + dx, y: y0 - yd * PPY, r };
-      });
-    }
-  }
   for (const role of G.blitzWho) showBlitz(role, true);
   for (const role of G.fakeWho) showBlitz(role, false);
   G.committed = false; // the quarterback has not taken off (defense.js)
@@ -111,27 +108,38 @@ function likeliest(pool) {
   return pool.find(d => (left -= sendWeight(d)) < 0) || pool[0];
 }
 function showBlitz(role, coming) {
-  const pool = world.defs.filter(d => d.role === role && !d.blitz);
+  // of the safeties it is always the strong one, so that the other stays deep
+  const pool = world.defs.filter(d => d.role === role && !d.blitz && (role !== 'S' || d.ss));
   if (!pool.length) return;
   const slot = role === 'CB' && pool.find(d => Math.abs(d.x - CX) < SLOT), // a corner already inside is the one to send
     d = slot || likeliest(pool);
   d.blitz = coming;
   d.fake = !coming;
   creep(d);
-  const deep = role === 'S' && world.defs.find(o => o.role === 'S' && o !== d);
+  const spare = coming && d.cover && world.defs.find(o => o.spare && o !== d && !o.blitz);
+  if (spare) {
+    // the spare linebacker takes the man he leaves
+    spare.cover = d.cover;
+    spare.zone = null;
+    spare.spare = false;
+  }
+  const deep = role === 'S' && world.defs.find(o => o.role === 'S' && o !== d && o.deep);
   if (!deep) return;
   deep.x = CX + (deep.x - CX) * SLIDE;
   if (coming) {
-    // he is on his own back there: the deep middle, and the whole width of the field (defense.js)
-    deep.single = true;
-    deep.homeX = CX;
+    // he is on his own back there: the middle, and all of the field that no corner has deep
+    let lo = 0,
+      hi = W + 1;
+    for (const c of world.defs)
+      if (c.role === 'CB' && c.deep) c.deep.x < CX ? (lo = Math.max(lo, c.deep.hi)) : (hi = Math.min(hi, c.deep.lo));
+    deep.deep = { ...deep.deep, x: CX, lo, hi };
   }
 }
-/* Only where he stands: his job (homeX, homeY, cover, zone) stays as it was. */
+/* Only where he stands: his job (homeX, homeY, cover, zone, deep) stays as it was. */
 function creep(d) {
   const to = CREEP[d.role],
     side = Math.sign(d.x - CX) || 1,
-    y = Math.max(4, G.losY - to.yd * PPY);
+    y = Math.max(d.y, G.losY - to.yd * PPY); // up, never back
   let wide = Math.min(Math.abs(d.x - CX), to.wide);
   // beside anyone already standing there, not on top of him: nearest the middle first, so one pass finds the gap
   const near = world.defs.filter(o => o !== d && Math.abs(o.y - y) < 2 * PPY).map(o => (o.x - CX) * side);
@@ -153,8 +161,7 @@ function pullGuards(side) {
 
 /* The defense in words, with any blitz on a line of its own. */
 export const defenseName = () =>
-  ALIGN_NAMES[G.align] +
-  (G.coverage === 'zone' ? ' ZONE' : ' MAN') +
+  callName(G) +
   (G.blitzWho.length ? '\nBLITZ: ' + G.blitzWho.join('+') : '') +
   (G.fakeWho.length ? '\nFAKE: ' + G.fakeWho.join('+') : '');
 
@@ -173,14 +180,26 @@ export function rollPlay() {
   G.mirror = Math.random() < 0.5;
 }
 
+/* What the defensive coach goes by: who they have out there, and the down, distance and time. */
+function situation(form) {
+  const toGo = G.two ? 2 : Math.max(1, Math.round((G.losY - G.fdY) / PPY));
+  return {
+    wr: form.pos.filter(p => p === 'WR').length,
+    toGoal: (G.losY - TOP_GOAL) / PPY,
+    short: !G.two && G.down >= 3 && toGo <= 1,
+    long: (G.down >= 3 && toGo >= 8) || (G.clockOn && (G.q === 2 || G.q === 4) && G.clock <= LATE)
+  };
+}
+const LATE = 30; // s left in a half when he starts to play for the deep ball
+
 /* The defensive coach's call against this formation, or yours when you have made one. */
 function callDefense(side, form) {
-  const wr = form.pos.filter(p => p === 'WR').length,
-    call =
-      ((userDef() || G.only === 'off') && G.defPick) || // in the offense test you may call theirs too
-      defCall(coachOf(side), wr, G.dice, ROSTER[side].def);
-  G.align = call.align;
-  G.coverage = call.coverage;
+  const call =
+    ((userDef() || G.only === 'off') && G.defPick) || // in the offense test you may call theirs too
+    defCall(coachOf(side), situation(form), G.dice, ROSTER[side].def);
+  G.pkg = call.pkg;
+  G.call = call.call;
+  G.coverage = isMan(call.call) ? 'man' : 'zone';
   G.blitzWho = [...call.blitz];
   G.fakeWho = [...(call.fake || [])]; // a call saved before there were fakes has none
 }

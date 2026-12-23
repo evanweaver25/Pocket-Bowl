@@ -116,7 +116,7 @@ export function snap() {
       idx: G.playIdx,
       form: G.form,
       mirror: G.mirror,
-      def: { align: G.align, coverage: G.coverage, blitz: [...G.blitzWho], fake: [...G.fakeWho] }
+      def: { pkg: G.pkg, call: G.call, blitz: [...G.blitzWho], fake: [...G.fakeWho] }
     };
   const a = ptr.aim; // a right thumb already down starts from where it is now, so the snap cannot throw or dash by itself
   if (a) {
