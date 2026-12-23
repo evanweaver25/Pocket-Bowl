@@ -1,4 +1,4 @@
-/* How each pop-up word looks: its own color, the way its letters move and a small effect around it, all over by the time the
+/* How each pop-up word looks: gold when it is good for your team and red when it is bad, the way its letters move and a small effect around it, all over by the time the
    word is. popups.js decides which words show and where. Everything here is drawing only, measured in the lettering's dots
    from the middle of the word, and `t` is the seconds the word has been up. */
 import { clamp, ctx } from './constants.js';
@@ -6,25 +6,29 @@ import { clamp, ctx } from './constants.js';
 const INK = '#0a0e15',
   ADV = 8; // dots from one letter to the next
 
-/* color, motion, effect */
+/* what it is colored: gold or red, and the paler shade it flashes to */
+const GOOD = { main: '#ffd23f', pale: '#fff1b0' },
+  BAD = { main: '#ff6a55', pale: '#ffc2b8' };
+
+/* motion, effect */
 const STYLES = {
-  hit: ['#ff9a2e', 'slam', 'burst'],
-  sack: ['#ff5fd2', 'slam', 'ring'],
-  picked: ['#3df0c8', 'pop', 'sparkle'],
-  brokenUp: ['#6fd4ff', 'crack', 'slash'],
-  batted: ['#ffffff', 'smack', 'lines'],
-  broken: ['#ffb020', 'crack', 'debris'],
-  stiffArm: ['#ffe680', 'punch', 'star'],
-  juked: ['#9dff4a', 'zig', 'ghost'],
-  whiff: ['#bfefff', 'swoosh', 'wind'],
-  first: ['#7dff7d', 'hop', 'arrows'],
-  tired: ['#8fb4ff', 'sag', 'sweat'],
-  hurried: ['#ffa04d', 'jitter', 'sweat'],
-  confused: ['#c79bff', 'wave', 'question'],
-  fooled: ['#ff9ec4', 'sway', 'swirl'],
-  dropped: ['#d8d2c0', 'drop', 'ball'],
-  fumble: ['#ffc061', 'tumble', 'ball'],
-  gotIt: ['#5dffa6', 'pop', 'sparkle']
+  hit: ['slam'],
+  sack: ['slam', 'ring'],
+  picked: ['pop', 'sparkle'],
+  brokenUp: ['crack', 'slash'],
+  batted: ['smack', 'lines'],
+  broken: ['crack', 'debris'],
+  stiffArm: ['punch', 'star'],
+  juked: ['zig', 'ghost'],
+  whiff: ['swoosh', 'wind'],
+  first: ['hop', 'arrows'],
+  tired: ['sag', 'sweat'],
+  hurried: ['jitter', 'sweat'],
+  confused: ['wave', 'question'],
+  fooled: ['sway', 'swirl'],
+  dropped: ['drop'],
+  fumble: ['tumble'],
+  gotIt: ['pop', 'sparkle']
 };
 
 /* Where letter i of n is at time t: moved by x, y and sized s. */
@@ -84,23 +88,6 @@ function star(x, y, r, color) {
 
 /* What goes around a word. `half` is half its width. */
 const EFFECTS = {
-  burst(t, half) {
-    if (t >= 0.5) return;
-    const k = 0.7 + 0.3 * clamp(t / 0.1, 0, 1);
-    ctx.globalAlpha *= clamp((1 - t / 0.5) * 1.6, 0, 1);
-    ctx.beginPath();
-    for (let i = 0; i < 20; i++) {
-      const a = (i * Math.PI) / 10,
-        r = (i % 2 ? 1 : 1.45) * k;
-      ctx.lineTo(Math.cos(a) * half * r * 0.95, Math.sin(a) * 11 * r);
-    }
-    ctx.closePath();
-    ctx.fillStyle = '#d5341f';
-    ctx.fill();
-    ctx.strokeStyle = '#ffd23f';
-    ctx.lineWidth = 1;
-    ctx.stroke();
-  },
   ring(t, half, color) {
     if (t >= 0.45) return;
     const u = t / 0.5;
@@ -114,32 +101,31 @@ const EFFECTS = {
   sparkle(t, half, color) {
     for (let i = 0; i < 5; i++) {
       const a = (t * 2.2 + i * 0.31) % 0.6;
-      if (a < 0.25)
-        star(Math.sin(i * 9.3) * (half + 5), Math.cos(i * 4.1) * 10, a < 0.12 ? 2 : 1, i % 2 ? '#fff' : color);
+      if (a < 0.25) star(Math.sin(i * 9.3) * (half + 5), Math.cos(i * 4.1) * 10, a < 0.12 ? 2 : 1, color);
     }
   },
-  slash(t, half) {
+  slash(t, half, color) {
     if (t >= 0.45) return;
     const k = clamp(t / 0.12, 0, 1);
     ctx.globalAlpha *= clamp((1 - t / 0.5) * 2, 0, 1);
-    ctx.strokeStyle = '#fff';
+    ctx.strokeStyle = color;
     ctx.lineWidth = 2;
     ctx.beginPath();
     ctx.moveTo(-half, 9);
     ctx.lineTo(-half + 2 * half * k, 9 - 18 * k);
     ctx.stroke();
   },
-  lines(t, half) {
+  lines(t, half, color) {
     if (t >= 0.5) return;
     const u = t / 0.5;
     for (let i = 0; i < 3; i++)
-      dot(-half - 12 - i * 2 + u * 6, -5 + i * 5, Math.max(2, Math.round(9 * (1 - u))), 1, '#fff');
+      dot(-half - 12 - i * 2 + u * 6, -5 + i * 5, Math.max(2, Math.round(9 * (1 - u))), 1, color);
   },
-  wind(t, half) {
+  wind(t, half, color) {
     if (t >= 0.7) return;
     for (let i = 0; i < 4; i++) {
       const k = (t * 2 + i * 0.27) % 1;
-      dot(-half - 8 + k * half * 2, -10 + i * 6 + (i > 1 ? 3 : 0), 8, 1, '#e8fbff');
+      dot(-half - 8 + k * half * 2, -10 + i * 6 + (i > 1 ? 3 : 0), 8, 1, color);
     }
   },
   debris(t, half, color) {
@@ -150,8 +136,8 @@ const EFFECTS = {
       dot(Math.cos(a) * (8 + t * 70), Math.sin(a) * (4 + t * 30) + t * t * 40, size, size, color);
     }
   },
-  star(t, half) {
-    if (t < 0.4) star(half + 5, 0, Math.round(2 + 5 * Math.sin((t / 0.5) * Math.PI)), '#fff');
+  star(t, half, color) {
+    if (t < 0.4) star(half + 5, 0, Math.round(2 + 5 * Math.sin((t / 0.5) * Math.PI)), color);
   },
   arrows(t, half, color) {
     ctx.fillStyle = color;
@@ -163,11 +149,11 @@ const EFFECTS = {
       }
     }
   },
-  sweat(t, half) {
+  sweat(t, half, color) {
     for (let i = 0; i < 4; i++) {
       const k = (t * 1.8 + i * 0.25) % 1,
         side = i % 2 ? 1 : -1;
-      dot(side * (half + 1 + k * 6), -6 + k * k * 16, 2, 3, '#7fd8ff');
+      dot(side * (half + 1 + k * 6), -6 + k * k * 16, 2, 3, color);
     }
   },
   question(t, half, color) {
@@ -185,15 +171,8 @@ const EFFECTS = {
   swirl(t, half, color) {
     for (let i = 0; i < 3; i++) {
       const a = t * 9 + i * 2.09;
-      star(Math.cos(a) * half * 0.7, -9 + Math.sin(a) * 3, 1, i ? color : '#fff');
+      star(Math.cos(a) * half * 0.7, -9 + Math.sin(a) * 3, 1, color);
     }
-  },
-  ball(t) {
-    const x = -8 + t * 34,
-      y = 17 - Math.abs(Math.sin(t * 9)) * 9 * (1 - t / 1.3);
-    dot(x, y, 5, 3, '#a4602c');
-    ctx.fillStyle = '#fff';
-    ctx.fillRect(Math.round(x) + 1, Math.round(y) + 1, 3, 1);
   }
 };
 
@@ -210,16 +189,18 @@ function placed(x, y, unit, fade, draw) {
   ctx.restore();
 }
 
-export function drawEffect(kind, text, x, y, unit, t, fade) {
-  const [color, , effect] = STYLES[kind];
-  if (effect !== 'ghost') placed(x, y, unit, fade, () => EFFECTS[effect](t, (text.length * ADV) / 2, color));
+export function drawEffect(kind, good, text, x, y, unit, t, fade) {
+  const [, effect] = STYLES[kind],
+    color = (good ? GOOD : BAD).main;
+  if (effect && effect !== 'ghost') placed(x, y, unit, fade, () => EFFECTS[effect](t, (text.length * ADV) / 2, color));
 }
 
-export function drawWord(kind, text, x, y, unit, t, fade) {
-  const [base, motion, effect] = STYLES[kind],
+export function drawWord(kind, good, text, x, y, unit, t, fade) {
+  const [motion, effect] = STYLES[kind],
+    shade = good ? GOOD : BAD,
     n = text.length,
     half = (n * ADV) / 2,
-    color = (kind === 'picked' || kind === 'sack') && t < 0.45 && Math.floor(t * 14) % 2 ? '#fff' : base,
+    color = (kind === 'picked' || kind === 'sack') && t < 0.45 && Math.floor(t * 14) % 2 ? shade.pale : shade.main,
     trail = effect === 'ghost' && t < 0.5 ? [2, 1, 0] : [0]; // afterimages, the oldest first
   for (const back of trail)
     for (let i = 0; i < n; i++) {

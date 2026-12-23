@@ -47,7 +47,7 @@ The defensive alignment shown on the left, and the test scenarios behind the TES
 | `js/huddle.js` | The two buttons between plays: run the coach's play, or pick your own |
 | `js/moments.js` | Big moments drawn after a play: the shake, the touchdown celebration, the chains moving |
 | `js/popups.js` | The small words over players (CONFUSED, JUKED!, SACK!): when each shows, which one wins, and keeping them apart. Drawing only |
-| `js/popfx.js` | Each pop-up word's color, motion and effect |
+| `js/popfx.js` | Each pop-up word's motion and effect, in gold or red |
 | `js/report.js` | The halftime and final screens: score by quarter and the top players |
 | `js/season.js` | Season rules: schedule, standings and tie-breaks, playoffs, adding up stats. No drawing or saving |
 | `js/season-ui.js`, `js/season-store.js` | The season screens; saving the season and the record of past ones |
