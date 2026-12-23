@@ -288,7 +288,7 @@ export function initInput() {
     if (G.sim || e.target.closest('[data-ui]')) return;
     unlockAudio();
     if (G.mode === 'title') return; // the title buttons start the game
-    if (G.mode === 'dead') {
+    if (G.mode === 'dead' && !G.roam) {
       skipDead();
       return;
     }
@@ -299,7 +299,7 @@ export function initInput() {
     }
     const wasLive = G.mode === 'live';
     if (G.mode === 'pre' && !preSnap(e)) return;
-    const z = zoneFor(e);
+    const z = G.roam ? 'move' : zoneFor(e); // running on after a score, either thumb (or the mouse) steers
     if (ptr[z]) return;
     const p = at(e);
     ptr[z] = {

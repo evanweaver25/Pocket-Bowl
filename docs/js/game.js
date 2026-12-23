@@ -232,6 +232,8 @@ function finishPlay(kind, args) {
   updateHud();
 }
 
+const ROAM = 2; // s after your touchdown that you can still run your scorer
+
 export function endPlay(kind, why) {
   if (G.mode !== 'live') return;
   const c = ball.carrier,
@@ -306,6 +308,7 @@ export function endPlay(kind, why) {
       if (ok) addScore(off, 1);
       tag = ok ? 'EXTRA POINT GOOD' : 'EXTRA POINT NO GOOD';
     }
+    if (mine) G.roam = { p: c, left: ROAM }; // your man runs on before the call comes up
     G.fx = { x: c.x, y: c.y, t: 0 };
     const yd = Math.round((G.losY - c.y) / PPY);
     celebrate(c, off, yd + ' YD ' + (ball.rcv ? 'CATCH' : G.play.kind === 'ret' ? 'RETURN' : 'RUN'));

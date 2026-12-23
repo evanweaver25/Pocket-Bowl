@@ -10,7 +10,7 @@ import { movesMode } from './moves.js';
 import { PLAYS } from './playbook.js';
 import { draw } from './render.js';
 import { rollPlay, setupPlay } from './setup.js';
-import { updateLive } from './sim.js';
+import { updateLive, updateRoam } from './sim.js';
 import { updateCamera } from './camera.js';
 import { ST } from './stats.js';
 import { loadEdits } from './edits.js';
@@ -94,6 +94,8 @@ export function update(dt) {
   }
   if (G.mode === 'live') updateLive(dt);
   else if (G.mode === 'kick') updateKick(dt);
+  else if (G.roam)
+    updateRoam(dt); // the score is already in: the banner and the rest of the pause wait for him
   else if (G.mode === 'dead') {
     G.deadT += dt;
     if (G.fx) G.fx.t += dt;

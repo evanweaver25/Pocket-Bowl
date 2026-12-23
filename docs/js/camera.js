@@ -124,7 +124,7 @@ function followKick(f, dt) {
 export const kickCam = (h = seen(zoomFor('kick'))) => (G.flip ? K.spotY - h * 0.75 : Math.max(-60, K.spotY - h + 34));
 
 export function updateCamera(dt) {
-  if ((G.mode === 'dead' || G.mode === 'pat') && !K.active) return; // the play is over: the view holds while you read how it ended
+  if ((G.mode === 'dead' || G.mode === 'pat') && !K.active && !G.roam) return; // the play is over: the view holds while you read how it ended
   const f = ball.flying || ball.loose ? ball : G.downBall || ball.carrier || (G.mode === 'dead' ? ball : world.qb); // it stays on a free ball, and where a play ended
   if (K.active || (G.play && G.play.kind === 'ret' && ball.flying && ball.q0 !== undefined)) followKick(f, dt);
   else followPlay(f, dt);

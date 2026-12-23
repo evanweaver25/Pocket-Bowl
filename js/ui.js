@@ -28,6 +28,7 @@ export function setMode(m) {
   G.mode = m;
   screenEl.dataset.mode = m;
   closeMenu();
+  if (m !== 'dead') G.roam = null;
   $('prompt').classList.toggle('show', m === 'pre');
   if (m === 'pre' || m === 'pat' || m === 'huddle') G.preAt = performance.now();
   if (m === 'pre') G.tookTimeout = false;

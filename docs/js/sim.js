@@ -2,7 +2,7 @@
 import { watchCoverage } from './coverage.js';
 import { runBlocking, updateBlocking, updateCatchBlockers, updateRunBlockers } from './blocking.js';
 import { updateLoose, updatePuntBall, updateReturnBlocks } from './punt.js';
-import { OB, PPY, TOP_GOAL, W, WORLD_H, clamp } from './constants.js';
+import { OB, PPY, TEMPO, TOP_GOAL, W, WORLD_H, clamp } from './constants.js';
 import { fakeHandoff, takeOff, updateDefense } from './defense.js';
 import { endPlay } from './game.js';
 import { aiOffense } from './ai.js';
@@ -207,4 +207,18 @@ function checkTackles() {
       return;
     }
   }
+}
+
+/* After your touchdown, for a moment, the scorer is still yours to run wherever you like. The play is over and recorded:
+   nothing here touches the score, the stats or anyone else. */
+export function updateRoam(dt) {
+  const { p } = G.roam,
+    x = p.x,
+    y = p.y;
+  steer(p, p.speed * tired(p), dt * G.speed * TEMPO, getInput()); // as fast as he ran during the play
+  p.vx = (p.x - x) / dt;
+  p.vy = (p.y - y) / dt;
+  p.anim += Math.hypot(p.x - x, p.y - y) * 0.18;
+  G.roam.left -= dt;
+  if (G.roam.left <= 0) G.roam = null;
 }
