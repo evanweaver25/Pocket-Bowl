@@ -4,7 +4,7 @@ import { afterKickTag, showBanner } from './game.js';
 import { doDive, doSidestep, mvg, doStiffArm } from './moves.js';
 import { aiError, hurried, launch } from './passing.js';
 import { offCall } from './coaches.js';
-import { look, misread, openness } from './coverage.js';
+import { BACK_LINE, look, misread, openness } from './coverage.js';
 import { takeOff } from './defense.js';
 import { crowdReact } from './ambience.js';
 import { addScore, driveOver } from './rules.js';
@@ -156,7 +156,7 @@ function aiQB(dt) {
   for (const r of world.recv) {
     const p = leadFor(q, r, false);
     const d = Math.hypot(p.x - q.x, p.y - q.y);
-    if (d > q.range * 0.97 || d < 22 || p.x < 6 || p.x > W - 6 || p.y < TOP_GOAL) continue;
+    if (d > q.range * 0.97 || d < 22 || p.x < 6 || p.x > W - 6 || p.y < BACK_LINE) continue; // out of reach, too close, or out of bounds (the end zone is fair game)
     const dur = airTime(d);
     const sep = openness(p, dur, lost) + misread(q, r); // he does not read the coverage perfectly
     look(r, p, dur, sep, lost);
@@ -189,7 +189,7 @@ function aiQB(dt) {
   const sd = aiError(q, best.d),
     bullet = best.d < bulletMax(q) && Math.random() < bulletOdds(q, best.p),
     at = bullet ? leadFor(q, best.r, true) : best.p; // it gets there sooner, so he leads him less
-  launch(clamp(at.x + gauss() * sd, 4, W - 4), at.y + gauss() * sd, bullet);
+  launch(clamp(at.x + gauss() * sd, 4, W - 4), Math.max(2, at.y + gauss() * sd), bullet);
 }
 
 const CHANCES = 1.9, // he only gets the chance on some of the plays he would run on, so he is ready to on this many more

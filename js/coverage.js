@@ -1,11 +1,12 @@
 /* Lockdown coverage. On every pass play each receiver is one coverage snap for one defender: his man, or in zone whoever
    is nearest where the ball would go. If the quarterback mostly sees the receiver as covered and never throws to him, the
    defender locked him down. Counted as `cvr` (snaps) and `lck` (locked); only the awards and the stats read it. */
-import { PPY, TOP_GOAL, W, airTime, gauss } from './constants.js';
+import { PPY, W, airTime, gauss } from './constants.js';
 import { CROWD, routePos } from './players.js';
 import { stat } from './stats.js';
 import { G, ball, userOff, world } from './state.js';
 
+export const BACK_LINE = 8; // px: no throw is meant to land closer than this to the back of the end zone
 export const COVERED = 14; // px (about a yard and a half): closer than this and the receiver looks covered
 const CROWD_FEAR = 14, // how much less open a man looks for each extra defender near him, px
   MISREAD = 0.2, // how far off the judgement of a receiver can be, px for each point of AWR short of 100
@@ -60,7 +61,7 @@ export function watchCoverage(dt) {
     let p = { x: r.x, y: r.y };
     for (let i = 0; i < 3; i++) p = routePos(r, airTime(Math.hypot(p.x - q.x, p.y - q.y)));
     const d = Math.hypot(p.x - q.x, p.y - q.y);
-    if (d > q.range * 0.97 || d < 22 || p.x < 6 || p.x > W - 6 || p.y < TOP_GOAL) continue;
+    if (d > q.range * 0.97 || d < 22 || p.x < 6 || p.x > W - 6 || p.y < BACK_LINE) continue;
     const dur = airTime(d);
     look(r, p, dur, openness(p, dur) + misread(q, r));
   }
