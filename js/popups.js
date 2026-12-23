@@ -1,33 +1,34 @@
-/* Small words that pop up over a player when something happens to him: they float up a little, follow him and fade. Gold is
-   good for the player's team, red is bad. They are drawing only: nothing in a play reads them, and a simulated game makes none. */
+/* Small words that pop up over a player when something happens to him: they float up a little, follow him and fade, each in
+   its own color and way of moving (popfx.js). They are drawing only: nothing in a play reads them, and a simulated game makes none. */
 import { FONT, H, TOP_GOAL, W, clamp, ctx } from './constants.js';
 import { calm } from './moments.js';
+import { drawEffect, drawWord } from './popfx.js';
 import { hurried } from './passing.js';
 import { JUKE_COST } from './players.js';
 import { G, ball, userDef, userOff, world } from './state.js';
 import { CROP, overPicture } from './view.js';
 
-/* rank: a player shows one word at a time, and the bigger moment wins. good: whether it is good for the team of the man it is over.
+/* rank: a player shows one word at a time, and the bigger moment wins.
    tells: it would give away who has the ball, so it stays hidden while your own defender is fooled by a fake.
    once: once a play. */
 const KINDS = {
-  confused: { text: 'CONFUSED', rank: 1, good: false },
-  fooled: { text: 'FOOLED', rank: 3, good: false },
-  hurried: { text: 'HURRIED', rank: 2, good: false, tells: true },
-  tired: { text: 'TIRED', rank: 3, good: false, once: true },
-  broken: { text: 'BROKEN TACKLE', rank: 4, good: true, tells: true },
-  stiffArm: { text: 'STIFF ARM!', rank: 4, good: true, tells: true },
-  whiff: { text: 'WHIFF', rank: 5.5, good: false, tells: true },
-  juked: { text: 'JUKED!', rank: 4, good: false, tells: true },
-  first: { text: 'FIRST DOWN', rank: 5, good: true, once: true },
-  dropped: { text: 'DROPPED', rank: 6, good: false },
-  brokenUp: { text: 'BROKEN UP', rank: 6, good: true },
-  batted: { text: 'BATTED', rank: 6, good: true },
-  hit: { text: 'BIG HIT', rank: 7, good: true },
-  sack: { text: 'SACK!', rank: 8, good: true },
-  picked: { text: 'PICKED!', rank: 9, good: true },
-  fumble: { text: 'FUMBLE!', rank: 9, good: false },
-  gotIt: { text: 'GOT IT', rank: 10, good: true }
+  confused: { text: 'CONFUSED', rank: 1 },
+  fooled: { text: 'FOOLED', rank: 3 },
+  hurried: { text: 'HURRIED', rank: 2, tells: true },
+  tired: { text: 'TIRED', rank: 3, once: true },
+  broken: { text: 'BROKEN TACKLE', rank: 4, tells: true },
+  stiffArm: { text: 'STIFF ARM!', rank: 4, tells: true },
+  whiff: { text: 'WHIFF', rank: 5.5, tells: true },
+  juked: { text: 'JUKED!', rank: 4, tells: true },
+  first: { text: 'FIRST DOWN', rank: 5, once: true },
+  dropped: { text: 'DROPPED', rank: 6 },
+  brokenUp: { text: 'BROKEN UP', rank: 6 },
+  batted: { text: 'BATTED', rank: 6 },
+  hit: { text: 'BIG HIT', rank: 7 },
+  sack: { text: 'SACK!', rank: 8 },
+  picked: { text: 'PICKED!', rank: 9 },
+  fumble: { text: 'FUMBLE!', rank: 9 },
+  gotIt: { text: 'GOT IT', rank: 10 }
 };
 const LIFE = 1.1, // s, the last FADE of them fading out
   FADE = 0.4,
@@ -98,6 +99,7 @@ export function tickPops(dt) {
   for (const o of P.list) {
     const waiting = o.t < 0;
     o.t += dt;
+    if (o.t >= 0) o.age = (o.age || 0) + dt; // how long it has been moving: o.t is held back while a word stays up
     if (waiting && o.t >= 0) for (const x of P.list) if (x !== o && x.p === o.p && x.t >= 0) x.t = LIFE; // its turn
   }
   if (P.list.length) P.list = P.list.filter(o => o.t < LIFE && !(o.kind === 'hurried' && G.mode !== 'live')); // the pressure ends with the play
@@ -171,7 +173,7 @@ export function drawPops(spot, numbers, types = []) {
     h = SIZE + 2 * DOT;
   list.sort((a, b) => KINDS[b.kind].rank - KINDS[a.kind].rank);
   for (const o of list) {
-    const { text, good } = KINDS[o.kind],
+    const { text } = KINDS[o.kind],
       at = spot(o.p.x, o.p.y),
       w = ctx.measureText(text).width + 2 * DOT,
       rise = calm.matches ? 0 : RISE * (1 - (1 - o.t / LIFE) ** 2),
@@ -180,8 +182,18 @@ export function drawPops(spot, numbers, types = []) {
     settle(box, taken, edge, H - edge - h);
     taken.push(box);
     o.box = box;
-    ctx.globalAlpha = clamp((LIFE - o.t) / FADE, 0, 1);
-    word(text, box.x + DOT, box.y + DOT, (o.p.team === 'home') === good ? '#ffd23f' : '#ff6a55');
   }
   ctx.restore();
+  // every effect goes under every word; then the words, the biggest moment on top
+  for (const draw of [drawEffect, drawWord])
+    for (const o of [...list].reverse())
+      draw(
+        o.kind,
+        KINDS[o.kind].text,
+        o.box.x + o.box.w / 2,
+        o.box.y + o.box.h / 2,
+        DOT,
+        o.age || 0,
+        clamp((LIFE - o.t) / FADE, 0, 1)
+      );
 }
