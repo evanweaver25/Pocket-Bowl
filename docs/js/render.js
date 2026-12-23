@@ -171,6 +171,15 @@ function drawPlayer(p, cy) {
   upright(y, () => drawBody(p, x, y, { front, hasBall: showsBall(p) }));
 }
 
+/* A ring on the turf around his feet. */
+function drawRing(p, cy, color) {
+  ctx.strokeStyle = color;
+  ctx.lineWidth = 1;
+  ctx.beginPath();
+  ctx.ellipse(Math.round(p.x) + 0.5, Math.round(p.y - cy) + (G.flip ? -6.5 : 6.5), 7, 3, 0, 0, Math.PI * 2);
+  ctx.stroke();
+}
+
 /* One player's sprite with his feet at (x, y + 5). `front` is facing the camera. */
 export function drawBody(p, x, y, { front, hasBall }) {
   const off = p.team === 'home',
@@ -424,15 +433,11 @@ export function draw() {
         ctx.fillRect(mx + 2 - f * 4, my - 2, 2, 2);
       }
     }
-  // control ring
-  if (world.ctrl && G.mode !== 'dead') {
-    const x = Math.round(world.ctrl.x),
-      y = Math.round(world.ctrl.y - cy);
-    ctx.strokeStyle = '#ffd23f';
-    ctx.lineWidth = 1;
-    ctx.beginPath();
-    ctx.ellipse(x + 0.5, y + (G.flip ? -6.5 : 6.5), 7, 3, 0, 0, Math.PI * 2);
-    ctx.stroke();
+  if (G.mode !== 'dead') {
+    // on defense, a red ring under whoever you see with the ball (with a fake you bought, the back)
+    const holder = userDef() && all.find(showsBall);
+    if (holder) drawRing(holder, cy, '#ff3b30');
+    if (world.ctrl) drawRing(world.ctrl, cy, '#ffd23f'); // control ring
   }
   // receiver numbers while a throw is possible
   const canThrow =
