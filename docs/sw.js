@@ -2,7 +2,7 @@
    ever complete and from one version: a file that does not match fails the download, and the old copy carries on. */
 const FILES = {
   "app/app.css": "sha256-YoxluIsagY6dEJr2LiOCCTzWqZDOegNxtC52kOWk7+Q=",
-  "app/app.js": "sha256-gvP7WXjb2zETNUzr337K8sV7mGl/gueftuC3wlCR4N0=",
+  "app/app.js": "sha256-mX6GNPG37sq5bDLRgCoYjPBdVKrrghDTVnB7UfLp74o=",
   "app/fonts/OFL.txt": "sha256-cFlgwygaV2XswLWb1O18pZ7tFldIB2vC/D6P2/65RLA=",
   "app/fonts/press-start-2p.woff2": "sha256-QhRLl70pQupgbl2IBoTq4Pe+XIBL3Vex+qxajXaZrm4=",
   "app/icons/icon-180.png": "sha256-bCQSV4f6fYFh09uVQNalookvcgAeB7ad7izYNpAXJhk=",
@@ -46,7 +46,7 @@ const FILES = {
   "js/quicksim.js": "sha256-5lgVZNPoq6LoBDmdPi+q/8aBX/2ulgKS/WhH+NtO30o=",
   "js/render.js": "sha256-EtH+sxGFJ4MlvEJdMJVyo/AlQhrytWA1A+kqskvxgEI=",
   "js/report.js": "sha256-aoS770Nqzt2YPTvSaLHPTYI8RNp+C6xuNQS7VoAyQR8=",
-  "js/roster-ui.js": "sha256-JblqQvXKr7Ka1k0mdnqLsGP2iAd/odHl5yQbonlpiZM=",
+  "js/roster-ui.js": "sha256-cEl9yzIsst9YaG7VaPIWGkJCJFqybq/sorkc1e+OYTU=",
   "js/roster.js": "sha256-AhbdRvW86Ydpma2OvGKmClCcBHFbyXYUXVST7fLj+to=",
   "js/rules.js": "sha256-oknuFK6iWUbzGFjkD75c/RoHGXaHZZIKi5xxZP35xSc=",
   "js/scout.js": "sha256-H9HLhzTQ6g4lQWZR2O/6v63oa6BEgouDuxZdLu13Kyg=",
@@ -71,7 +71,7 @@ const FILES = {
   "manifest.webmanifest": "sha256-2hM+RYMQcrzvJTNmhgWcSN0gF5RAK+ggfouM1edT1kE="
 };
 const PREFIX = 'pocket-bowl-app-',
-  CACHE = PREFIX + '1.10.7-c199f8d47a',
+  CACHE = PREFIX + '1.10.8-b99ec64c64',
   full = path => new URL(path, self.registration.scope).href;
 
 self.addEventListener('install', e =>
@@ -81,7 +81,7 @@ self.addEventListener('install', e =>
       try {
         await Promise.all(
           Object.entries(FILES).map(async ([path, integrity]) => {
-            const r = await fetch(full(path) + '?v=1.10.7-c199f8d47a', { cache: 'reload', integrity });
+            const r = await fetch(full(path) + '?v=1.10.8-b99ec64c64', { cache: 'reload', integrity });
             if (!r.ok) throw new Error(path);
             await cache.put(full(path), r);
           })

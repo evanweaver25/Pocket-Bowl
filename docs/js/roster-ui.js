@@ -12,7 +12,8 @@ const SKILL = ['spd', 'cth', 'blk', 'juk', 'awr', 'sta', 'str'],
 const OFFENSE = [
     ['QUARTERBACK', ['QB'], ['str', 'acc', 'spd', 'awr', 'juk', 'blk', 'sta']],
     ['RUNNING BACKS', ['RB'], SKILL],
-    ['RECEIVERS + TIGHT ENDS', ['WR', 'TE'], SKILL],
+    ['WIDE RECEIVERS', ['WR'], SKILL],
+    ['TIGHT ENDS', ['TE'], SKILL],
     ['OFFENSIVE LINE', ['LT', 'LG', 'C', 'RG', 'RT'], ['blk', 'str', 'spd']],
     ['KICKER', ['K'], ['str', 'acc']]
   ],
