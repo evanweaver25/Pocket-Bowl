@@ -163,8 +163,12 @@ function playBall(d) {
   return true;
 }
 
-/* A defender got a hand on it: usually knocked down, sometimes caught. */
+/* A defender got a hand on it: usually knocked down, sometimes caught. A receiver who beat him to the spot has the better of it:
+   the defender can still knock it away, but he seldom comes down with it. */
+const BEATEN = 0.35; // his chance of the pick then, as a share of the usual
+const toSpot = p => Math.hypot(p.x - ball.tx, p.y - ball.ty);
 function handOn(d, pick, how = 'brokenUp') {
+  if (world.recv.some(r => toSpot(r) < toSpot(d))) pick *= BEATEN;
   if (Math.random() < pick) {
     pop(d, 'picked');
     endPlay('int', d);

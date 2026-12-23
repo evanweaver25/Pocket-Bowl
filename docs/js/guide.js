@@ -1,5 +1,5 @@
 /* The ratings guide: every rating, and what it changes in the game. Example numbers come from mk() itself, so they cannot drift from the real formulas. */
-import { $, screenEl } from './constants.js';
+import { $, TEMPO, screenEl } from './constants.js';
 import {
   CARRY_DRAIN,
   JUKE_COST,
@@ -48,6 +48,8 @@ const base = v => ({
 const lo = mk('home', 'WR', 0, 0, base(40)),
   hi = mk('home', 'WR', 0, 0, base(90));
 const yd = px => (px / 9).toFixed(1);
+const rate = px => yd(px * TEMPO); // yards per real second
+const sec = (s, places = 2) => (s / TEMPO).toFixed(places); // real seconds, at 100% speed
 const pair = (f, unit = '') => '40: ' + f(lo) + unit + '   90: ' + f(hi) + unit;
 
 /* How often the computer makes a kick, from trying it many times over. */
@@ -59,8 +61,8 @@ const kicks = (acc, D) => {
 
 /* Two linemen against each other: how fast the blocked man goes back on a run, and forward on a pass. */
 const usual = mk('home', 'DL', 0, 0, { ...base(42), str: 85 });
-const drive = (b, d) => yd(DRIVE * leverage({ str: b }, { str: d }));
-const push = (b, d) => yd((usual.speed * PUSH) / leverage({ str: b }, { str: d }));
+const drive = (b, d) => rate(DRIVE * leverage({ str: b }, { str: d }));
+const push = (b, d) => rate((usual.speed * PUSH) / leverage({ str: b }, { str: d }));
 
 const RATINGS = [
   [
@@ -80,7 +82,7 @@ const RATINGS = [
     'SPEED',
     'How fast a player runs. Every player, on every play.',
     [
-      ['Top speed', pair(p => yd(p.speed), ' yd/s')],
+      ['Top speed', pair(p => rate(p.speed), ' yd/s')],
       ['Fast players', 'Each point above 55 counts for more, so the quickest players pull away.'],
       ['Also', 'Longer routes, faster pursuit, and who can run down a ball carrier.'],
       [
@@ -117,7 +119,7 @@ const RATINGS = [
           '% of that against a hit. It costs ' +
           STIFF_COST +
           ' stamina and shares the recharge of the side step. It does nothing against a man behind you. The gamble: for ' +
-          STIFF_COOL +
+          sec(STIFF_COOL, 1) +
           ' s after putting the arm out you cannot stiff arm again or break a tackle, so it is best against one man, not a crowd.'
       ],
       [
@@ -245,11 +247,7 @@ const RATINGS = [
       ],
       [
         'After a whiff',
-        'A juked or missed tackler is down for ' +
-          lo.stunT.toFixed(2) +
-          ' s at 40, ' +
-          hi.stunT.toFixed(2) +
-          ' s at 90.'
+        'A juked or missed tackler is down for ' + sec(lo.stunT) + ' s at 40, ' + sec(hi.stunT) + ' s at 90.'
       ]
     ]
   ],
@@ -258,11 +256,11 @@ const RATINGS = [
     'COVERAGE',
     'Defenders staying with their receivers.',
     [
-      ['Reaction after the snap', pair(p => p.react.toFixed(2), ' s')],
+      ['Reaction after the snap', pair(p => sec(p.react), ' s')],
       ['Man coverage cushion', pair(p => yd(p.cushion), ' yd') + ' (more COV, a tighter gap)'],
       [
         'Reading a cut',
-        pair(p => p.cutLag.toFixed(2), ' s') +
+        pair(p => sec(p.cutLag), ' s') +
           '. Until then he keeps going the way the receiver was heading, so a sharp cut leaves him behind. It works the same in man and zone.'
       ],
       [
@@ -314,7 +312,7 @@ const RATINGS = [
           ' takes half a point off the chance, and each point below adds half, between 30% and 85%.'
       ],
       ['Side step size', pair(p => yd(p.jukeD), ' yd')],
-      ['Recharge', pair(p => p.jukeCd.toFixed(2), ' s')],
+      ['Recharge', pair(p => sec(p.jukeCd), ' s')],
       [
         'Cost',
         'Each juke uses ' +
@@ -331,9 +329,9 @@ const RATINGS = [
       [
         'Receivers and defenders',
         'After a throw they break toward the ball in ' +
-          hi.ballDelay.toFixed(2) +
+          sec(hi.ballDelay) +
           ' s at 90, ' +
-          lo.ballDelay.toFixed(2) +
+          sec(lo.ballDelay) +
           ' s at 40.'
       ],
       [
@@ -347,9 +345,9 @@ const RATINGS = [
       [
         'Spotting a QB run',
         'Once a quarterback takes off, a defender in man coverage goes after him in ' +
-          runRead(hi).toFixed(2) +
+          sec(runRead(hi)) +
           ' s at 90, ' +
-          runRead(lo).toFixed(2) +
+          sec(runRead(lo)) +
           ' s at 40. In zone he sees it sooner; with his back turned, later.'
       ],
       [
@@ -361,9 +359,9 @@ const RATINGS = [
       [
         'Fooled by play action',
         'He chases the back for about ' +
-          (fakeHold(hi) + FAKE_SPREAD / 2).toFixed(1) +
+          sec(fakeHold(hi) + FAKE_SPREAD / 2, 1) +
           ' s at 90, ' +
-          (fakeHold(lo) + FAKE_SPREAD / 2).toFixed(1) +
+          sec(fakeHold(lo) + FAKE_SPREAD / 2, 1) +
           ' s at 40. Awareness also counts for more than coverage in whether he buys it. Your own defender rolls too: if he buys it, you see the ball with the back.'
       ]
     ]
@@ -391,7 +389,7 @@ const RATINGS = [
       [
         'Carrying the ball',
         'A ball carrier loses ' +
-          CARRY_DRAIN +
+          (CARRY_DRAIN * TEMPO).toFixed(1) +
           ' stamina every second, so a long run slows him and the defense catches up. A QB still in the pocket does not lose any.'
       ],
       [

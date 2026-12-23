@@ -25,6 +25,9 @@ const BALL_V = 185, // px/s, a lob of up to LONG_FROM
 export const OB = 3;
 /* How long a throw of `d` px is in the air. A longer lob is thrown harder, up to 30% faster from LONG_FULL on, so that the whole
    secondary does not have time to gather under it. Everyone who leads a receiver goes by this too. */
+/* Game time runs at this share of real time while a play is on, with the speed slider at 100%. It slows everything alike: the
+   players, the ball, reactions, blocks. So a speed or a time in the code is in game seconds; divide a time by TEMPO for real ones. */
+export const TEMPO = 0.85;
 export const airTime = (d, bullet) =>
   d / (bullet ? BULLET_V : BALL_V * (1 + LONG_GAIN * clamp((d - LONG_FROM) / (LONG_FULL - LONG_FROM), 0, 1)));
 

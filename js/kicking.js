@@ -3,7 +3,7 @@ import { $, PPY, START_Y, TOP_GOAL, W, WORLD_H, screenEl, tri, gauss } from './c
 import { camAt, kickCam, resetCamera } from './camera.js';
 import { resetMoves } from './moves.js';
 import { PLAYS } from './playbook.js';
-import { PACE, kickPull, kickRange, kickResult, kickSpread, mk, powerSpread } from './players.js';
+import { kickPull, kickRange, kickResult, kickSpread, mk, powerSpread } from './players.js';
 import { crowdReact } from './ambience.js';
 import { addScore, driveOver } from './rules.js';
 import { ROSTER, other } from './roster.js';
@@ -228,7 +228,7 @@ export function updateKick(dt) {
     for (const d of world.defs) {
       const ty = y0 - 0.6 * PPY;
       if (d.y < ty) {
-        d.y = Math.min(ty, d.y + 55 * PACE * dt);
+        d.y = Math.min(ty, d.y + 55 * dt);
         d.anim += 0.3;
       }
     }

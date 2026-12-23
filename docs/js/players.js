@@ -3,9 +3,6 @@ import { archetype, habits } from './archetypes.js';
 import { PPY, W, WORLD_H, clamp, gauss } from './constants.js';
 import { STR_POS } from './roster.js';
 
-/* How fast everyone runs, as a share of the original speed. It scales all players alike and leaves the ratings, the ball and the timers alone. */
-export const PACE = 0.85;
-
 /* Every player carries his own skills (1-99). Each one does what its name says:
    SPD speed         STR strength: breaking tackles and fumbles; a QB's longest throw, a kicker's distance
    ACC accuracy: throws and kicks      CTH catching: catch radius
@@ -66,7 +63,7 @@ export function mk(team, role, x, y, r) {
     juk: r.juk,
     habit: habits(r), // what he tends to choose (archetypes.js)
     type: archetype(r)?.tag, // its short name, shown over his head while scouting; nothing for a balanced man
-    speed: PACE * (34 + r.spd * 0.2 + Math.max(0, r.spd - 55) * 0.15), // px/s; each point above 55 counts for more, so the fast pull away
+    speed: 34 + r.spd * 0.2 + Math.max(0, r.spd - 55) * 0.15, // px/s; each point above 55 counts for more, so the fast pull away
     range: 140 + (r.str || 50) * 2.4, // longest throw, px
     catchR: 8 + r.cth * 0.07, // catch radius, px
     pickup: 14 + r.blk * 0.25, // how far a blocker looks for a rusher, px (a rusher outside this is not picked up until he is close)

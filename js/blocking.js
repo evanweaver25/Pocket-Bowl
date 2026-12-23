@@ -7,6 +7,7 @@ import { G, ball, world } from './state.js';
 /* A block holds for a minimum time, then each second it has a chance to fail. More rushers means more chances for one to win. */
 const HOLD_MIN = 1.2,
   HOLD_MEAN = 3.0,
+  PASS_LONGER = 1.2, // a block on a pass play holds this much longer, to keep sacks in check
   PASS_HOLD = 0.88; // pass blocks are this much shorter: the center's help makes up for it
 
 /* STR against STR decides who gets moved in a block. 1 is an even match, more favors the blocker: he drives his man back faster on a run and gives up less ground on a pass. */
@@ -40,7 +41,11 @@ export function engage(b, d, scale = 1) {
   d.block = b;
   d.leverage = leverage(b, d);
   d.pushMul = 0.3 + Math.random() * 1.4;
-  b.bt = (HOLD_MIN + HOLD_MEAN * -Math.log(1 - Math.random())) * grip(b, d, runBlocking()) * scale;
+  b.bt =
+    (HOLD_MIN + HOLD_MEAN * -Math.log(1 - Math.random())) *
+    grip(b, d, runBlocking()) *
+    scale *
+    (G.play.kind === 'pass' ? PASS_LONGER : 1);
 }
 
 /* While the block holds, the blocker stays planted between his man and (tx, ty), sliding there at `pace` times his speed instead of jumping. */
