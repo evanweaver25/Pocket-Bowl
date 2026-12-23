@@ -60,8 +60,10 @@ export function setupPlay() {
   if (cov === 'zone') {
     // corners and linebackers each take a zone, left to right
     const Z = ALIGNS[G.align].zones;
-    for (const role of ['LB', 'CB']) {
-      const ds = world.defs.filter(d => d.role === role).sort((a, b) => a.x - b.x);
+    for (const role of ['LB', 'CB', 'ALL']) {
+      const ds = world.defs
+        .filter(d => (role === 'ALL' ? d.role === 'LB' || d.role === 'CB' : d.role === role))
+        .sort((a, b) => a.x - b.x);
       (Z[role] || []).forEach(([dx, yd, r], k) => {
         if (ds[k]) ds[k].zone = { x: cx + dx, y: y0 - yd * PPY, r };
       });
