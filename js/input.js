@@ -1,6 +1,7 @@
 /* Keyboard, mouse and touch input: the move stick, the throw stick and key shortcuts. */
 import { $, DEAD_SKIP, H, aimEl, moveEl, screenEl } from './constants.js';
 import { sfx, unlockAudio } from './sound.js';
+import { closeMenu, menuOpen, openMenu } from './menu.js';
 import { goForTwo, kickTry, nextPlay, resumeGame, snap, toMenu } from './game.js';
 import { breakDefense, openDefCall } from './defcall-ui.js';
 import { coachPlay, pickPlay, samePlay } from './huddle.js';
@@ -180,7 +181,15 @@ export function initInput() {
       }
       return;
     }
-    if (e.code === 'KeyM' && ['pre', 'huddle', 'call', 'dcall'].includes(G.mode)) {
+    if (menuOpen()) {
+      if (e.code === 'Escape' || e.code === 'KeyM') closeMenu(); // otherwise the keys belong to its buttons and slider
+      return;
+    }
+    if (e.code === 'KeyM' && ['pre', 'huddle'].includes(G.mode)) {
+      openMenu();
+      return;
+    }
+    if (e.code === 'KeyM' && ['call', 'dcall'].includes(G.mode)) {
       toMenu();
       return;
     }

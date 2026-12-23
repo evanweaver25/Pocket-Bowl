@@ -1,4 +1,4 @@
-/* The player's own game speed: the slider in the side column before the snap. It stretches time itself while a play runs, so
+/* The player's own game speed: the slider in the menu. It stretches time itself while a play runs, so
    everything keeps step: running, the ball, reactions, blocks, cooldowns, stamina and the clock. No setting favors a side,
    and a simulated game is the same at any of them. Remembered on this device. */
 import { $, TEMPO, clamp } from './constants.js';

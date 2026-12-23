@@ -1,4 +1,4 @@
-/* The DEF and TYPES buttons beside the field before the snap, on both sides of the ball. DEF: what the defense has called and
+/* The DEF ART and TYPES switches in the menu, for both sides of the ball. DEF ART: what the defense has called and
    who does what; with it off you have to read them as they line up, and a man creeping up may only be showing blitz.
    TYPES: the archetype over each head. Each is its own switch, remembered on this device. */
 import { $ } from './constants.js';

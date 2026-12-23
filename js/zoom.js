@@ -1,4 +1,4 @@
-/* The player's own zoom: the - and + beside the field before the snap. It scales every setting in camera.js, and is remembered on this device. */
+/* The player's own zoom: the - and + in the menu. It scales every setting in camera.js, and is remembered on this device. */
 import { $, clamp } from './constants.js';
 import { G } from './state.js';
 

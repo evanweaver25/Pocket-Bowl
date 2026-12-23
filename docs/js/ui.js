@@ -1,6 +1,7 @@
 /* Screens and overlays: the HUD, the play-call menu, the try after a touchdown and the menu buttons. */
 import { drawPlayArt } from './art.js';
 import { $, OWN_GOAL, PPY, TOP_GOAL, screenEl } from './constants.js';
+import { closeMenu } from './menu.js';
 import { choose, goForTwo, kickTry, resumeGame, toMenu } from './game.js';
 import { openDefCall } from './defcall-ui.js';
 import { openHuddle } from './huddle.js';
@@ -26,6 +27,7 @@ export function showTitle(view) {
 export function setMode(m) {
   G.mode = m;
   screenEl.dataset.mode = m;
+  closeMenu();
   $('prompt').classList.toggle('show', m === 'pre');
   if (m === 'pre' || m === 'pat' || m === 'huddle') G.preAt = performance.now();
   if (m === 'pre') G.tookTimeout = false;
@@ -156,7 +158,7 @@ export function buildCards() {
   });
   $('back').addEventListener('click', closeCall);
   $('testBtn').addEventListener('click', () => showTitle('tests'));
-  for (const id of ['menuBtn', 'callMenu', 'dmenu']) $(id).addEventListener('click', toMenu);
+  for (const id of ['callMenu', 'dmenu']) $(id).addEventListener('click', toMenu);
   $('resumeBtn').addEventListener('click', resumeGame);
   $('drill').addEventListener('change', e => (G.drill = e.target.value)); // also changes a game you go back to, from its next play
   $('testBack').addEventListener('click', () => showTitle('home'));
