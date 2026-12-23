@@ -1,7 +1,7 @@
 /* The season's awards screen (awards.js decides them). */
+import { everyone } from './roster.js';
 import { awards, lockPct, LOCK_MIN, LOCK_POINTS } from './awards.js';
 import { el } from './constants.js';
-import { everyone } from './edits.js';
 import { name } from './season-ui.js';
 import { IDS } from './teams-ui.js';
 

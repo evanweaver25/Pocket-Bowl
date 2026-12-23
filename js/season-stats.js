@@ -2,9 +2,8 @@
    is a season in progress or a finished one from the history. */
 import { lockPct } from './awards.js';
 import { $, el } from './constants.js';
-import { everyone } from './edits.js';
 import { overall } from './overall.js';
-import { TEAMS } from './roster.js';
+import { everyone, TEAMS } from './roster.js';
 import { FINAL, inPlayoffs, isDone, opponent, plays, roundOf } from './season.js';
 import { button, go, name, render, view } from './season-ui.js';
 import { row } from './stats.js';

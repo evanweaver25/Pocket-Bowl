@@ -1,7 +1,6 @@
 /* The halftime and final screens: the score by quarter and each team's best players so far. */
 import { $, btn, el } from './constants.js';
-import { everyone } from './edits.js';
-import { ROSTER } from './roster.js';
+import { everyone, ROSTER } from './roster.js';
 import { G } from './state.js';
 import { ST } from './stats.js';
 import { setMode } from './ui.js';

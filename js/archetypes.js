@@ -75,9 +75,9 @@ const TYPES = {
 };
 const STANDS_OUT = 0.5; // how far above his position he must be, in standard deviations
 
-/* The average and spread of each rating at each position, as shipped: edits.js has it measured before it changes any rating. */
+/* The average and spread of each rating at each position. */
 let NORMS = null;
-export function measure() {
+function measure() {
   if (NORMS) return;
   NORMS = {};
   for (const pos in TYPES) {

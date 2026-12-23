@@ -230,6 +230,12 @@ export function personnel(team, pos) {
   });
 }
 
+// every player on a team's books, backups too
+export const everyone = team => {
+  const t = TEAMS[team];
+  return [t.qb, ...t.skill, ...t.bench, ...t.ol, t.k, ...t.def];
+};
+
 // the coach of the team playing on a side
 export const coachOf = side => COACHES[ROSTER[side].coach];
 

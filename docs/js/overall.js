@@ -29,3 +29,6 @@ export const teamOverall = t => {
     starters = [t.qb, ...t.skill, ...t.ol, ...first('DL', 4), ...first('LB', 3), ...first('CB', 2), ...first('S', 2)];
   return Math.round(starters.reduce((sum, p) => sum + overall(p), 0) / starters.length);
 };
+
+/* Which of the five colors a rating is shown in: under 50, 50 to 65, 66 to 79, 80 to 89, 90 and up. */
+export const tier = v => 'tier' + (v >= 90 ? 5 : v >= 80 ? 4 : v >= 66 ? 3 : v >= 50 ? 2 : 1);

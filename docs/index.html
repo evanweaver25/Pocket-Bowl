@@ -79,12 +79,14 @@
     </div>
 
     <div id="roster" data-ui>
-      <div class="ch"><span id="rtitle">ROSTER</span><span class="hb"><button type="button" id="rback">&lt; BACK</button></span></div>
-      <div id="rtabs"></div>
-      <div id="rsave"></div>
+      <div class="rbar">
+        <button type="button" id="rback">&lt; BACK</button>
+        <label id="rpick"><span id="rname"></span><span aria-hidden="true">▼</span><select id="rteam" aria-label="Team"></select></label>
+        <button type="button" id="rcoach" aria-expanded="false">COACH</button>
+        <span id="rside"></span>
+      </div>
       <div id="rbody"></div>
-      <button type="button" id="rreset" hidden>RESET ALL PLAYERS</button>
-      <div class="rleg">Tap a player to change his ratings. A dash means that rating does nothing for his position. Gold means you changed it. Changes take effect from the next play.</div>
+      <div id="rpop" hidden></div>
     </div>
     <div id="stats" data-ui>
       <div class="ch"><span>GAME STATS</span><span class="hb"><button type="button" id="sclose">&lt; BACK</button></span></div>

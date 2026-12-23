@@ -163,7 +163,7 @@ export function initInput() {
   addEventListener('keydown', e => {
     if (e.metaKey || e.ctrlKey || e.altKey || G.sim) return;
     if (screenEl.classList.contains('roster')) {
-      if (e.code === 'Escape') rosterBack(); // otherwise the keys belong to the sliders and buttons
+      if (e.code === 'Escape') rosterBack(); // otherwise the keys belong to the list and buttons
       return;
     }
     if (screenEl.classList.contains('guide') || screenEl.classList.contains('stats')) {

@@ -68,8 +68,7 @@ The defensive alignment shown on the left, and the test scenarios behind the TES
 | `js/archetypes.js` | What type each player is, from his ratings, how that changes how often he does things, and how far a coach bends to it |
 | `js/coaches.js` | Coaches: play calling and defensive tendencies |
 | `js/teams-ui.js` | Picking your team and the opponent |
-| `js/roster-ui.js` | Roster screen and the ratings editor |
-| `js/edits.js` | Your changes to the ratings, and saving them |
+| `js/roster-ui.js` | Roster screen: each team's players and ratings, and its coach |
 | `js/stats.js` | Game stats and the stats screen |
 | `js/guide.js` | The ratings guide screen. Its text is written by hand: update it when a rule changes |
 | `js/sound.js` | Sound effects |

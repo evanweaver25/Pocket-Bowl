@@ -1,11 +1,10 @@
 /* What this phone keeps for the game, as one file: reading it all out, checking a file, and putting one back.
-   The game itself does the saving (js/edits.js, js/season-store.js); these are its own keys. */
-const ROSTER = 'pocketbowl.roster.v3',
-  SEASON = 'pocketbowl.season',
+   The game itself does the saving (js/season-store.js and the menu switches); these are its own keys. */
+const SEASON = 'pocketbowl.season',
   HISTORY = 'pocketbowl.history',
   OPTIONS = ['pocketbowl.sound', 'pocket-bowl-zoom', 'pocket-bowl-speed', 'pocket-bowl-opp-art', 'pocket-bowl-types'],
   UNDO = 'pocketbowl.undo'; // what was here before the last restore
-const PROGRESS = [ROSTER, SEASON, HISTORY],
+const PROGRESS = [SEASON, HISTORY],
   KEYS = [...PROGRESS, ...OPTIONS];
 
 const isObject = v => !!v && typeof v === 'object' && !Array.isArray(v);
@@ -49,7 +48,6 @@ const goodSeason = s =>
   isObject(s.post) &&
   isObject(s.logs);
 const GOOD = {
-  [ROSTER]: v => isObject(v) && Object.values(v).every(isObject),
   [SEASON]: v => v === null || (isObject(v) && (v.data === null || goodSeason(v.data))),
   [HISTORY]: v =>
     Array.isArray(v) && v.every(h => isObject(h) && typeof h.id === 'string' && Number.isInteger(h.number) && !!h.weeks)
@@ -76,12 +74,11 @@ export function unpack(text) {
 export function describe(saves) {
   const s = parse(saves[SEASON] || 'null'),
     past = (parse(saves[HISTORY] || '[]') || []).length,
-    players = Object.keys(parse(saves[ROSTER] || '{}') || {}).length,
     d = s && s.data,
     season = !d
       ? 'NO SEASON'
       : 'SEASON ' + d.number + ' (' + d.team.toUpperCase() + ', ' + (d.champion ? 'FINISHED' : 'WEEK ' + d.week) + ')';
-  return season + ', ' + past + ' PAST, ' + players + ' EDITED PLAYER' + (players === 1 ? '' : 'S');
+  return season + ', ' + past + ' PAST';
 }
 
 function put(saves) {

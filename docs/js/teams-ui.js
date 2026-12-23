@@ -1,7 +1,7 @@
 /* The team picker on the title screen: first your team, then the opponent. */
 import { COACHES } from './coaches.js';
 import { $, btn, el } from './constants.js';
-import { overall, teamOverall } from './overall.js';
+import { overall, teamOverall, tier } from './overall.js';
 import { startGame } from './game.js';
 import { unlockAudio } from './sound.js';
 import { TEAMS } from './roster.js';
@@ -33,8 +33,8 @@ function summary(t) {
 export function strengths(t) {
   const box = el('span', 'tr');
   for (const [k, v] of Object.entries(summary(t))) {
-    const n = el('span', v >= 85 ? 'hi' : v < 60 ? 'lo' : '', k + ' ');
-    n.appendChild(el('b', '', v));
+    const n = el('span', '', k + ' ');
+    n.appendChild(el('b', tier(v), v));
     box.appendChild(n);
   }
   return box;
@@ -55,8 +55,9 @@ function build() {
     name.appendChild(el('small', '', id === mine ? 'YOUR TEAM' : t.style));
     const c = COACHES[t.coach],
       coach = el('span', 'tc', 'COACH ' + c.name.split(' ')[1] + ': ' + c.style),
-      ovr = el('span', 'to', 'OVR ');
-    ovr.appendChild(el('b', '', teamOverall(t)));
+      ovr = el('span', 'to', 'OVR '),
+      v = teamOverall(t);
+    ovr.appendChild(el('b', tier(v), v));
     b.append(name, ovr, el('span', 'ta', t.about), coach, strengths(t));
     host.appendChild(b);
   });

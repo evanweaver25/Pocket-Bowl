@@ -14,10 +14,9 @@ import { rollPlay, setupPlay } from './setup.js';
 import { updateLive, updateRoam } from './sim.js';
 import { updateCamera } from './camera.js';
 import { ST } from './stats.js';
-import { loadEdits } from './edits.js';
 import { initSeason } from './season-ui.js';
 import { initReport } from './report.js';
-import { initRoster, refresh } from './roster-ui.js';
+import { initRoster } from './roster-ui.js';
 import { initAmbience, tickAmbience } from './ambience.js';
 import { initDefCall } from './defcall-ui.js';
 import { initHuddle, openHuddle } from './huddle.js';
@@ -130,7 +129,6 @@ function boot(d) {
   initReport();
   newRules();
   if (d && d.teams && d.teams.every(id => TEAMS[id])) setTeams(...d.teams);
-  loadEdits(refresh); // saved ratings, before the first players line up
   if (d && d.started) {
     G.home = d.home | 0;
     G.away = d.away | 0;
