@@ -20,7 +20,7 @@ const STYLES = {
   broken: ['crack', 'debris'],
   stiffArm: ['punch', 'star'],
   juked: ['zig', 'ghost'],
-  whiff: ['swoosh', 'wind'],
+  whiff: ['pop'],
   first: ['hop', 'arrows'],
   tired: ['sag', 'sweat'],
   hurried: ['jitter', 'sweat'],
@@ -49,7 +49,6 @@ const MOTIONS = {
     s: 1 + 0.35 * Math.sin(clamp((t - 0.12) / 0.2, 0, 1) * Math.PI)
   }),
   zig: t => ({ x: t < 0.5 ? Math.sin(t * 25) * 6 * (1 - t / 0.5) : 0 }),
-  swoosh: (t, i) => ({ x: -20 * (1 - clamp((t - i * 0.025) / 0.2, 0, 1)) ** 2 }),
   hop: (t, i) => ({ y: -Math.sin(clamp((t - i * 0.045) / 0.22, 0, 1) * Math.PI) * 5 }),
   sag: (t, i, n) => ({ y: clamp((t - 0.15) / 0.6, 0, 1) * (4 - Math.abs(i - (n - 1) / 2) * 0.3) }),
   jitter: (t, i) => ({ x: Math.sin(t * 90 + i * 2) * 0.9, y: Math.cos(t * 73 + i * 5) * 0.9 }),
@@ -120,13 +119,6 @@ const EFFECTS = {
     const u = t / 0.5;
     for (let i = 0; i < 3; i++)
       dot(-half - 12 - i * 2 + u * 6, -5 + i * 5, Math.max(2, Math.round(9 * (1 - u))), 1, color);
-  },
-  wind(t, half, color) {
-    if (t >= 0.7) return;
-    for (let i = 0; i < 4; i++) {
-      const k = (t * 2 + i * 0.27) % 1;
-      dot(-half - 8 + k * half * 2, -10 + i * 6 + (i > 1 ? 3 : 0), 8, 1, color);
-    }
   },
   debris(t, half, color) {
     if (t >= 0.6) return;
