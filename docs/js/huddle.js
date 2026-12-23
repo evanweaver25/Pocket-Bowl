@@ -8,6 +8,7 @@ import { callPlay } from './game.js';
 import { ALIGN_NAMES, PLAYS, formationOf, tooLong } from './playbook.js';
 import { defenseName } from './setup.js';
 import { unlockAudio } from './sound.js';
+import { canSim, simDefense } from './simdrive.js';
 import { G, userDef } from './state.js';
 import { openCall, setMode, syncTimeouts } from './ui.js';
 
@@ -29,7 +30,8 @@ export function openHuddle() {
   const test = G.only === 'off' && !userDef(),
     last = test && G.testLast;
   setMode('huddle');
-  $('huddle').classList.toggle('test', test);
+  $('huddle').classList.toggle('three', test || canSim());
+  $('hsim').hidden = !canSim();
   $('hsame').hidden = !test;
   $('hsame').disabled = !last || tooLong(PLAYS[last.idx]);
   $('hsameN').textContent = last ? PLAYS[last.idx].name + '\nVS ' + called(last.def) : 'NOTHING YET';
@@ -77,7 +79,8 @@ export function initHuddle() {
   for (const [id, go] of [
     ['hcoach', coachPlay],
     ['hpick', pickPlay],
-    ['hsame', samePlay]
+    ['hsame', samePlay],
+    ['hsim', () => settled() && simDefense()]
   ])
     $(id).addEventListener('click', () => {
       unlockAudio();

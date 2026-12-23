@@ -50,6 +50,7 @@ export const G = {
   dice: [0.5, 0.5, 0.5, 0.5], // this play's defensive dice (setup.js)
   defPick: null, // your defensive call for this play; null is the coach's
   lastCall: null,
+  simDrive: null, // while their drive is being simulated (simdrive.js)
   testLast: null, // offense test: the last snap, both sides of it, for SAME AGAIN
   seenHint: {} // which of the pre-snap how-to texts have been seen (offense, defense, kicking)
 };

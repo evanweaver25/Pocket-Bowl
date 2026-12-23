@@ -217,7 +217,7 @@ body{font-family:var(--pixel)}
 /* between plays: the coach's play, or your pick */
 #huddle{position:absolute;left:calc(var(--side) + 28cqh);right:calc(var(--side) + 28cqh);bottom:10cqh;display:none;grid-template-columns:1fr 1fr;gap:3cqh}
 #screen[data-mode="huddle"] #huddle{display:grid}
-#huddle.test{grid-template-columns:repeat(3,1fr);left:calc(var(--side) + 8cqh);right:calc(var(--side) + 8cqh)}
+#huddle.three{grid-template-columns:repeat(3,1fr);left:calc(var(--side) + 8cqh);right:calc(var(--side) + 8cqh)}
 #huddle>button[hidden]{display:none}
 #huddle>button:disabled{opacity:.45;cursor:default}
 #huddle .tobar{grid-column:1/-1;background:rgba(10,14,21,.85);padding:1.6cqh 2.4cqh}

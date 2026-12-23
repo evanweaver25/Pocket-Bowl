@@ -4,6 +4,7 @@ import { sfx, unlockAudio } from './sound.js';
 import { goForTwo, kickTry, nextPlay, resumeGame, snap, toMenu } from './game.js';
 import { breakDefense, openDefCall } from './defcall-ui.js';
 import { coachPlay, pickPlay, samePlay } from './huddle.js';
+import { simDefense } from './simdrive.js';
 import { IDS, chooseTeams, pickTeam, teamsBack } from './teams-ui.js';
 import { seasonBack } from './season-ui.js';
 import { toggleGuide } from './guide.js';
@@ -205,7 +206,10 @@ export function initInput() {
       if (e.code === 'KeyT') callTimeout();
       else if (['Digit1', 'Numpad1', 'Enter', 'Space'].includes(e.code)) coachPlay();
       else if (['Digit2', 'Numpad2', 'KeyC'].includes(e.code)) pickPlay();
-      else if (['Digit3', 'Numpad3'].includes(e.code)) samePlay();
+      else if (['Digit3', 'Numpad3'].includes(e.code)) {
+        samePlay();
+        simDefense(); // each only answers where its button shows
+      }
       return;
     }
     if (G.mode === 'dcall') {

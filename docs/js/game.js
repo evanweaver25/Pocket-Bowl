@@ -464,7 +464,32 @@ export function resumeGame() {
   updateHud();
 }
 
+/* A simulated drive goes back to you once the next thing to happen is yours: your ball, a kickoff, halftime or the end. */
+function handBack(end) {
+  G.simDrive.end = end;
+  G.simDrive = null;
+  G.sim = false;
+  G.auto = false;
+}
+function driveIsOver() {
+  if (G.twoNext) return false; // their try for two comes first
+  const halfOver = G.clockOn && G.clock <= 0 && (G.q === 2 || G.q >= 4);
+  return otDecided() || halfOver || !!(G.change && (G.change.kickoff || G.change.team === 'home'));
+}
+
 export function nextPlay() {
+  if (G.simDrive && driveIsOver()) {
+    const last = G.bannerIn && G.bannerIn.args[0];
+    handBack(
+      G.clock <= 0
+        ? 'TIME RAN OUT'
+        : !last
+          ? 'THEY MISSED A FIELD GOAL'
+          : /^(INTERCEPTED|FUMBLE)/.test(last)
+            ? last
+            : 'STOPPED ON DOWNS'
+    );
+  }
   $('banner').className = '';
   if (G.mode === 'dead') {
     // ease in to the next spot: a short fade instead of a hard cut
@@ -566,7 +591,11 @@ function scrimmage() {
   if (isKick(PLAYS[G.playIdx])) G.playIdx = 1;
   G.advice = null;
   for (const side of ['home', 'away'])
-    if ((G.auto || side === 'away') && aiWantsTimeout(side, (G.losY - TOP_GOAL) / PPY) && useTimeout(side))
+    if (
+      ((G.auto && !G.simDrive) || side === 'away') &&
+      aiWantsTimeout(side, (G.losY - TOP_GOAL) / PPY) &&
+      useTimeout(side)
+    )
       say(ROSTER[side].name + ' CALL TIMEOUT');
   if (userOff()) {
     setupPlay();
@@ -582,8 +611,10 @@ function scrimmage() {
       return;
     }
     G.playIdx = PLAYS.findIndex(p => p.kind === 'punt');
+    if (G.simDrive) handBack('THEY PUNT TO YOU'); // the return is yours
     setupPlay();
     beginKick();
+    updateHud();
     return;
   }
   G.playIdx = c.idx;

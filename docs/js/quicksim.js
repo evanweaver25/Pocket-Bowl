@@ -11,7 +11,7 @@ const DT = 1 / 60,
   SLICE = 30, // ms of work before letting the screen breathe
   LIMIT = 400000; // frames: far more than any game needs
 
-function step() {
+export function step() {
   if (G.mode === 'pre') snap();
   else if (G.mode === 'live') updateLive(DT);
   else if (G.mode === 'kick') updateKick(DT);
