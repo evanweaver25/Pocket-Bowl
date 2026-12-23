@@ -2,7 +2,7 @@
 import { aiCall, aiFieldGoal } from './ai.js';
 import { $, BANNER_WAIT, BANNER_WAIT_MISS, OWN_GOAL, PPY, START_Y, TOP_GOAL, WORLD_H, clamp } from './constants.js';
 import { K, XP_DIST, beginKick, startXP } from './kicking.js';
-import { PLAYS, formationOf, isKick, playable, tooLong } from './playbook.js';
+import { PLAYS, formationOf, isKick, kickIdx, playable, tooLong } from './playbook.js';
 import { openDefCall } from './defcall-ui.js';
 import { settleCoverage } from './coverage.js';
 import { openHuddle } from './huddle.js';
@@ -20,7 +20,7 @@ import {
   startOvertime,
   useTimeout
 } from './rules.js';
-import { rollPlay, setupPlay } from './setup.js';
+import { currentCall, rollPlay, setupPlay } from './setup.js';
 import { computerKick } from './players.js';
 import { celebrate, clearMoments, moveChains, shake } from './moments.js';
 import { NEXT, clearPops, pop } from './popups.js';
@@ -32,10 +32,10 @@ import { G, ball, ptr, userDef, userOff, world } from './state.js';
 import { ST, kicked, resetStats, stat } from './stats.js';
 import { openCall, say, setMode, showTitle, updateHud } from './ui.js';
 
-/* only: 'both' plays offense and defense; 'off' or 'def' skips the other team's possessions. */
 /* Offense or defense only: every series starts at the yard line picked on the title screen (yards from the offense's own goal line). */
 const seriesY = () => OWN_GOAL - G.startYd * PPY;
 
+/* only: 'both' plays offense and defense; 'off' or 'def' skips the other team's possessions; the rest are the kicking tests. */
 export function startGame(only = 'both', mine, theirs, fixture = null) {
   if (mine) setTeams(mine, theirs); // without teams (the test scripts), the ones already in are kept
   G.fixture = fixture; // { season, game }: set when this is your season game
@@ -64,7 +64,7 @@ export function startGame(only = 'both', mine, theirs, fixture = null) {
   ball.loose = null;
   G.q = 1;
   G.clock = QUARTER;
-  G.clockOn = only === 'both' || only === 'off' || only === 'def'; // the test modes have no clock
+  G.clockOn = keepsTime(only);
   $('final').textContent = '';
   G.resume = null;
   G.startYd = +($('startYd') || {}).value || 25;
@@ -73,15 +73,8 @@ export function startGame(only = 'both', mine, theirs, fixture = null) {
     G.losY = seriesY();
     G.fdY = Math.max(G.losY - 10 * PPY, TOP_GOAL);
   }
-  G.off = only === 'def' ? 'away' : 'home';
-  if (only === 'both') {
-    // the game opens with a kickoff to the player
-    G.off = 'away';
-    G.losY = KICK_Y;
-    G.kickoffNext = true;
-  }
-  if (only === 'kickoff') {
-    G.off = 'home';
+  G.off = only === 'def' || only === 'both' ? 'away' : 'home'; // a game opens with a kickoff to the player
+  if (only === 'both' || only === 'kickoff') {
     G.losY = KICK_Y;
     G.kickoffNext = true;
   }
@@ -116,7 +109,7 @@ export function snap() {
       idx: G.playIdx,
       form: G.form,
       mirror: G.mirror,
-      def: { pkg: G.pkg, call: G.call, blitz: [...G.blitzWho], fake: [...G.fakeWho] }
+      def: currentCall()
     };
   const a = ptr.aim; // a right thumb already down starts from where it is now, so the snap cannot throw or dash by itself
   if (a) {
@@ -128,9 +121,9 @@ export function snap() {
   sfx.snap();
 }
 
-/* A change of possession is recorded when the play ends and applied when the next play starts, so the banner is shown on the old picture. */
 const KICK_Y = OWN_GOAL - 35 * PPY; // kickoffs are from the kicking team's 35
 
+/* A change of possession is recorded when the play ends and applied when the next play starts, so the banner is shown on the old picture. */
 function applyChange() {
   const ch = G.change;
   if (!ch) return;
@@ -173,6 +166,14 @@ export function showBanner(title, sub, tag, cls, ms) {
     }, ms); // a banner that no play result will clear takes itself down
 }
 
+/* A kick settled it: the banner at once, and the pause after a play. */
+export function showResult(title, sub, tag, cls) {
+  showBanner(title, sub, tag, cls);
+  G.deadT = 0;
+  setMode('dead');
+  updateHud();
+}
+
 /* What the banner says follows a field goal or extra point; G.change has already been set. */
 export function afterKickTag() {
   if (otDecided()) return 'THAT ENDS IT';
@@ -182,7 +183,7 @@ export function afterKickTag() {
   return G.only === 'both' && G.change.kickoff ? 'KICKOFF NEXT' : ROSTER[G.change.team].name + ' BALL AT THEIR 25';
 }
 
-export function advanceDown(spotY) {
+function advanceDown(spotY) {
   let tag = '';
   G.losY = spotY;
   if (spotY <= G.fdY) {
@@ -206,9 +207,9 @@ export function advanceDown(spotY) {
   return tag;
 }
 
-/* The try for two: it is in or it is not. No yards or tackles are credited for it. */
 const ROAM = 2; // s after you score in the end zone that you can still run your scorer
 
+/* The try for two: it is in or it is not. No yards or tackles are credited for it. */
 function endTry(kind, why) {
   const off = G.off,
     good = kind === 'td';
@@ -415,6 +416,9 @@ export function endPlay(kind, why) {
   finishPlay(kind, [title, sub, tag, cls]);
 }
 
+/* The kicking tests have no clock. */
+export const keepsTime = only => ['both', 'off', 'def'].includes(only);
+
 /* Quarters and the clock. The clock runs while a play is live (sim.js), goes on running after a tackle in bounds (rules.js), and stays stopped for incompletions, out of bounds, scores, kicks and changes of possession. */
 export const QUARTER = 180; // seconds
 
@@ -523,7 +527,8 @@ export function nextPlay() {
   G.two = false;
   G.defPick = null;
   if (G.xpNext) {
-    openTry();
+    setMode('pat'); // after your touchdown: kick the extra point or go for two
+    updateHud();
     return;
   }
   if (G.twoNext) {
@@ -571,11 +576,7 @@ export function nextPlay() {
     G.kickoffNext = false;
     G.fdY = G.losY - 10 * PPY;
     G.down = 1;
-    G.playIdx = PLAYS.findIndex(p => p.kind === 'kickoff');
-    setupPlay();
-    if (userOff()) setMode('pre');
-    else beginKick();
-    updateHud();
+    lineUpKick('kickoff');
     return;
   }
   if (G.only === 'fg') {
@@ -585,22 +586,24 @@ export function nextPlay() {
     G.losY = TOP_GOAL + Math.max(1, kd - 17) * PPY;
     G.fdY = TOP_GOAL;
     G.down = 4;
-    G.playIdx = PLAYS.findIndex(p => p.kind === 'fg');
-    setupPlay();
-    setMode('pre');
-    updateHud();
+    lineUpKick('fg');
     return;
   }
   if (G.only === 'punt') {
     // test mode: every play is a punt, and whoever just received it punts next
-    G.playIdx = PLAYS.findIndex(p => p.kind === 'punt');
-    setupPlay();
-    if (userOff()) setMode('pre');
-    else beginKick();
-    updateHud();
+    lineUpKick('punt');
     return;
   }
   scrimmage();
+}
+
+/* A kick: you snap your own, the computer goes straight into its. */
+function lineUpKick(kind) {
+  G.playIdx = kickIdx(kind);
+  setupPlay();
+  if (userOff()) setMode('pre');
+  else beginKick();
+  updateHud();
 }
 
 /* An ordinary down, or the try for two: the computer may stop the clock, then each side makes its call. */
@@ -627,11 +630,8 @@ function scrimmage() {
       aiFieldGoal(c.dist);
       return;
     }
-    G.playIdx = PLAYS.findIndex(p => p.kind === 'punt');
     if (G.simDrive) handBack('THEY PUNT TO YOU'); // the return is yours
-    setupPlay();
-    beginKick();
-    updateHud();
+    lineUpKick('punt');
     return;
   }
   G.playIdx = c.idx;
@@ -666,11 +666,6 @@ function overtime() {
   showBanner('OVERTIME', ROSTER[gets].name + ' RECEIVE', 'BOTH GET THE BALL, THEN NEXT SCORE WINS', '', 3000);
 }
 
-/* After your touchdown: kick the extra point or go for two. */
-function openTry() {
-  setMode('pat');
-  updateHud();
-}
 export function kickTry() {
   if (G.mode !== 'pat') return;
   startXP();

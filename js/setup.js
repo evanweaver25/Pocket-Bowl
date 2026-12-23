@@ -5,18 +5,26 @@ import { $, CX, PPY, TOP_GOAL, W, screenEl } from './constants.js';
 import { K, setupKick } from './kicking.js';
 import { resetMoves } from './moves.js';
 import { callName, defLayout, isMan } from './calls.js';
-import { PLAYS, formationOf, isKick, lineUp, playable, tooLong } from './playbook.js';
+import { PLAYS, formationOf, isKick, LINE, lineUp, playable, tooLong } from './playbook.js';
 import { defCall } from './coaches.js';
 import { mk, setRoute } from './players.js';
 import { ROSTER, coachOf, other, personnel, pickDef, safety } from './roster.js';
-import { G, ball, userDef, userOff, world } from './state.js';
+import { G, ball, userDef, userOff, world, yardsToGo } from './state.js';
 
 const PRESS = 0.5, // share of his usual cushion a man leaves in press coverage
   EDGE_WAIT = 0.9; // s later the ends of a goal line front come on a pass: there are more of them than blockers
 
+/* The five linemen of the team with the ball, on a line of scrimmage at y0. */
+export const lineOf = (team, y0) =>
+  LINE.map((dx, i) => {
+    const o = mk(team, 'OL', CX + dx, y0 + 0.3 * PPY, ROSTER[team].ol[i]);
+    o.hx = o.x;
+    o.hy = o.y;
+    return o;
+  });
+
 export function setupPlay() {
   const y0 = G.losY,
-    cx = W / 2,
     OT = G.off,
     DT = other(G.off),
     form = formationOf(userOff() ? G.form : G.aiForm); // the computer's coach picks its formation
@@ -32,7 +40,7 @@ export function setupPlay() {
     return;
   }
   callDefense(DT, form);
-  world.qb = mk(OT, 'QB', cx, y0 + pl.qbBack * PPY, ROSTER[OT].qb);
+  world.qb = mk(OT, 'QB', CX, y0 + pl.qbBack * PPY, ROSTER[OT].qb);
   const five = personnel(OT, form.pos);
   world.recv = pl.players.map((def, i) => {
     const p = mk(OT, 'WR', def.x, y0 + def.back * PPY, five[i]);
@@ -41,12 +49,7 @@ export function setupPlay() {
     return p;
   });
   world.offAll = [world.qb, ...world.recv];
-  world.oline = [-22, -11, 0, 11, 22].map((dx, i) => {
-    const o = mk(OT, 'OL', cx + dx, y0 + 0.3 * PPY, ROSTER[OT].ol[i]);
-    o.hx = o.x;
-    o.hy = o.y;
-    return o;
-  });
+  world.oline = lineOf(OT, y0);
   if (pl.side) pullGuards(pl.side);
 
   const readRun = pl.kind === 'run' && pl.qbRun !== 'draw' ? 0.8 : 1, // the defense reads a run a bit faster
@@ -56,7 +59,7 @@ export function setupPlay() {
     d.homeX = d.x;
     d.homeY = d.y;
     if (L.cover !== undefined) d.cover = world.recv[L.cover];
-    if (L.zone) d.zone = { x: cx + L.zone[0], y: Math.max(10, y0 - L.zone[1] * PPY), r: L.zone[2] };
+    if (L.zone) d.zone = { x: CX + L.zone[0], y: Math.max(10, y0 - L.zone[1] * PPY), r: L.zone[2] };
     if (L.deep) d.deep = { ...L.deep, y: at(L.deep.yd) };
     if (L.lane) d.lane = { x: L.lane, y: y0 + (L.seal ? 0 : PPY), seal: L.seal };
     if (L.press) d.cushion *= PRESS;
@@ -82,7 +85,7 @@ export function setupPlay() {
     // the player runs one defender: start with the linebacker nearest the middle
     const pool = world.defs.filter(d => d.role === 'LB'),
       all = pool.length ? pool : world.defs;
-    world.ctrl = all.reduce((a, b) => (Math.abs(b.x - cx) < Math.abs(a.x - cx) ? b : a));
+    world.ctrl = all.reduce((a, b) => (Math.abs(b.x - CX) < Math.abs(a.x - CX) ? b : a));
   }
   G.fx = null;
   G.downBall = null;
@@ -160,10 +163,14 @@ function pullGuards(side) {
 }
 
 /* The defense in words, with any blitz on a line of its own. */
-export const defenseName = () =>
-  callName(G) +
-  (G.blitzWho.length ? '\nBLITZ: ' + G.blitzWho.join('+') : '') +
-  (G.fakeWho.length ? '\nFAKE: ' + G.fakeWho.join('+') : '');
+export const defenseName = () => callWords(currentCall(), ':');
+export const callWords = (d, mark = '') =>
+  callName(d) +
+  (d.blitz.length ? '\nBLITZ' + mark + ' ' + d.blitz.join('+') : '') +
+  (d.fake.length ? '\nFAKE' + mark + ' ' + d.fake.join('+') : '');
+
+/* The defense as it is lined up now, as a call that can be kept or changed. */
+export const currentCall = () => ({ pkg: G.pkg, call: G.call, blitz: [...G.blitzWho], fake: [...G.fakeWho] });
 
 /* The defense's call in the top left, every play: your own always, theirs while OPP ART is on (scout.js). In the strip
    before the snap, on its own after it. */
@@ -182,7 +189,7 @@ export function rollPlay() {
 
 /* What the defensive coach goes by: who they have out there, and the down, distance and time. */
 function situation(form) {
-  const toGo = G.two ? 2 : Math.max(1, Math.round((G.losY - G.fdY) / PPY));
+  const toGo = G.two ? 2 : yardsToGo();
   return {
     wr: form.pos.filter(p => p === 'WR').length,
     toGoal: (G.losY - TOP_GOAL) / PPY,

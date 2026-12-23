@@ -1,6 +1,7 @@
 /* Field dimensions, shared helpers and the DOM handles the rest of the game draws into. */
 
 export const W = 270,
+  CX = W / 2,
   PPY = 9;
 /* How much of the field's length the picture shows at zoom 1, px. It follows the shape of the screen (view.js). */
 export let H = 164;
@@ -22,14 +23,15 @@ const BALL_V = 185, // px/s, a lob of up to LONG_FROM
   LONG_FROM = 12 * PPY,
   LONG_FULL = 22 * PPY,
   LONG_GAIN = 0.3;
-export const OB = 3;
 /* How long a throw of `d` px is in the air. A longer lob is thrown harder, up to 30% faster from LONG_FULL on, so that the whole
    secondary does not have time to gather under it. Everyone who leads a receiver goes by this too. */
+export const airTime = (d, bullet) =>
+  d / (bullet ? BULLET_V : BALL_V * (1 + LONG_GAIN * clamp((d - LONG_FROM) / (LONG_FULL - LONG_FROM), 0, 1)));
+export const OB = 3; // px inside each sideline that count as out of bounds
+
 /* Game time runs at this share of real time while a play is on, with the speed slider at 100%. It slows everything alike: the
    players, the ball, reactions, blocks. So a speed or a time in the code is in game seconds; divide a time by TEMPO for real ones. */
 export const TEMPO = 0.85;
-export const airTime = (d, bullet) =>
-  d / (bullet ? BULLET_V : BALL_V * (1 + LONG_GAIN * clamp((d - LONG_FROM) / (LONG_FULL - LONG_FROM), 0, 1)));
 
 export const peakFor = d => Math.min(40, 6 + d * 0.12);
 
@@ -39,12 +41,32 @@ export const FONT = '"Press Start 2P", ui-monospace, monospace';
 
 export const $ = id => document.getElementById(id);
 
+/* The one of `list` nearest to (x, y) and closer than `reach`, or null. */
+export function nearest(list, x, y, reach = Infinity) {
+  let best = null;
+  for (const p of list) {
+    const d = Math.hypot(p.x - x, p.y - y);
+    if (d < reach) {
+      reach = d;
+      best = p;
+    }
+  }
+  return best;
+}
+
 /* A new element with a class and some text. */
 export const el = (tag, cls, text) => {
   const e = document.createElement(tag);
   if (cls) e.className = cls;
   if (text !== undefined) e.textContent = text;
   return e;
+};
+/* A new button. */
+export const btn = (cls, text, onClick) => {
+  const b = el('button', cls, text);
+  b.type = 'button';
+  if (onClick) b.addEventListener('click', onClick);
+  return b;
 };
 
 export const cv = $('cv'),
@@ -61,8 +83,6 @@ export function setHeight(h) {
 }
 
 export const screenEl = $('screen');
-
-export const CX = W / 2;
 
 export const tri = x => {
   x = ((x % 1) + 1) % 1;

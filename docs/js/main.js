@@ -1,8 +1,8 @@
 /* Entry point: the frame loop, boot and hot reload. */
 import { ROSTER, TEAMS, setTeams } from './roster.js';
 import { initTeams } from './teams-ui.js';
-import { $, DEAD_AUTO, aimEl } from './constants.js';
-import { QUARTER, nextPlay, showBanner, snap, startTwo } from './game.js';
+import { $, DEAD_AUTO, aimEl, el } from './constants.js';
+import { QUARTER, keepsTime, nextPlay, showBanner, snap, startTwo } from './game.js';
 import { updateDownBall } from './passing.js';
 import { initInput } from './input.js';
 import { K, updateKick } from './kicking.js';
@@ -30,38 +30,24 @@ import { initSpeed, pace } from './speed.js';
 import { G, ball, userDef, userOff, world } from './state.js';
 import { buildCards, setMode, updateHud } from './ui.js';
 
-let lastMM = '',
-  lastWho = null;
+let lastMM = '', // what the HUD last showed, so it is only redrawn when that changes
+  lastWho = null,
+  lastClock = -1;
 
-export function update(dt) {
+function update(dt) {
   tickAmbience(dt);
   const ud = userDef(),
     who = ud ? world.ctrl : ball.carrier || world.ctrl;
   if (who && who !== lastWho) {
     lastWho = who;
-    $('who').innerHTML =
-      '<b>#' +
-      who.no +
-      ' ' +
-      who.first +
-      ' ' +
-      who.name +
-      '</b><br>' +
-      (ud
-        ? 'SPD ' +
-          who.spd +
-          ' TKL ' +
-          who.tkl +
-          ' COV ' +
-          who.cov +
-          (who.role === 'DL' ? ' PRS ' + who.prs : ' BSK ' + who.bsk)
-        : 'SPD ' +
-          who.spd +
-          ' STR ' +
-          who.str +
-          (who.pos === 'QB' ? ' ACC ' + who.acc : ' CTH ' + who.cth) +
-          ' JUK ' +
-          who.juk);
+    const stats = ud
+      ? ['spd', 'tkl', 'cov', who.role === 'DL' ? 'prs' : 'bsk']
+      : ['spd', 'str', who.pos === 'QB' ? 'acc' : 'cth', 'juk'];
+    $('who').replaceChildren(
+      el('b', '', '#' + who.no + ' ' + who.first + ' ' + who.name),
+      el('br'),
+      stats.map(k => k.toUpperCase() + ' ' + who[k]).join(' ')
+    );
   }
   const mm = ud || movesMode(),
     lab = ud ? (G.mode === 'pre' ? 'DASH' : 'DASH\nTAP:JUMP') : mm ? 'MOVES' : 'THROW';
@@ -118,8 +104,7 @@ export function update(dt) {
   }
 }
 
-let last = 0,
-  lastClock = -1;
+let last = 0;
 
 function loop(ts) {
   const dt = Math.min(0.05, (ts - last) / 1000 || 0.016);
@@ -159,7 +144,7 @@ function boot(d) {
     $('title').style.display = 'none';
     G.q = d.q || 1;
     G.clock = d.clock ?? QUARTER;
-    G.clockOn = d.clockOn ?? ['both', 'off', 'def'].includes(G.only);
+    G.clockOn = d.clockOn ?? keepsTime(G.only);
     G.startYd = d.startYd || 20;
     G.drill = $('drill').value = d.drill || '';
     G.form = d.form || '3wr';
@@ -197,9 +182,7 @@ function boot(d) {
   requestAnimationFrame(loop);
 }
 
-try {
-  document.fonts && document.fonts.load('14px "Press Start 2P"');
-} catch (_) {}
+document.fonts?.load('14px "Press Start 2P"').catch(() => {});
 window.claude?.hot?.snapshot(() => ({
   started: G.started,
   teams: [ROSTER.home.id, ROSTER.away.id],

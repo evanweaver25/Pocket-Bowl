@@ -1,5 +1,5 @@
 /* Game stats and the stats screen. */
-import { $, screenEl } from './constants.js';
+import { $, el, screenEl } from './constants.js';
 import { overall } from './overall.js';
 import { ROSTER } from './roster.js';
 
@@ -87,6 +87,14 @@ export const STAB = [
   }
 ];
 
+/* A row of cells laid out by `cols`, a grid template. */
+export function row(cls, cols, cells) {
+  const r = el('div', 'srow ' + cls);
+  r.style.gridTemplateColumns = cols;
+  for (const c of cells) r.appendChild(el('span', '', c));
+  return r;
+}
+
 let statTab = 0;
 export function setStatTab(i) {
   statTab = i;
@@ -99,25 +107,16 @@ function buildStats() {
   host.textContent = '';
   document.querySelectorAll('.stab').forEach((b, i) => b.classList.toggle('on', i === statTab));
   const cols = '1fr 6cqh ' + (t.pos ? '6cqh ' : '') + t.cols.map(() => '11.6cqh').join(' ');
-  const row = (cells, cls) => {
-    const r = document.createElement('div');
-    r.className = 'srow ' + cls;
-    r.style.gridTemplateColumns = cols;
-    cells.forEach(x => {
-      const e = document.createElement('span');
-      e.textContent = x;
-      r.appendChild(e);
-    });
-    host.appendChild(r);
-  };
-  row(['PLAYER', 'OVR', ...(t.pos ? ['POS'] : []), ...t.cols], 'h');
+  host.appendChild(row('h', cols, ['PLAYER', 'OVR', ...(t.pos ? ['POS'] : []), ...t.cols]));
   const rows = t.list().map(p => ({ p, s: stat(p) }));
   const score = x =>
     statTab === 3 ? x.tkl + x.brk + x.sck + x.int : statTab === 0 ? x.pyd : statTab === 1 ? x.ryd : x.rsyd;
   rows.sort((a, b) => score(b.s) - score(a.s));
   for (const { p, s } of rows) {
     const v = t.keys.map(k => (k === 'avg' ? (s.rush ? (s.rsyd / s.rush).toFixed(1) : '-') : s[k] || 0));
-    row(['#' + p.no + ' ' + p.first[0] + '. ' + p.name, overall(p), ...(t.pos ? [p.pos] : []), ...v], 'o');
+    host.appendChild(
+      row('o', cols, ['#' + p.no + ' ' + p.first[0] + '. ' + p.name, overall(p), ...(t.pos ? [p.pos] : []), ...v])
+    );
   }
 }
 

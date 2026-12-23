@@ -1,5 +1,5 @@
 /* Keyboard, mouse and touch input: the move stick, the throw stick and key shortcuts. */
-import { $, DEAD_SKIP, H, aimEl, moveEl, screenEl } from './constants.js';
+import { $, DEAD_SKIP, H, aimEl, moveEl, nearest, screenEl } from './constants.js';
 import { sfx, unlockAudio } from './sound.js';
 import { closeMenu, menuOpen, openMenu } from './menu.js';
 import { goForTwo, kickTry, nextPlay, resumeGame, snap, toMenu } from './game.js';
@@ -19,7 +19,7 @@ import { autoThrow, releaseAim } from './passing.js';
 import { openRoster, rosterBack } from './roster-ui.js';
 import { G, keys, ptr, userDef, userOff, world } from './state.js';
 import { defAction, defJump, switchDef } from './userdef.js';
-import { callTimeout, chooseNth, closeCall, openCall, showTitle, stepTab } from './ui.js';
+import { callTimeout, chooseNth, closeCall, openCall, settled, showTitle, stepTab } from './ui.js';
 import { at, onField, span, strip } from './view.js';
 
 export function getInput() {
@@ -46,6 +46,10 @@ export function getInput() {
   return { x, y, active: x !== 0 || y !== 0 };
 }
 
+/* The number on a digit key, on either part of the keyboard; 0 for any other key. */
+const digit = e => +(/^(?:Digit|Numpad)(\d)$/.exec(e.code) || [])[1] || 0;
+const isGo = e => e.code === 'Enter' || e.code === 'Space';
+
 const KEYMAP = {
   ArrowLeft: 'left',
   KeyA: 'left',
@@ -62,20 +66,11 @@ function pickDefender(e) {
   const p = onField(at(e)),
     x = G.camX + p.x / G.zoom,
     y = G.cam + (G.flip ? H - p.y : p.y) / G.zoom;
-  let best = null,
-    bd = 30; // a generous reach: a near miss still picks the closest man
-  for (const d of world.defs) {
-    const dd = Math.hypot(d.x - x, d.y - y);
-    if (dd < bd) {
-      bd = dd;
-      best = d;
-    }
-  }
-  if (best) {
-    world.ctrl = best;
-    sfx.step();
-  }
-  return !!best;
+  const man = nearest(world.defs, x, y, 30); // a generous reach: a near miss still picks the closest man
+  if (!man) return false;
+  world.ctrl = man;
+  sfx.step();
+  return true;
 }
 
 /* A touch before the snap. Touching either black strip beside the field snaps, and the same touch carries on as that stick; a mouse click or a tap before a kick snaps from anywhere.
@@ -85,7 +80,7 @@ function preSnap(e) {
     side = !mouse && !isKick(G.play) && !!strip(at(e));
   if (!side && userDef() && pickDefender(e)) return false;
   if (!side && !mouse && !isKick(G.play)) return false; // a tap on open grass does not snap
-  if (performance.now() - G.preAt < 350) return false; // the second tap of a double tap (to clear the last play) does not snap the next one
+  if (!settled()) return false;
   snap();
   return G.mode === 'live'; // a kick takes no stick
 }
@@ -134,27 +129,24 @@ function titleKey(e) {
     return;
   }
   if ($('title').dataset.view === 'teams') {
-    const k = e.code.match(/^(?:Digit|Numpad)([1-8])$/);
     if (e.code === 'Escape') teamsBack();
-    else if (k) pickTeam(IDS[k[1] - 1]);
+    else pickTeam(IDS[digit(e) - 1]);
     return;
   }
-  const tests = $('title').dataset.view === 'tests',
-    n = /^(?:Digit|Numpad)([1-5])$/.exec(e.code);
   let mode = null;
-  if (tests) {
+  if ($('title').dataset.view === 'tests') {
     if (e.code === 'Escape') showTitle('home');
-    if (n) mode = TEST_MODES[n[1] - 1];
+    mode = TEST_MODES[digit(e) - 1];
   } else {
     if (e.code === 'KeyT') showTitle('tests');
     if (e.code === 'KeyR') openRoster();
-    const go = (e.code === 'Enter' || e.code === 'Space') && e.target === document.body;
+    const go = isGo(e) && e.target === document.body;
     if (G.resume && (go || e.code === 'Escape')) {
       e.preventDefault();
       resumeGame();
       return;
     }
-    if (go || (n && n[1] === '1')) mode = 'both';
+    if (go || digit(e) === 1) mode = 'both';
   }
   if (!mode) return;
   e.preventDefault();
@@ -198,7 +190,7 @@ export function initInput() {
       return;
     }
     if (G.mode === 'half' || G.mode === 'final') {
-      if (!e.repeat && ['Enter', 'Space', 'Escape'].includes(e.code)) {
+      if (!e.repeat && (isGo(e) || e.code === 'Escape')) {
         e.preventDefault();
         closeReport();
       }
@@ -213,9 +205,9 @@ export function initInput() {
     if (G.mode === 'huddle') {
       e.preventDefault();
       if (e.code === 'KeyT') callTimeout();
-      else if (['Digit1', 'Numpad1', 'Enter', 'Space'].includes(e.code)) coachPlay();
-      else if (['Digit2', 'Numpad2', 'KeyC'].includes(e.code)) pickPlay();
-      else if (['Digit3', 'Numpad3'].includes(e.code)) {
+      else if (digit(e) === 1 || isGo(e)) coachPlay();
+      else if (digit(e) === 2 || e.code === 'KeyC') pickPlay();
+      else if (digit(e) === 3) {
         samePlay();
         simDefense(); // each only answers where its button shows
       }
@@ -223,7 +215,7 @@ export function initInput() {
     }
     if (G.mode === 'dcall') {
       if (e.code === 'KeyT') callTimeout();
-      else if (e.code === 'Enter' || e.code === 'Space' || e.code === 'Escape') {
+      else if (isGo(e) || e.code === 'Escape') {
         e.preventDefault();
         breakDefense();
       }
@@ -231,14 +223,13 @@ export function initInput() {
     }
     if (G.mode === 'pat') {
       e.preventDefault();
-      if (e.code === 'Digit1' || e.code === 'Numpad1' || e.code === 'Enter' || e.code === 'Space') kickTry();
-      else if (e.code === 'Digit2' || e.code === 'Numpad2') goForTwo();
+      if (digit(e) === 1 || isGo(e)) kickTry();
+      else if (digit(e) === 2) goForTwo();
       return;
     }
     if (G.mode === 'call') {
       if (e.code === 'KeyT') callTimeout();
-      const k = /^(?:Digit|Numpad)([1-4])$/.exec(e.code);
-      if (k) chooseNth(+k[1] - 1);
+      if (digit(e)) chooseNth(digit(e) - 1);
       else if (e.code === 'ArrowLeft' || e.code === 'KeyA') stepTab(-1);
       else if (e.code === 'ArrowRight' || e.code === 'KeyD') stepTab(1);
       else if (e.code === 'Escape') closeCall();
@@ -256,7 +247,7 @@ export function initInput() {
       }
       return;
     }
-    if (e.code === 'Space' || e.code === 'Enter') {
+    if (isGo(e)) {
       e.preventDefault();
       if (G.mode === 'pre') snap();
       else if (G.mode === 'kick') kickTap();
@@ -274,8 +265,7 @@ export function initInput() {
       else if (e.code === 'KeyF') doDive();
       else if (e.code === 'KeyG') doStiffArm();
     }
-    const m = /^(?:Digit|Numpad)([1-5])$/.exec(e.code);
-    if (m && userOff()) autoThrow(world.recv[+m[1] - 1], e.shiftKey);
+    if (digit(e) && userOff()) autoThrow(world.recv[digit(e) - 1], e.shiftKey);
   });
   addEventListener('keyup', e => {
     if (KEYMAP[e.code]) keys[KEYMAP[e.code]] = false;

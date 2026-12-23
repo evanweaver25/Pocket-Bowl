@@ -1,6 +1,6 @@
 /* Screens and overlays: the HUD, the play-call menu, the try after a touchdown and the menu buttons. */
 import { drawPlayArt } from './art.js';
-import { $, OWN_GOAL, PPY, TOP_GOAL, screenEl } from './constants.js';
+import { $, OWN_GOAL, PPY, TOP_GOAL, btn, el, screenEl } from './constants.js';
 import { closeMenu } from './menu.js';
 import { choose, goForTwo, kickTry, resumeGame, toMenu } from './game.js';
 import { openDefCall } from './defcall-ui.js';
@@ -11,9 +11,12 @@ import { K } from './kicking.js';
 import { FORMATIONS, PLAYS, formationOf, isKick, lineUp, playable, tooLong } from './playbook.js';
 import { ROSTER, personnel } from './roster.js';
 import { unlockAudio } from './sound.js';
-import { G, userDef } from './state.js';
+import { G, userDef, yardsToGo } from './state.js';
 import { STAB, setStatTab, toggleStats } from './stats.js';
 import { toggleGuide } from './guide.js';
+
+/* Has this screen been up long enough for a tap to be meant for it? The second tap of a double tap, to clear the last play, is not. */
+export const settled = () => performance.now() - G.openedAt > 350;
 
 /* Which part of the title screen is up: 'home' (play and test buttons), 'tests' (the test scenarios) or 'teams' (the team picker). */
 export function showTitle(view) {
@@ -30,13 +33,13 @@ export function setMode(m) {
   closeMenu();
   if (m !== 'dead') G.roam = null;
   $('prompt').classList.toggle('show', m === 'pre');
-  if (m === 'pre' || m === 'pat' || m === 'huddle') G.preAt = performance.now();
-  if (m === 'pre') G.tookTimeout = false;
-  if (m === 'pre')
-    $('prompt').classList.toggle('nohint', !!G.seenHint[isKick(G.play) ? 'kick' : userDef() ? 'def' : 'off']);
+  if (['pre', 'pat', 'huddle', 'dcall'].includes(m)) G.openedAt = performance.now();
+  if (m !== 'pre') return;
+  G.tookTimeout = false;
+  $('prompt').classList.toggle('nohint', !!G.seenHint[isKick(G.play) ? 'kick' : userDef() ? 'def' : 'off']);
 }
 
-export const TABS = ['RUN', 'SHORT', 'MEDIUM', 'DEEP', 'P-ACT', 'QB', 'KICK'];
+const TABS = ['RUN', 'SHORT', 'MEDIUM', 'DEEP', 'P-ACT', 'QB', 'KICK'];
 
 const hasPlays = (t, f) => PLAYS.some(p => p.tag === TABS[t] && playable(p, f) && !(G.two && isKick(p))); // no kicking on a try for two
 
@@ -109,30 +112,18 @@ export function closeCall() {
 export function buildCards() {
   const host = $('cards');
   PLAYS.forEach((pl, i) => {
-    const b = document.createElement('button');
-    b.type = 'button';
-    b.className = 'card';
+    const b = btn('card', undefined, () => {
+        unlockAudio();
+        choose(i);
+      }),
+      cvs = el('canvas'),
+      name = el('span', 'n');
     b.dataset.tag = pl.tag;
     b.dataset.i = i;
-    const cvs = document.createElement('canvas');
     cvs.width = 108;
     cvs.height = 120;
-    const n = document.createElement('span');
-    n.className = 'n';
-    const bb = document.createElement('b');
-    bb.textContent = '';
-    n.append(bb, pl.name);
-    const t = document.createElement('span');
-    t.className = 't';
-    t.textContent = pl.tag;
-    const d = document.createElement('span');
-    d.className = 'd';
-    d.textContent = pl.desc;
-    b.append(cvs, n, t, d);
-    b.addEventListener('click', () => {
-      unlockAudio();
-      choose(i);
-    });
+    name.append(el('b'), pl.name); // the b is its number in the tab
+    b.append(cvs, name, el('span', 't', pl.tag), el('span', 'd', pl.desc));
     host.appendChild(b);
     drawPlayArt(
       cvs,
@@ -141,22 +132,12 @@ export function buildCards() {
     );
   });
   FORMATIONS.forEach(f => {
-    const b = document.createElement('button');
-    b.type = 'button';
-    b.className = 'fbtn';
+    const b = btn('fbtn', undefined, () => showForm(f.id));
     b.dataset.form = f.id;
-    b.append(f.label[0], document.createElement('br'), f.label[1]);
-    b.addEventListener('click', () => showForm(f.id));
+    b.append(f.label[0], el('br'), f.label[1]);
     $('forms').appendChild(b);
   });
-  TABS.forEach((name, t) => {
-    const b = document.createElement('button');
-    b.type = 'button';
-    b.className = 'ptab';
-    b.textContent = name;
-    b.addEventListener('click', () => showTab(t));
-    $('ptabs').appendChild(b);
-  });
+  TABS.forEach((name, t) => $('ptabs').appendChild(btn('ptab', name, () => showTab(t))));
   $('back').addEventListener('click', closeCall);
   $('testBtn').addEventListener('click', () => showTitle('tests'));
   for (const id of ['callMenu', 'dmenu']) $(id).addEventListener('click', toMenu);
@@ -170,16 +151,7 @@ export function buildCards() {
   for (const id of ['guideBtn', 'guideBtn2', 'dguide']) $(id).addEventListener('click', () => toggleGuide(true));
   $('gclose').addEventListener('click', () => toggleGuide(false));
   $('sclose').addEventListener('click', () => toggleStats(false));
-  STAB.forEach((t, i) => {
-    const b = document.createElement('button');
-    b.type = 'button';
-    b.className = 'stab';
-    b.textContent = t.name;
-    b.addEventListener('click', () => {
-      setStatTab(i);
-    });
-    $('stabs').appendChild(b);
-  });
+  STAB.forEach((t, i) => $('stabs').appendChild(btn('stab', t.name, () => setStatTab(i))));
   $('chg').addEventListener('pointerdown', e => {
     e.stopPropagation();
     e.preventDefault();
@@ -187,8 +159,6 @@ export function buildCards() {
     else openCall();
   });
   for (const b of document.querySelectorAll('.tobtn')) b.addEventListener('click', callTimeout);
-  // the second tap of a double tap (to clear the touchdown) does not choose the try
-  const settled = () => performance.now() - G.preAt > 350;
   $('patKick').addEventListener('click', () => settled() && kickTry());
   $('patTwo').addEventListener('click', () => settled() && goForTwo());
 }
@@ -220,7 +190,8 @@ export function say(text) {
   $('toast').hidden = false;
 }
 
-export const ORD = ['', '1ST', '2ND', '3RD', '4TH'];
+const ORD = ['', '1ST', '2ND', '3RD', '4TH'];
+export const downAndDistance = () => ORD[Math.min(G.down, 4)] + ' & ' + (G.fdY <= TOP_GOAL ? 'GOAL' : yardsToGo());
 
 export function updateHud() {
   if (G.sim) return;
@@ -230,15 +201,8 @@ export function updateHud() {
   $('hud').style.setProperty('--away', ROSTER.away.kit.main);
   $('sh').textContent = String(G.home).padStart(2, '0');
   $('sa').textContent = String(G.away).padStart(2, '0');
-  const dist = G.fdY <= TOP_GOAL ? 'GOAL' : Math.max(1, Math.round((G.losY - G.fdY) / PPY));
   const trying = G.mode === 'pat' || G.two || (K.active && K.kind === 'xp' && K.phase !== 'result');
-  const dn = !trying
-    ? ORD[Math.min(G.down, 4)] + ' & ' + dist
-    : G.two
-      ? '2-PT TRY'
-      : G.mode === 'pat'
-        ? 'THE TRY'
-        : 'EXTRA POINT';
+  const dn = !trying ? downAndDistance() : G.two ? '2-PT TRY' : G.mode === 'pat' ? 'THE TRY' : 'EXTRA POINT';
   const yd = Math.round((OWN_GOAL - G.losY) / PPY);
   const spot = yd < 50 ? 'OWN ' + yd : yd === 50 ? '50' : 'OPP ' + (100 - yd);
   if (G.clockOn) {

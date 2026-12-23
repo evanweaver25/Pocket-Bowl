@@ -1,5 +1,5 @@
 /* The halftime and final screens: the score by quarter and each team's best players so far. */
-import { $, el } from './constants.js';
+import { $, btn, el } from './constants.js';
 import { everyone } from './edits.js';
 import { ROSTER } from './roster.js';
 import { G } from './state.js';
@@ -93,9 +93,7 @@ export function openReport(kind, then) {
     }
     host.appendChild(box);
   }
-  const go = el('button', '', half ? 'TAP FOR THE 3RD QUARTER' : 'TAP TO CONTINUE');
-  go.type = 'button';
-  host.appendChild(go);
+  host.appendChild(btn('', half ? 'TAP FOR THE 3RD QUARTER' : 'TAP TO CONTINUE')); // a tap anywhere does it
   next = then;
   shownAt = performance.now();
   setMode(kind);

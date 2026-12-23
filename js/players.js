@@ -1,6 +1,6 @@
 /* Building a player from his ratings, and the basic movement every player shares (steering, following a route). */
 import { archetype, habits } from './archetypes.js';
-import { PPY, W, WORLD_H, clamp, gauss } from './constants.js';
+import { PPY, W, WORLD_H, airTime, clamp, gauss } from './constants.js';
 import { STR_POS } from './roster.js';
 
 /* Every player carries his own skills (1-99). Each one does what its name says:
@@ -158,10 +158,10 @@ export function computerKick(k, D) {
 }
 
 /* The defender's two actions, the same for the player's man and the computer's. Times are in seconds; DASH_SPEED multiplies his speed. */
-export const DASH_TIME = 0.28,
-  DASH_SPEED = 2.3,
+export const DASH_SPEED = 2.3,
+  JUMP_TIME = 0.55;
+const DASH_TIME = 0.28,
   DASH_LOCK = 1.1,
-  JUMP_TIME = 0.55,
   JUMP_LOCK = 0.9;
 export function startDash(d, dx, dy) {
   const l = Math.hypot(dx, dy) || 1;
@@ -181,7 +181,7 @@ export const bulletMax = q => (15 * PPY * q.range) / 332;
 
 export const tired = p => 1 - 0.5 * (1 - Math.max(0, p.stam) / p.sta);
 /* The share of his top speed a defender has, the player's man and the computer's alike: less when tired, and less again while in the air. */
-export const JUMP_SLOW = 0.6;
+const JUMP_SLOW = 0.6;
 export const defPace = d => tired(d) * (d.jump > 0 ? JUMP_SLOW : 1);
 
 /* Quarterback runs. `legs` is how much of his coach's appetite for them a quarterback of this speed gets: next to nothing
@@ -189,8 +189,7 @@ export const defPace = d => tired(d) * (d.jump > 0 ? JUMP_SLOW : 1);
    awareness decides it, a man watching the backfield in a zone sees it sooner, and one who has turned his back to run
    with his receiver sees it later. */
 export const legs = q => clamp((q.spd - 42) / 38, 0, 1.2);
-export const runRead = d =>
-  clamp(0.9 - d.awr * 0.0075, 0.15, 0.7) * (d.zone || d.deep ? 0.6 : d.turned ? 1.6 : 1);
+export const runRead = d => clamp(0.9 - d.awr * 0.0075, 0.15, 0.7) * (d.zone || d.deep ? 0.6 : d.turned ? 1.6 : 1);
 
 /* Play action. The defender's awareness and coverage (awareness counts for more) are set against the back's overall
    rating (overall.js): the more he is feared, the more of them buy the fake handoff. The defender's awareness alone decides how long he
@@ -235,6 +234,13 @@ export function routePos(r, t) {
     }
   }
   return { x, y: Math.max(2, y) };
+}
+
+/* Where to throw it so that the ball and the receiver get there together. */
+export function leadSpot(q, r, bullet) {
+  let p = { x: r.x, y: r.y };
+  for (let i = 0; i < 3; i++) p = routePos(r, airTime(Math.hypot(p.x - q.x, p.y - q.y), bullet));
+  return p;
 }
 
 export function steer(p, speed, dt, inp) {

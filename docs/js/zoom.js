@@ -1,6 +1,7 @@
 /* The player's own zoom: the - and + in the menu. It scales every setting in camera.js, and is remembered on this device. */
 import { $, clamp } from './constants.js';
 import { G } from './state.js';
+import { recall, remember } from './store.js';
 
 const KEY = 'pocket-bowl-zoom',
   LEAST = 60,
@@ -13,21 +14,11 @@ function set(pct) {
   $('zoomAt').textContent = pct;
   $('zoomOut').disabled = pct === LEAST;
   $('zoomIn').disabled = pct === MOST;
-  try {
-    localStorage.setItem(KEY, pct);
-  } catch (_) {
-    /* no storage: it lasts until the page is closed */
-  }
+  remember(KEY, pct);
 }
 
 export function initZoom() {
-  let saved = 0;
-  try {
-    saved = +localStorage.getItem(KEY);
-  } catch (_) {
-    /* as above */
-  }
-  set(saved || 100);
+  set(+recall(KEY) || 100);
   for (const [id, dir] of [
     ['zoomOut', -1],
     ['zoomIn', 1]

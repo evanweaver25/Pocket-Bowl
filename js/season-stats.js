@@ -6,7 +6,8 @@ import { everyone } from './edits.js';
 import { overall } from './overall.js';
 import { TEAMS } from './roster.js';
 import { FINAL, inPlayoffs, isDone, opponent, plays, roundOf } from './season.js';
-import { button, go, name, render, row, view } from './season-ui.js';
+import { button, go, name, render, view } from './season-ui.js';
+import { row } from './stats.js';
 import { IDS } from './teams-ui.js';
 
 let statTab = 0,
@@ -38,6 +39,7 @@ function open(book) {
 }
 
 const n = (s, k) => s[k] || 0;
+const defends = (p, team) => TEAMS[team].def.includes(p); // `int` is thrown by a quarterback and caught by a defender
 /* Each table: who is listed, and its columns as [heading, value, is it a count that PER GAME divides]. */
 const TABLES = [
   {
@@ -83,7 +85,7 @@ const TABLES = [
   },
   {
     tab: 'DEF',
-    who: (p, team) => TEAMS[team].def.includes(p),
+    who: defends,
     cols: [
       ['TKL', s => n(s, 'tkl'), true],
       ['SACK', s => n(s, 'sck'), true],
@@ -241,7 +243,6 @@ export function statTables(host, book) {
   );
 }
 
-const defends = (p, team) => TEAMS[team].def.includes(p); // `int` is thrown by a quarterback and caught by a defender
 const LEADERS = [
   ['PASSING YARDS', 'pyd'],
   ['RUSHING YARDS', 'rsyd'],

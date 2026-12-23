@@ -5,35 +5,29 @@
 import { $ } from './constants.js';
 import { showDefense } from './setup.js';
 import { G, world } from './state.js';
+import { recall, remember } from './store.js';
 
 const SWITCHES = [
-  { id: 'scout', flag: 'scout', key: 'pocket-bowl-opp-art', what: "the other team's play art" },
-  { id: 'types', flag: 'types', key: 'pocket-bowl-types', what: 'player types' }
+  // id: the button's, and the name of its setting in G
+  { id: 'scout', key: 'pocket-bowl-opp-art', what: "the other team's play art" },
+  { id: 'types', key: 'pocket-bowl-types', what: 'player types' }
 ];
 
 export function initScout() {
-  for (const { id, flag, key, what } of SWITCHES) {
+  for (const { id, key, what } of SWITCHES) {
     const b = $(id),
       label = () => {
-        b.setAttribute('aria-pressed', G[flag]);
-        b.setAttribute('aria-label', (G[flag] ? 'Hide ' : 'Show ') + what);
+        b.setAttribute('aria-pressed', G[id]);
+        b.setAttribute('aria-label', (G[id] ? 'Hide ' : 'Show ') + what);
       };
-    try {
-      const saved = localStorage.getItem(key);
-      if (saved) G[flag] = saved === 'on';
-    } catch (_) {
-      /* no storage: it lasts until the page is closed */
-    }
+    const saved = recall(key);
+    if (saved) G[id] = saved === 'on';
     label();
     b.addEventListener('click', () => {
-      G[flag] = !G[flag];
+      G[id] = !G[id];
       label();
       if (world.defs.length) showDefense();
-      try {
-        localStorage.setItem(key, G[flag] ? 'on' : 'off');
-      } catch (_) {
-        /* as above */
-      }
+      remember(key, G[id] ? 'on' : 'off');
     });
   }
 }

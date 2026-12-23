@@ -2,7 +2,7 @@
    is nearest where the ball would go. If the quarterback mostly sees the receiver as covered and never throws to him, the
    defender locked him down. Counted as `cvr` (snaps) and `lck` (locked); only the awards and the stats read it. */
 import { PPY, W, airTime, gauss } from './constants.js';
-import { CROWD, routePos } from './players.js';
+import { CROWD, leadSpot } from './players.js';
 import { stat } from './stats.js';
 import { G, ball, userOff, world } from './state.js';
 
@@ -58,9 +58,8 @@ export function watchCoverage(dt) {
   if (next > 0) return;
   next = LOOK_EVERY;
   for (const r of world.recv) {
-    let p = { x: r.x, y: r.y };
-    for (let i = 0; i < 3; i++) p = routePos(r, airTime(Math.hypot(p.x - q.x, p.y - q.y)));
-    const d = Math.hypot(p.x - q.x, p.y - q.y);
+    const p = leadSpot(q, r),
+      d = Math.hypot(p.x - q.x, p.y - q.y);
     if (d > q.range * 0.97 || d < 22 || p.x < 6 || p.x > W - 6 || p.y < BACK_LINE) continue;
     const dur = airTime(d);
     look(r, p, dur, openness(p, dur) + misread(q, r));

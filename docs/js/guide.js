@@ -1,5 +1,5 @@
 /* The ratings guide: every rating, and what it changes in the game. Example numbers come from mk() itself, so they cannot drift from the real formulas. */
-import { $, TEMPO, screenEl } from './constants.js';
+import { $, PPY, TEMPO, el, screenEl } from './constants.js';
 import {
   CARRY_DRAIN,
   JUKE_COST,
@@ -47,7 +47,7 @@ const base = v => ({
 });
 const lo = mk('home', 'WR', 0, 0, base(40)),
   hi = mk('home', 'WR', 0, 0, base(90));
-const yd = px => (px / 9).toFixed(1);
+const yd = px => (px / PPY).toFixed(1);
 const rate = px => yd(px * TEMPO); // yards per real second
 const sec = (s, places = 2) => (s / TEMPO).toFixed(places); // real seconds, at 100% speed
 const pair = (f, unit = '') => '40: ' + f(lo) + unit + '   90: ' + f(hi) + unit;
@@ -441,25 +441,13 @@ function buildGuide() {
   const host = $('gbody');
   if (host.childElementCount) return;
   for (const [key, name, intro, rows] of RATINGS) {
-    const c = document.createElement('div');
-    c.className = 'gcard';
-    const h = document.createElement('div');
-    h.className = 'gh';
-    const b = document.createElement('b');
-    b.textContent = key;
-    h.append(b, ' ' + name);
-    const p = document.createElement('div');
-    p.className = 'gi';
-    p.textContent = intro;
-    c.append(h, p);
+    const c = el('div', 'gcard'),
+      h = el('div', 'gh');
+    h.append(el('b', '', key), ' ' + name);
+    c.append(h, el('div', 'gi', intro));
     for (const [k, v] of rows) {
-      const r = document.createElement('div');
-      r.className = 'gr';
-      const kk = document.createElement('span');
-      kk.textContent = k;
-      const vv = document.createElement('span');
-      vv.textContent = v;
-      r.append(kk, vv);
+      const r = el('div', 'gr');
+      r.append(el('span', '', k), el('span', '', v));
       c.append(r);
     }
     host.append(c);

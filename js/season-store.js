@@ -1,6 +1,6 @@
 /* Keeping the season between visits: the one in progress, and a record of each finished one. Each is written to the
    browser's storage at once and, where the page has a database, to the viewer's private space. The newer copy wins. */
-import { openStore } from './store.js';
+import { openStore, recallJson, remember } from './store.js';
 
 const CURRENT = 'pocketbowl.season',
   HISTORY = 'pocketbowl.history';
@@ -29,15 +29,7 @@ const outdated = s => !s.weeks;
 const currentRef = () => db.doc(root + 'lists/season/current');
 const historyRef = id => db.doc(root + 'lists/history/' + id);
 
-function local(key, value) {
-  try {
-    if (value === undefined) return JSON.parse(localStorage.getItem(key));
-    localStorage.setItem(key, JSON.stringify(value));
-    return true;
-  } catch (_) {
-    return value === undefined ? null : false;
-  }
-}
+const local = (key, value) => remember(key, JSON.stringify(value));
 
 /* Writes go to the database one at a time, in order. */
 function remote(write) {
@@ -121,12 +113,12 @@ async function connect() {
 /* Called once at start-up. onChange is told whenever what is saved, or where, changes. */
 export function loadSeason(onChange) {
   listener = onChange;
-  const kept = local(CURRENT);
+  const kept = recallJson(CURRENT);
   if (kept && kept.data && !outdated(kept.data)) {
     season = kept.data;
     savedAt = kept.savedAt || 0;
   } else if (kept) local(CURRENT, null);
-  history = (local(HISTORY) || []).filter(h => !outdated(h));
+  history = (recallJson(HISTORY) || []).filter(h => !outdated(h));
   let done = false;
   const settle = () => {
     if (done) return;

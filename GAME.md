@@ -24,11 +24,11 @@ The defensive alignment shown on the left, and the test scenarios behind the TES
 |---|---|
 | `js/main.js` | Frame loop, boot, reload while open |
 | `js/state.js` | Shared state: `G` (score, down, mode), `world` (qb, receivers, line, defense), `ball`, live input |
-| `js/constants.js` | Field size, helpers (`clamp`, `$`), canvas and DOM handles |
+| `js/constants.js` | Field size, helpers (`clamp`, `nearest`, `$`, `el`), canvas and DOM handles |
 | `js/game.js` | Rules of play flow: snap, end of play, downs, quarters, the try after a touchdown, next play |
 | `js/rules.js` | Timeouts and the running clock, when to go for two, how overtime is decided |
 | `js/overall.js` | A player's overall rating (OVR) by position |
-| `js/roster.js` | Players, their permanent IDs and ratings (SPD STR ACC CTH BLK TKL COV JUK AWR PRS STA) |
+| `js/roster.js` | Players, their permanent IDs and ratings (SPD STR ACC CTH BLK TKL COV BSK JUK AWR PRS STA) |
 | `js/players.js` | Building a player from ratings, movement, stamina, fumble chance, the jump and dash |
 | `js/playbook.js` | Offensive plays, and running them the other way round |
 | `js/calls.js` | The defensive playbook: four packages of four calls, who covers whom, and where all eleven line up |
@@ -43,10 +43,10 @@ The defensive alignment shown on the left, and the test scenarios behind the TES
 | `js/blocking.js` | Blocks (line, run plays, after a catch), how long they hold, and the pocket push |
 | `js/scramble.js` | Receivers working to get open after their routes |
 | `js/passing.js` | Aiming, throwing, the ball in flight, catches, drops and break-ups |
-| `js/moves.js` | The ball carrier's side step and dive |
+| `js/moves.js` | The ball carrier's side step, stiff arm and dive |
 | `js/userdef.js` | The player's defender: move, switch, dash, jump |
 | `js/ai.js` | The computer's offense: play caller, quarterback (reads, throws, scrambles), ball carrier, field goal roll |
-| `js/huddle.js` | The two buttons between plays: run the coach's play, or pick your own |
+| `js/huddle.js` | The buttons between plays: run the coach's play, pick your own, the last one again, or sim their drive |
 | `js/moments.js` | Big moments drawn after a play: the shake, the touchdown celebration, the chains moving |
 | `js/popups.js` | The small words over players (CONFUSED, JUKED!, SACK!): when each shows, which one wins, and keeping them apart. Drawing only |
 | `js/popfx.js` | Each pop-up word's motion and effect, in gold or red |
@@ -59,7 +59,7 @@ The defensive alignment shown on the left, and the test scenarios behind the TES
 | `js/season-stats.js` | The season's stats screens: any team's players, league leaders, a player's game log |
 | `js/camera.js` | What part of the field is in the picture: closing in after the snap, backing off to show what the player needs |
 | `js/quicksim.js` | Plays a whole game between two computers without drawing it |
-| `js/store.js` | Finding the viewer's private saved data, for ratings and seasons |
+| `js/store.js` | Keeping things between visits: the browser's own storage, and the viewer's private saved data where there is some |
 | `js/kicking.js`, `js/draw-kick.js` | The kick meter for field goals, punts and kickoffs, and its drawing |
 | `js/punt.js` | Punt and kickoff returns |
 | `js/input.js` | Keyboard, mouse and touch |

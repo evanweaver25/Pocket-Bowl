@@ -1,7 +1,7 @@
 /* The roster screen: each team's ratings in a table, and an editor for one player at a time. */
 import { archetype } from './archetypes.js';
 import { COACHES, describe } from './coaches.js';
-import { $, screenEl, el } from './constants.js';
+import { $, btn, el, screenEl } from './constants.js';
 import { changedIds, everyone, original, resetAll, resetPlayer, saved, setStat } from './edits.js';
 import { overall } from './overall.js';
 import { ROSTER, TEAMS } from './roster.js';
@@ -73,12 +73,6 @@ let team = 'dragons',
   armed = false, // RESET ALL has been pressed once
   coachOpen = false; // the coach's details are showing
 
-const button = (cls, text, onClick) => {
-  const b = el('button', cls, text);
-  b.type = 'button';
-  b.addEventListener('click', onClick);
-  return b;
-};
 const DEPTH = ['DL', 'LB', 'CB', 'S'];
 const squad = () => {
   const list = everyone(team).filter(p => TEAMS[team].def.includes(p) === defense);
@@ -108,7 +102,7 @@ function buildList(host) {
   head.append(...['POS', 'NO', 'NAME', 'OVR', ...cols.map(k => k.toUpperCase())].map(t => el('span', '', t)));
   host.appendChild(head);
   for (const p of squad()) {
-    const row = button('rrow', undefined, () => open(p));
+    const row = btn('rrow', undefined, () => open(p));
     row.dataset.name = p.name;
     const who = el('span', changed.includes(p.id) ? 'new' : '', p.name);
     who.prepend(el('small', '', p.first));
@@ -154,8 +148,8 @@ function statControl(p, k, changed) {
   slider.addEventListener('pointercancel', () => set(held));
   const top = el('div', 'top');
   top.append(el('span', '', label), was, value);
-  const minus = button('step', '-', () => set(p[k] - 1)),
-    plus = button('step', '+', () => set(p[k] + 1));
+  const minus = btn('step', '-', () => set(p[k] - 1)),
+    plus = btn('step', '+', () => set(p[k] + 1));
   minus.setAttribute('aria-label', 'Lower ' + label);
   plus.setAttribute('aria-label', 'Raise ' + label);
   box.append(top, minus, slider, plus, el('p', '', help));
@@ -169,8 +163,8 @@ function buildEditor(host) {
     at = list.indexOf(p);
   const nav = el('div', 'who');
   const step = d => open(list[(at + d + list.length) % list.length]);
-  const prev = button('step', '<', () => step(-1)),
-    next = button('step', '>', () => step(1));
+  const prev = btn('step', '<', () => step(-1)),
+    next = btn('step', '>', () => step(1));
   prev.setAttribute('aria-label', 'Previous player');
   next.setAttribute('aria-label', 'Next player');
   const who = el('span'),
@@ -192,7 +186,7 @@ function buildEditor(host) {
   host.appendChild(nav);
   for (const k of USES[p.pos]) host.appendChild(statControl(p, k, label));
   host.appendChild(
-    button('wide', 'RESET ' + p.name, () => {
+    btn('wide', 'RESET ' + p.name, () => {
       resetPlayer(p);
       build();
     })
@@ -252,7 +246,7 @@ export function rosterBack() {
 
 export function initRoster() {
   const tab = (label, key, value, pick) => {
-    const t = button('rt', label, () => {
+    const t = btn('rt', label, () => {
       pick();
       armed = false;
       build();

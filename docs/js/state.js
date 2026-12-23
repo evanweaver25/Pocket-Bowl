@@ -66,5 +66,8 @@ export const keys = {};
 
 export const ptr = { move: null, aim: null }; // active pointers: left stick moves, right stick aims
 
+/* Yards to a first down or the goal line, never less than one. */
+export const yardsToGo = () => Math.max(1, Math.round((G.losY - G.fdY) / PPY));
+
 export const userOff = () => !G.auto && G.off === 'home';
 export const userDef = () => !G.auto && G.off !== 'home';

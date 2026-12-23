@@ -272,15 +272,14 @@ export function defCall(coach, when, dice, def) {
 export function describe(coach) {
   const pct = v => Math.round(v * 100) + '%',
     w = passWeights(coach, 'other'),
-    all = w.SHORT + w.MEDIUM + w.DEEP,
-    top = Object.entries(coach.sets).sort((a, b) => b[1] - a[1])[0][0];
+    all = w.SHORT + w.MEDIUM + w.DEEP;
   const SETS = { '5wr': 'EMPTY, 5 WR', '4wr': '4 WR', '3wr': '3 WR', '2te': '2 TIGHT ENDS', '2rb': '2 BACKS' };
   return [
     ['1ST DOWN', 'RUN ' + pct(coach.run) + '  PASS ' + pct(1 - coach.run)],
     ['QB RUNS', pct(coach.qbRun) + ' OF RUNS'],
     ['SCRAMBLES', pct(coach.scramble) + ' OF PASSES'],
     ['PASSES', 'SHORT ' + pct(w.SHORT / all) + '  MID ' + pct(w.MEDIUM / all) + '  DEEP ' + pct(w.DEEP / all)],
-    ['LIKES', SETS[top]],
+    ['LIKES', SETS[favoriteSet(coach)]],
     ['BASE', coach.baseFront + ', GOAL LINE ' + coach.goalFront + '\nNICKEL VS 3 WR ' + pct(coach.nickel)],
     ['VS 4+ WR', 'DIME ' + pct(coach.dime) + ', ELSE MOSTLY NICKEL'],
     ['COVERAGE', 'MAN ' + pct(coach.man) + '  ZONE ' + pct(1 - coach.man) + '\nONE SAFETY DEEP ' + pct(coach.single)],

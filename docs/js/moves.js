@@ -1,5 +1,5 @@
-/* Ball carrier moves: side step and dive. */
-import { PPY, TOP_GOAL, W, aimEl, clamp } from './constants.js';
+/* Ball carrier moves: side step, stiff arm and dive. */
+import { PPY, TOP_GOAL, W, aimEl, clamp, nearest } from './constants.js';
 import { endPlay } from './game.js';
 import { JUKE_COST, STIFF_COOL, STIFF_COST, STIFF_TIME, canStiff, missed } from './players.js';
 import { sfx } from './sound.js';
@@ -53,14 +53,12 @@ export function doStiffArm() {
 }
 /* The arm goes out on the side of the nearest man it could hold off. */
 function aimArm(c) {
-  let nd = 1e9;
-  for (const d of world.defs) {
-    const dd = Math.hypot(d.x - c.x, d.y - c.y);
-    if (dd < nd && !d.block && canStiff(c, d)) {
-      nd = dd;
-      c.stiffDir = d.x < c.x ? -1 : 1;
-    }
-  }
+  const man = nearest(
+    world.defs.filter(d => !d.block && canStiff(c, d)),
+    c.x,
+    c.y
+  );
+  if (man) c.stiffDir = man.x < c.x ? -1 : 1;
 }
 
 /* Dive: lunge one yard and the play ends. A defender close enough to get a hand on you (his break-up radius plus a bit)
@@ -68,15 +66,11 @@ function aimArm(c) {
 export function doDive() {
   const c = ball.carrier;
   if (!c || G.mode !== 'live' || !movesMode()) return;
-  let near = null,
-    nd = 1e9;
-  for (const d of world.defs) {
-    const dd = Math.hypot(d.x - c.x, d.y - c.y);
-    if (dd < d.reach + 8 && dd < nd && !missed(d, c, G.t)) {
-      nd = dd;
-      near = d;
-    }
-  }
+  const near = nearest(
+    world.defs.filter(d => Math.hypot(d.x - c.x, d.y - c.y) < d.reach + 8 && !missed(d, c, G.t)),
+    c.x,
+    c.y
+  );
   let gain = true,
     why = 'DIVES FOR A YARD';
   if (near) {
@@ -115,8 +109,8 @@ export function applyMove(c, dt) {
 
 export function processMoves(dt) {
   if (mvg.cool > 0) mvg.cool -= dt;
-  const a = ptr.aim;
-  const dm = userDef();
+  const a = ptr.aim,
+    dm = userDef();
   if (!a || !(dm || (userOff() && movesMode()))) {
     mvg.armed = true;
     return;
@@ -142,22 +136,17 @@ export function processMoves(dt) {
     mvg.armed = true;
     return;
   }
+  if (r < thr || !mvg.armed) return;
   if (dm) {
     // defense: a drag in any direction is a dash that way
-    if (r >= thr && mvg.armed) {
-      mvg.armed = false;
-      defDash(dx, G.flip ? -dy : dy);
-    }
+    mvg.armed = false;
+    defDash(dx, G.flip ? -dy : dy);
     return;
   }
-  if (r >= thr && mvg.armed && Math.abs(dx) > 1.2 * Math.abs(dy)) {
-    mvg.armed = false;
-    doSidestep(Math.sign(dx));
-  } else if (r >= thr && mvg.armed && dy < 0 && -dy > 1.2 * Math.abs(dx)) {
-    mvg.armed = false;
-    doDive();
-  } else if (r >= thr && mvg.armed && dy > 0 && dy > 1.2 * Math.abs(dx)) {
-    mvg.armed = false;
-    doStiffArm();
-  }
+  const sideways = Math.abs(dx) > 1.2 * Math.abs(dy);
+  if (!sideways && !(Math.abs(dy) > 1.2 * Math.abs(dx))) return; // halfway between two moves: wait for a clear one
+  mvg.armed = false;
+  if (sideways) doSidestep(Math.sign(dx));
+  else if (dy < 0) doDive();
+  else doStiffArm();
 }

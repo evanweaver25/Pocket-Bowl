@@ -1,6 +1,6 @@
 /* The computer's offense: it calls the plays, reads the field as the quarterback and runs with the ball. */
 import { $, CX, PPY, START_Y, TOP_GOAL, W, airTime, clamp, gauss } from './constants.js';
-import { afterKickTag, showBanner } from './game.js';
+import { afterKickTag, showResult } from './game.js';
 import { doDive, doSidestep, mvg, doStiffArm } from './moves.js';
 import { aiError, hurried, launch } from './passing.js';
 import { offCall } from './coaches.js';
@@ -16,7 +16,7 @@ import {
   kickRange,
   laneReach,
   legs,
-  routePos,
+  leadSpot,
   canStiff,
   stiffChance
 } from './players.js';
@@ -25,8 +25,7 @@ import { ROSTER, coachOf, other } from './roster.js';
 import { kicked } from './stats.js';
 import { setupPlay } from './setup.js';
 import { sfx } from './sound.js';
-import { G, ball, world } from './state.js';
-import { setMode, updateHud } from './ui.js';
+import { G, ball, world, yardsToGo } from './state.js';
 
 const pick = a => a[Math.floor(Math.random() * a.length)];
 const IDLE = { x: 0, y: 0, active: false };
@@ -35,7 +34,7 @@ const IDLE = { x: 0, y: 0, active: false };
    In a defense only drill it runs the one kind of play you asked for, on every down. */
 export function aiCall() {
   const toGoal = (G.losY - TOP_GOAL) / PPY,
-    toGo = Math.max(1, Math.round((G.losY - G.fdY) / PPY));
+    toGo = yardsToGo();
   const drill = G.only === 'def' ? G.drill : '';
   if (G.down === 4 && !drill) {
     if (toGoal + 17 <= Math.min(50, kickRange(ROSTER[G.off].k, 'fg') - 3))
@@ -83,16 +82,14 @@ export function aiFieldGoal(kd) {
   G.playIdx = 1;
   setupPlay();
   $('dline').textContent = '';
-  showBanner(
+  showResult(
     good ? 'FIELD GOAL IS GOOD!' : 'NO GOOD',
     (good ? '+3 FOR ' : '') + ROSTER[t].name + ' ' + kd + ' YD' + (good ? '' : '. ' + miss),
     afterKickTag(),
     good ? 'bad' : 'td'
   );
-  good ? sfx.td() : sfx.miss();
-  G.deadT = 0;
-  setMode('dead');
-  updateHud();
+  if (good) sfx.td();
+  else sfx.miss();
 }
 
 /* Called every live frame while the computer has the ball. Returns the carrier's stick input. */
@@ -154,7 +151,7 @@ function aiQB(dt) {
   let best = null,
     any = null;
   for (const r of world.recv) {
-    const p = leadFor(q, r, false);
+    const p = leadSpot(q, r, false);
     const d = Math.hypot(p.x - q.x, p.y - q.y);
     if (d > q.range * 0.97 || d < 22 || p.x < 6 || p.x > W - 6 || p.y < BACK_LINE) continue; // out of reach, too close, or out of bounds (the end zone is fair game)
     const dur = airTime(d);
@@ -188,7 +185,7 @@ function aiQB(dt) {
   if (world.defs.some(lost)) popRead(q);
   const sd = aiError(q, best.d),
     bullet = best.d < bulletMax(q) && Math.random() < bulletOdds(q, best.p),
-    at = bullet ? leadFor(q, best.r, true) : best.p; // it gets there sooner, so he leads him less
+    at = bullet ? leadSpot(q, best.r, true) : best.p; // it gets there sooner, so he leads him less
   launch(clamp(at.x + gauss() * sd, 4, W - 4), Math.max(2, at.y + gauss() * sd), bullet);
 }
 
@@ -228,20 +225,13 @@ function scramble(q) {
 
 const CUT_WAIT = 0.3; // seconds the computer's runner sticks with a cut before he can go back the other way
 
-/* Where to throw it so that it and the receiver get there together. */
-function leadFor(q, r, bullet) {
-  let p = { x: r.x, y: r.y };
-  for (let i = 0; i < 3; i++) p = routePos(r, airTime(Math.hypot(p.x - q.x, p.y - q.y), bullet));
-  return p;
-}
-
 /* Lob or bullet? Never a bullet through a man in the lane: it goes over him. With the nearest man behind the receiver a bullet gets
    there before he can. */
 function bulletOdds(q, p) {
   const dx = p.x - q.x,
     dy = p.y - q.y,
     l = Math.hypot(dx, dy) || 1;
-  let nearest = null,
+  let behind = false, // is the nearest man behind the receiver?
     nd = 1e9;
   for (const d of world.defs) {
     if (isRusher(d) || lost(d)) continue;
@@ -251,10 +241,10 @@ function bulletOdds(q, p) {
     if (along > 0 && along < l - 4 && across < laneReach(d, 1, true) + 2) return 0;
     if (away < nd) {
       nd = away;
-      nearest = along > l;
+      behind = along > l;
     }
   }
-  return nearest ? 0.4 : 0.15;
+  return behind ? 0.4 : 0.15;
 }
 
 /* A back who has just been handed the ball lets his blocks develop before he hits the hole. Returns the share of his speed. */

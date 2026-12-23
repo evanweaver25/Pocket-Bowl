@@ -1,7 +1,7 @@
 /* The season screens, a view of the title screen: the week, standings and next opponent, and the record of finished
    seasons. The stats are in season-stats.js, the rules in season.js and the keeping of it in season-store.js. */
 import { awardsPage } from './awards-ui.js';
-import { $, el } from './constants.js';
+import { $, btn, el } from './constants.js';
 import { resumeGame, startGame } from './game.js';
 import { quickGame } from './quicksim.js';
 import { ROSTER, TEAMS, setTeams } from './roster.js';
@@ -14,6 +14,7 @@ import {
   inPlayoffs,
   isDone,
   isOut,
+  lastGame,
   myGame,
   newSeason,
   opponent,
@@ -39,7 +40,8 @@ import {
 import { gameLog, leaders, statTables } from './season-stats.js';
 import { unlockAudio } from './sound.js';
 import { G } from './state.js';
-import { IDS, chooseTeams, setSeasonPick, summary } from './teams-ui.js';
+import { row } from './stats.js';
+import { IDS, chooseTeams, setSeasonPick, strengths } from './teams-ui.js';
 import { showTitle } from './ui.js';
 
 /* What is showing: `page` is 'hub', 'stats', 'leaders', 'log', 'history', 'past' or 'confirm'. With it go the finished season being
@@ -50,12 +52,10 @@ let trail = [], // the screens BACK leads through, each with how far down it was
   problem = '';
 
 export const button = (cls, text, onClick) => {
-  const b = el('button', cls, text);
-  b.type = 'button';
-  b.disabled = !!busy;
-  b.addEventListener('click', () => {
+  const b = btn(cls, text, () => {
     if (!busy) onClick();
   });
+  b.disabled = !!busy;
   return b;
 };
 export const name = id => TEAMS[id].name;
@@ -69,13 +69,6 @@ function back() {
   view = trail.pop() || { page: 'hub' };
   render();
   $('title').scrollTop = view.y || 0;
-}
-/* A row of cells laid out by `cols`, a grid template. */
-export function row(cls, cols, cells) {
-  const r = el('div', 'srow ' + cls);
-  r.style.gridTemplateColumns = cols;
-  for (const c of cells) r.appendChild(el('span', '', c));
-  return r;
 }
 
 /* ---------- playing and simulating ---------- */
@@ -147,7 +140,7 @@ function record(fixture, box) {
 }
 function backFromGame() {
   const s = season,
-    last = s && s.games.filter(g => isDone(g) && plays(g, s.team)).pop();
+    last = s && lastGame(s);
   openSeason();
   if (last && otherGames(s).length) run(() => simRest(s, last.week));
 }
@@ -224,13 +217,7 @@ function nextGame(host, s, g) {
   card.style.setProperty('--kit', t.kit.main);
   const head = el('span', 'tn', 'VS ' + t.name);
   head.appendChild(el('small', '', them.w + '-' + them.l + '  ' + t.style));
-  const nums = el('span', 'tr');
-  for (const [k, v] of Object.entries(summary(t))) {
-    const n = el('span', v >= 85 ? 'hi' : v < 60 ? 'lo' : '', k + ' ');
-    n.appendChild(el('b', '', v));
-    nums.appendChild(n);
-  }
-  card.append(el('span', 'ta', 'NEXT: ' + stage(s, g.week)), head, nums);
+  card.append(el('span', 'ta', 'NEXT: ' + stage(s, g.week)), head, strengths(t));
   host.appendChild(card);
   const paused = G.resume && G.fixture && G.fixture.season === s.id && G.fixture.game === g.id;
   host.appendChild(button('big', paused ? 'RESUME GAME' : 'PLAY GAME', paused ? resumeGame : () => playMine(s, g)));
@@ -251,7 +238,7 @@ function hub(host, s) {
     c.append(el('b', '', name(s.champion) + ' ARE CHAMPIONS'), el('span', '', 'YOU: ' + finish(s)));
     host.appendChild(c);
   }
-  const mine = s.games.filter(g => isDone(g) && plays(g, s.team)).pop();
+  const mine = lastGame(s);
   if (mine) {
     const [f, a] = scoreFor(mine, s.team);
     host.appendChild(

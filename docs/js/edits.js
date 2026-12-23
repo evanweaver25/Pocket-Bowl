@@ -2,8 +2,9 @@
    Where the page has a database (on claude.ai) they are saved to the viewer's private space, one record per player, under
    his permanent ID; the browser's own storage keeps a copy, and is all there is when the files are run elsewhere. */
 import { measure } from './archetypes.js';
+import { clamp } from './constants.js';
 import { TEAMS } from './roster.js';
-import { openStore } from './store.js';
+import { openStore, recallJson, remember } from './store.js';
 
 const KEYS = ['spd', 'cth', 'blk', 'tkl', 'cov', 'bsk', 'juk', 'awr', 'prs', 'sta', 'str', 'acc'],
   VERSION = 3,
@@ -35,7 +36,7 @@ export let saved = 'checking'; // where changes are going: 'checking', 'account'
 /* Ratings saved before STR and ACC took over from THR, KPW and KAC, brought up to date. A passer's THR becomes both his
    STR and his ACC; a kicker's KPW his STR and his KAC his ACC. A passer's or kicker's old STR only ever decided
    fumbles, which no longer read it, so it is dropped rather than turned into arm or leg strength. */
-export function upgrade(pos, stats) {
+function upgrade(pos, stats) {
   const { thr, kpw, kac, str, ...out } = stats || {};
   if (pos === 'QB') {
     if (thr !== undefined) out.str = out.acc = thr;
@@ -76,14 +77,7 @@ function adopt(records) {
   for (const [id, p] of byId) Object.assign(p, ORIGINAL[id], edits[id]);
 }
 
-function keepCopy() {
-  try {
-    localStorage.setItem(CACHE, JSON.stringify(edits));
-    return true;
-  } catch (_) {
-    return false;
-  }
-}
+const keepCopy = () => remember(CACHE, JSON.stringify(edits));
 
 const timers = {},
   writing = {};
@@ -112,7 +106,7 @@ function save(id) {
 }
 
 export function setStat(p, k, v) {
-  v = Math.max(1, Math.min(100, Math.round(v)));
+  v = clamp(Math.round(v), 1, 100);
   (touched[p.id] || (touched[p.id] = {}))[k] = v;
   const e = { ...edits[p.id], [k]: v };
   if (v === ORIGINAL[p.id][k]) delete e[k];
@@ -173,12 +167,8 @@ async function connect() {
 /* Called once at start-up. onChange is told whenever saved ratings arrive or the place they are saved changes. */
 export function loadEdits(onChange) {
   listener = onChange;
-  try {
-    const stored = key => JSON.parse(localStorage.getItem(key));
-    adopt(stored(CACHE) || (stored(BY_NAME) ? fromNames(stored(BY_NAME)) : fromNames(stored(BY_NAME_OLD), true)));
-  } catch (_) {
-    /* no storage here, or nothing readable in it */
-  }
+  const named = recallJson(BY_NAME);
+  adopt(recallJson(CACHE) || (named ? fromNames(named) : fromNames(recallJson(BY_NAME_OLD), true)));
   const settle = () => {
     if (saved === 'checking') saved = keepCopy() ? 'device' : 'none';
     listener();

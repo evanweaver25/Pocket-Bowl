@@ -2,8 +2,8 @@
 import { ROSTER } from './roster.js';
 import { CX, PPY, W, clamp, ctx } from './constants.js';
 import { defLayout } from './calls.js';
-import { isKick } from './playbook.js';
-import { DIG } from './render.js';
+import { LINE, isKick } from './playbook.js';
+import { drawNumber } from './render.js';
 import { G, world } from './state.js';
 
 function strokeRoute(c, pts, o) {
@@ -135,18 +135,16 @@ export function drawPlayArt(cvs, pl, numbers) {
   // defense shown as faint x marks
   c.strokeStyle = 'rgba(255,255,255,.4)';
   c.lineWidth = 1;
-  defLayout(pl)
-    .map(d => [d.x, d.yd])
-    .forEach(([x, yd]) => {
-      const px = x * S,
-        py = LOS - yd * Y;
-      c.beginPath();
-      c.moveTo(px - 2, py - 2);
-      c.lineTo(px + 2, py + 2);
-      c.moveTo(px + 2, py - 2);
-      c.lineTo(px - 2, py + 2);
-      c.stroke();
-    });
+  defLayout(pl).forEach(({ x, yd }) => {
+    const px = x * S,
+      py = LOS - yd * Y;
+    c.beginPath();
+    c.moveTo(px - 2, py - 2);
+    c.lineTo(px + 2, py + 2);
+    c.moveTo(px + 2, py - 2);
+    c.lineTo(px - 2, py + 2);
+    c.stroke();
+  });
   const cp = (x, yd) => ({ x: x * S, y: Math.max(4, LOS - yd * Y) });
   if (pl.qbPath)
     strokeRoute(c, [cp(CX, -pl.qbBack), ...pl.qbPath.map(([dx, dy]) => cp(CX + dx * PPY, dy - pl.qbBack))], {
@@ -179,17 +177,11 @@ export function drawPlayArt(cvs, pl, numbers) {
     c.fillStyle = ROSTER.home.kit.main;
     c.fillRect(p.x - 2, p.y - 2, 5, 5);
     if (pl.kind === 'pass') {
-      const digits = String(numbers[i]),
-        left = Math.round(p.x) - (digits.length * 2 - 1);
       c.fillStyle = '#ffd23f';
-      [...digits].forEach((ch, n) => {
-        const g = DIG[ch];
-        for (let r = 0; r < 5; r++)
-          for (let k = 0; k < 3; k++) if (g[r][k] === '1') c.fillRect(left + n * 4 + k, Math.round(p.y) + 5 + r, 1, 1);
-      });
+      drawNumber(c, numbers[i], Math.round(p.x) - (String(numbers[i]).length * 2 - 1), Math.round(p.y) + 5, 4);
     }
   });
-  [-22, -11, 0, 11, 22].forEach(dx => {
+  LINE.forEach(dx => {
     const o = cp(CX + dx, -0.3);
     c.fillStyle = '#0a0e15';
     c.fillRect(Math.round(o.x) - 3, Math.round(o.y) - 2, 6, 5);

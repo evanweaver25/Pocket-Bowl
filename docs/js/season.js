@@ -22,7 +22,7 @@ const game = (week, i, a, b) => ({ id: 'w' + week + 'g' + i, week, a, b, sa: nul
 
 /* Every team plays every week. A lap is a round robin, each of the other seven once; the laps repeat, each in an order of
    its own, until the weeks are full. Nobody meets the same side two weeks running. */
-export function schedule(teams, rng = Math.random) {
+function schedule(teams, rng = Math.random) {
   const order = shuffle(teams, rng),
     n = order.length,
     rounds = [];
@@ -60,6 +60,7 @@ export const isDone = g => g.sa !== null;
 export const gamesIn = (s, week = s.week) => s.games.filter(g => g.week === week);
 export const plays = (g, team) => g.a === team || g.b === team;
 export const myGame = s => (s.champion ? null : gamesIn(s).find(g => !isDone(g) && plays(g, s.team)) || null);
+export const lastGame = s => s.games.filter(g => isDone(g) && plays(g, s.team)).pop(); // the last one your team played
 export const otherGames = s => (s.champion ? [] : gamesIn(s).filter(g => !isDone(g) && !plays(g, s.team)));
 export const winner = g => (g.sa > g.sb ? g.a : g.b);
 export const opponent = (g, team) => (g.a === team ? g.b : g.a);

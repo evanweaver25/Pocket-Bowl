@@ -5,19 +5,18 @@ import { aiCall } from './ai.js';
 import { $ } from './constants.js';
 import { breakDefense, openDefCall } from './defcall-ui.js';
 import { callPlay } from './game.js';
-import { callName } from './calls.js';
-import { PLAYS, formationOf, tooLong } from './playbook.js';
-import { defenseName } from './setup.js';
+import { PLAYS, formationOf, kickIdx, tooLong } from './playbook.js';
+import { callWords, defenseName } from './setup.js';
 import { unlockAudio } from './sound.js';
 import { canSim, simDefense } from './simdrive.js';
 import { G, userDef } from './state.js';
-import { openCall, setMode, syncTimeouts } from './ui.js';
+import { openCall, setMode, settled, syncTimeouts } from './ui.js';
 
 /* Your coach's play, found the way the computer finds its own. */
 function advise() {
   const c = aiCall(),
     kick = c.kick ? 'fg' : c.punt ? 'punt' : null;
-  return kick ? { idx: PLAYS.findIndex(p => p.kind === kick), form: G.form, kick } : c;
+  return kick ? { idx: kickIdx(kick), form: G.form, kick } : c;
 }
 
 export function openHuddle() {
@@ -35,23 +34,17 @@ export function openHuddle() {
   $('hsim').hidden = !canSim();
   $('hsame').hidden = !test;
   $('hsame').disabled = !last || tooLong(PLAYS[last.idx]);
-  $('hsameN').textContent = last ? PLAYS[last.idx].name + '\nVS ' + called(last.def) : 'NOTHING YET';
+  $('hsameN').textContent = last ? PLAYS[last.idx].name + '\nVS ' + callWords(last.def) : 'NOTHING YET';
   $('hcoachT').textContent = userDef() ? "COACH'S CALL" : "COACH'S PLAY";
   $('hcoachN').textContent = text;
   $('hpickT').textContent = userDef() ? 'PICK A CALL' : test ? 'PICK BOTH SIDES' : 'PICK A PLAY';
   syncTimeouts();
 }
 
-const called = d =>
-  callName(d) +
-  (d.blitz.length ? '\nBLITZ ' + d.blitz.join('+') : '') +
-  (d.fake.length ? '\nFAKE ' + d.fake.join('+') : '');
-
-/* The second tap of a double tap (to clear the last play) does not choose. */
-const settled = () => G.mode === 'huddle' && performance.now() - G.preAt > 350;
+const ready = () => G.mode === 'huddle' && settled();
 
 export function coachPlay() {
-  if (!settled()) return;
+  if (!ready()) return;
   if (userDef()) breakDefense();
   else {
     G.defPick = null; // their coach's defense again
@@ -60,7 +53,7 @@ export function coachPlay() {
 }
 
 export function pickPlay() {
-  if (!settled()) return;
+  if (!ready()) return;
   if (userDef() || G.only === 'off') openDefCall();
   else openCall();
 }
@@ -68,7 +61,7 @@ export function pickPlay() {
 /* Offense test: the last snap again, the same play the same way round against the same call. */
 export function samePlay() {
   const last = G.testLast;
-  if (!settled() || G.only !== 'off' || !last || tooLong(PLAYS[last.idx])) return;
+  if (!ready() || G.only !== 'off' || !last || tooLong(PLAYS[last.idx])) return;
   G.mirror = last.mirror;
   G.defPick = last.def;
   callPlay(last.idx, last.form);
@@ -79,7 +72,7 @@ export function initHuddle() {
     ['hcoach', coachPlay],
     ['hpick', pickPlay],
     ['hsame', samePlay],
-    ['hsim', () => settled() && simDefense()]
+    ['hsim', () => ready() && simDefense()]
   ])
     $(id).addEventListener('click', () => {
       unlockAudio();

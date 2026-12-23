@@ -1,9 +1,7 @@
 /* Pass and run blocking: the offensive line against rushers, block holds and the pocket push. */
-import { W, clamp } from './constants.js';
+import { W, clamp, nearest } from './constants.js';
 import { G, ball, world } from './state.js';
 
-/* Offensive line: each lineman fires out at the most dangerous rusher near him and locks up.
-   A blocked defender is stalled for a few seconds, then sheds the block and is briefly immune to re-blocks. */
 /* A block holds for a minimum time, then each second it has a chance to fail. More rushers means more chances for one to win. */
 const HOLD_MIN = 1.2,
   HOLD_MEAN = 3.0,
@@ -16,8 +14,8 @@ export const DRIVE = 10; // px/s a run blocker drives his man back in an even ma
 
 /* Pocket push: a blocked rusher keeps driving the lineman back at PUSH x his own speed (more if he is the stronger man).
    If the lineman is shoved into the QB (COLLAPSE px) the block is broken. */
-export const PUSH = 0.18,
-  COLLAPSE = 10;
+export const PUSH = 0.18;
+const COLLAPSE = 10;
 /* The double team, on passes: a center with nobody of his own helps a guard with the better pass rusher of the two inside. While both
    are on him the block lasts HELP_HOLD times as long and he drives the pocket back at HELP_PUSH of the pace. When an inside rusher
    beats his guard, doubled or not, the center goes for him at once and has him for SECOND of a normal block, but only the once. */
@@ -32,8 +30,7 @@ export const runBlocking = () => G.play.kind === 'run' && (G.play.qbRun !== 'dra
 const CATCH_RANGE = 110; // how far a receiver will go for a block after a catch, px
 
 /* How long he can expect to hold him, 1 being an even match: BLK against PRS on a pass. On a run STR counts as much on both sides. */
-export const grip = (b, d, run) =>
-  clamp(run ? (b.blk + b.str) / ((d.prs || 60) + d.str) : b.blk / (d.prs || 60), 0.5, 2);
+const grip = (b, d, run) => clamp(run ? (b.blk + b.str) / ((d.prs || 60) + d.str) : b.blk / (d.prs || 60), 0.5, 2);
 
 /* A blocker locks onto a defender. The hold lasts a minimum time plus a random tail, longer the better he blocks compared with the rusher; `scale` shortens blocks made in space. */
 export function engage(b, d, scale = 1) {
@@ -49,7 +46,7 @@ export function engage(b, d, scale = 1) {
 }
 
 /* While the block holds, the blocker stays planted between his man and (tx, ty), sliding there at `pace` times his speed instead of jumping. */
-export function stayInFront(b, tx, ty, pace, dt) {
+function stayInFront(b, tx, ty, pace, dt) {
   const d = b.eng,
     dx = tx - d.x,
     dy = ty - d.y,
@@ -66,10 +63,22 @@ export function stayInFront(b, tx, ty, pace, dt) {
 }
 
 /* The defender sheds the block and cannot be picked up again for a moment. */
-export function release(b) {
+function release(b) {
   b.eng.block = null;
   b.eng.immune = 1.5;
   b.eng = null;
+}
+
+/* A block already made, out in the open: he stays between his man and (tx, ty) until it runs out. False when he has nobody. */
+export function keepBlock(b, tx, ty, pace, dt) {
+  if (!b.eng) return false;
+  b.bt -= dt;
+  if (b.bt <= 0) {
+    release(b);
+    return false;
+  }
+  stayInFront(b, tx, ty, pace, dt);
+  return true;
 }
 
 /* The man the center should help with: the best rusher a guard has hold of, and between equals the one pushing harder. */
@@ -115,6 +124,8 @@ function blockable(o, d) {
   );
 }
 
+/* Offensive line: each lineman fires out at the most dangerous rusher near him and locks up.
+   A blocked defender is stalled for a few seconds, then sheds the block and is briefly immune to re-blocks. */
 export function updateBlocking(dt) {
   for (const d of world.defs) if (d.immune > 0) d.immune -= dt;
   const run = runBlocking() || G.committed; // nobody lets go because his quarterback runs past him
@@ -197,14 +208,7 @@ export function updateCatchBlockers(dt) {
     const bx = b.x,
       by = b.y;
     if (b.miss > 0) b.miss -= dt;
-    if (b.eng) {
-      b.bt -= dt;
-      if (b.bt <= 0) release(b);
-      else {
-        stayInFront(b, c.x, c.y, 1.2, dt);
-        continue;
-      }
-    }
+    if (keepBlock(b, c.x, c.y, 1.2, dt)) continue;
     // the man who most threatens the carrier and is close enough to reach
     let tgt = null,
       best = 1e9;
@@ -245,32 +249,12 @@ export function updateRunBlockers(dt) {
     if (b.handoff || b === c) continue;
     const bx = b.x,
       by = b.y;
-    if (b.eng) {
-      b.bt -= dt;
-      if (b.bt <= 0) release(b);
-      else {
-        stayInFront(b, c ? c.x : world.qb.x, c ? c.y : world.qb.y, 1.2, dt);
-        continue;
-      }
-    }
-    let tgt = null,
-      bd = 1e9;
-    for (const d of world.defs) {
-      if (d.block || d.immune > 0 || d.y > b.y + 6) continue; // only men upfield of him
-      const dd = Math.hypot(d.x - b.x, d.y - b.y);
-      if (dd < bd) {
-        bd = dd;
-        tgt = d;
-      }
-    }
-    let gx = b.x,
-      gy = b.y - 20; // nobody to block: keep running upfield
-    if (tgt) {
-      gx = tgt.x;
-      gy = tgt.y;
-    }
-    const dx = gx - b.x,
-      dy = gy - b.y,
+    if (keepBlock(b, c ? c.x : world.qb.x, c ? c.y : world.qb.y, 1.2, dt)) continue;
+    const free = world.defs.filter(d => !d.block && !(d.immune > 0) && !(d.y > b.y + 6)), // only men upfield of him
+      tgt = nearest(free, b.x, b.y),
+      goal = tgt || { x: b.x, y: b.y - 20 }, // nobody to block: keep running upfield
+      dx = goal.x - b.x,
+      dy = goal.y - b.y,
       l = Math.hypot(dx, dy);
     if (tgt && l < 10) engage(b, tgt, 0.8);
     else if (l > 0.5) {

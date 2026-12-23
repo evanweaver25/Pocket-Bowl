@@ -1,6 +1,21 @@
 /* Drawing the field, players, ball and aim guide each frame. */
 import { drawDefArt, drawFieldRoutes } from './art.js';
-import { END, FONT, H, OWN_GOAL, PPY, RES, TOP_GOAL, W, WORLD_H, airTime, clamp, ctx, peakFor } from './constants.js';
+import {
+  CX,
+  END,
+  FONT,
+  H,
+  OWN_GOAL,
+  PPY,
+  RES,
+  TOP_GOAL,
+  W,
+  WORLD_H,
+  airTime,
+  clamp,
+  ctx,
+  peakFor
+} from './constants.js';
 import { drawGoalposts, drawKick, drawKickPanel, drawTumblingBall } from './draw-kick.js';
 import { K } from './kicking.js';
 import { seen } from './camera.js';
@@ -11,7 +26,7 @@ import { drawPops, drawTypes, fakedOut } from './popups.js';
 import { ROSTER, other } from './roster.js';
 import { G, ball, userDef, userOff, world } from './state.js';
 
-export const DIG = {
+const DIG = {
   0: ['111', '101', '101', '101', '111'],
   1: ['110', '010', '010', '010', '111'],
   2: ['111', '001', '111', '100', '111'],
@@ -23,6 +38,15 @@ export const DIG = {
   8: ['111', '101', '111', '101', '111'],
   9: ['111', '101', '111', '001', '111']
 };
+
+/* A number in small digits, each `step` px after the one before, with its top left at (left, top). */
+export function drawNumber(c, n, left, top, step) {
+  [...String(n)].forEach((ch, i) => {
+    const g = DIG[ch];
+    for (let r = 0; r < 5; r++)
+      for (let k = 0; k < 3; k++) if (g[r][k] === '1') c.fillRect(left + i * step + k, top + r, 1, 1);
+  });
+}
 
 /* While the picture is mirrored (the player is on defense) sprites and text are flipped back upright about their own anchor. */
 export function upright(y, fn) {
@@ -41,15 +65,10 @@ export function upright(y, fn) {
 /* A player's jersey number just over his head: small digits, outlined in black so they read against the grass. */
 function drawTag(x, y, n, dim) {
   upright(y, () => {
-    const digits = String(n),
-      left = x - ((digits.length * 5 - 2) >> 1); // each digit is 3 wide, 2 apart
+    const left = x - ((String(n).length * 5 - 2) >> 1); // each digit is 3 wide, 2 apart
     const paint = (color, dx, dy) => {
       ctx.fillStyle = color;
-      [...digits].forEach((ch, i) => {
-        const g = DIG[ch];
-        for (let r = 0; r < 5; r++)
-          for (let k = 0; k < 3; k++) if (g[r][k] === '1') ctx.fillRect(left + i * 5 + k + dx, y - 2 + r + dy, 1, 1);
-      });
+      drawNumber(ctx, n, left + dx, y - 2 + dy, 5);
     };
     // above, below and either side only: the corners stay open, so the outline follows the digits and does not become a box
     for (const [dx, dy] of [
@@ -124,8 +143,8 @@ function drawField(cy) {
   }
   ctx.globalAlpha = 0.9;
   ctx.font = '14px ' + FONT;
-  upright(END / 2 - cy, () => ctx.fillText(ROSTER[dt].name, W / 2, END / 2 - cy));
-  upright(OWN_GOAL + END / 2 - cy, () => ctx.fillText(ROSTER[G.off].name, W / 2, OWN_GOAL + END / 2 - cy));
+  upright(END / 2 - cy, () => ctx.fillText(ROSTER[dt].name, CX, END / 2 - cy));
+  upright(OWN_GOAL + END / 2 - cy, () => ctx.fillText(ROSTER[G.off].name, CX, OWN_GOAL + END / 2 - cy));
   ctx.globalAlpha = 1;
   // line of scrimmage and first-down line
   const ly = Math.round(G.losY - cy);

@@ -3,6 +3,11 @@ import { CX, PPY, W } from './constants.js';
 import { G } from './state.js';
 
 export const isKick = p => p.kind === 'fg' || p.kind === 'punt' || p.kind === 'kickoff';
+/* Where a kicking play ('fg', 'punt' or 'kickoff') is in PLAYS. */
+export const kickIdx = kind => PLAYS.findIndex(p => p.kind === kind);
+
+/* The five linemen, left to right: px from the middle of the field. */
+export const LINE = [-22, -11, 0, 11, 22];
 
 /* Formations. The five skill spots in every play are, in order: wide left (WR), backfield (RB), tight right (TE), right slot (WR), wide right (WR).
    A formation says who fills each spot (pos) and where a spot lines up when that changes it (move). */

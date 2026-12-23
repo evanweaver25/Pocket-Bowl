@@ -4,6 +4,7 @@
 import { $ } from './constants.js';
 import { ac, muted, toggleMuted, unlockAudio } from './sound.js';
 import { G, ball, userDef } from './state.js';
+import { recallJson, remember } from './store.js';
 
 let musicOn = true,
   crowdOn = true;
@@ -248,26 +249,18 @@ function labels() {
   }
 }
 
-function save() {
-  try {
-    localStorage.setItem(KEY, JSON.stringify({ muted, musicOn, crowdOn }));
-  } catch (_) {}
-}
-
 export function initAmbience() {
-  try {
-    const s = JSON.parse(localStorage.getItem(KEY) || '{}');
-    if (s.muted) toggleMuted();
-    musicOn = s.musicOn !== false;
-    crowdOn = s.crowdOn !== false;
-  } catch (_) {}
+  const s = recallJson(KEY) || {};
+  if (s.muted) toggleMuted();
+  musicOn = s.musicOn !== false;
+  crowdOn = s.crowdOn !== false;
   for (const { ids, flip } of Object.values(BUTTONS))
     for (const id of ids)
       $(id).addEventListener('click', () => {
         flip();
         unlockAudio();
         labels();
-        save();
+        remember(KEY, JSON.stringify({ muted, musicOn, crowdOn }));
       });
   labels();
   // browsers only let a page make sound after a tap or a key

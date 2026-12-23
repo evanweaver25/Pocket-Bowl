@@ -3,7 +3,7 @@
 import { $, W, cv, screenEl, setHeight } from './constants.js';
 
 export const CROP = 3; // px of the picture past each edge of the field's window, so a shake never shows an edge
-export const SIDE = 0.125; // each strip's share of the screen's width (--side in the stylesheet)
+const SIDE = 0.125; // each strip's share of the screen's width (--side in the stylesheet)
 
 const turned = matchMedia('(orientation: portrait) and (pointer: coarse)'); // as in the stylesheet
 

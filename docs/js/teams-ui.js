@@ -1,6 +1,6 @@
 /* The team picker on the title screen: first your team, then the opponent. */
 import { COACHES } from './coaches.js';
-import { $, el } from './constants.js';
+import { $, btn, el } from './constants.js';
 import { overall } from './overall.js';
 import { startGame } from './game.js';
 import { unlockAudio } from './sound.js';
@@ -14,7 +14,7 @@ let mode = 'both', // what is being set up: the game, or one of the test scenari
 
 const avg = list => Math.round(list.reduce((a, b) => a + b, 0) / list.length);
 /* Four numbers that show what a team is good at, worked out from its ratings as they stand (your changes included). */
-export function summary(t) {
+function summary(t) {
   const at = (list, pos) => list.filter(p => p.pos === pos),
     wr = at(t.skill, 'WR'),
     back = at(t.skill, 'RB')[0];
@@ -30,6 +30,16 @@ export function summary(t) {
   };
 }
 
+export function strengths(t) {
+  const box = el('span', 'tr');
+  for (const [k, v] of Object.entries(summary(t))) {
+    const n = el('span', v >= 85 ? 'hi' : v < 60 ? 'lo' : '', k + ' ');
+    n.appendChild(el('b', '', v));
+    box.appendChild(n);
+  }
+  return box;
+}
+
 function build() {
   $('teamsHead').textContent = mine ? 'PICK THE OPPONENT' : 'PICK YOUR TEAM';
   $('teamsSub').textContent = mine ? 'YOU ARE THE ' + TEAMS[mine].name : '';
@@ -37,23 +47,15 @@ function build() {
   host.textContent = '';
   IDS.forEach(id => {
     const t = TEAMS[id],
-      b = el('button', 'team-card');
-    b.type = 'button';
+      b = btn('team-card', undefined, () => pickTeam(id));
     b.dataset.team = id;
     b.disabled = id === mine; // a team cannot play itself
     b.style.setProperty('--kit', t.kit.main);
     const name = el('span', 'tn', t.name);
     name.appendChild(el('small', '', id === mine ? 'YOUR TEAM' : t.style));
-    const nums = el('span', 'tr');
-    for (const [k, v] of Object.entries(summary(t))) {
-      const n = el('span', v >= 85 ? 'hi' : v < 60 ? 'lo' : '', k + ' ');
-      n.appendChild(el('b', '', v));
-      nums.appendChild(n);
-    }
     const c = COACHES[t.coach],
       coach = el('span', 'tc', 'COACH ' + c.name.split(' ')[1] + ': ' + c.style);
-    b.append(name, el('span', 'ta', t.about), coach, nums);
-    b.addEventListener('click', () => pickTeam(id));
+    b.append(name, el('span', 'ta', t.about), coach, strengths(t));
     host.appendChild(b);
   });
 }

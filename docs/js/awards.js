@@ -2,24 +2,24 @@
    storage here: give it the players, their totals and the standings. */
 
 /* What a season's numbers are worth. */
-export const offenseScore = s =>
+const offenseScore = s =>
   (s.pyd || 0) / 25 +
   (s.ptd || 0) * 4 -
   (s.int || 0) * 2 +
   ((s.rsyd || 0) + (s.ryd || 0)) / 10 +
   ((s.rtd || 0) + (s.ctd || 0)) * 6 -
   (s.fum || 0) * 3;
-export const tackleScore = s =>
+const tackleScore = s =>
   (s.tkl || 0) + (s.sck || 0) * 6 + (s.int || 0) * 8 + (s.brk || 0) * 3 + (s.ff || 0) * 5 + (s.fr || 0) * 3;
-export const kickScore = s => (s.fgm || 0) * 4 - (s.fga || 0) + (s.xpm || 0) * 2 - (s.xpa || 0);
+const kickScore = s => (s.fgm || 0) * 4 - (s.fga || 0) + (s.xpm || 0) * 2 - (s.xpa || 0);
 
 export const LOCK_POINTS = 1.5, // for each locked snap above the average cornerback's share
-  LOCK_MIN = 150, // coverage snaps to qualify
-  QB_BOOST = 1.75; // quarterbacks' MVP scores, so that a great year can beat a great runner's
+  LOCK_MIN = 150; // coverage snaps to qualify
+const QB_BOOST = 1.75; // quarterbacks' MVP scores, so that a great year can beat a great runner's
 const OFFENSE = ['QB', 'RB', 'WR', 'TE'],
   DEFENSE = ['DL', 'LB', 'CB', 'S'],
   STARTERS = { QB: 8, SKILL: 40, DL: 32, LB: 32, CB: 32, S: 16 }; // in the league: who sets the average
-export const ALL_PRO = { QB: 1, RB: 1, WR: 2, TE: 1, K: 1, DL: 4, LB: 3, CB: 2, S: 2 };
+const ALL_PRO = { QB: 1, RB: 1, WR: 2, TE: 1, K: 1, DL: 4, LB: 3, CB: 2, S: 2 };
 
 export const lockPct = s => (s.cvr ? Math.round((100 * (s.lck || 0)) / s.cvr) : null);
 

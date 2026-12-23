@@ -1,12 +1,12 @@
 /* Drawing for kicks: the goalposts, aim arrow and power bar. */
-import { FONT, H, PPY, W, ctx } from './constants.js';
+import { CX, FONT, H, PPY, W, ctx } from './constants.js';
 import { K, POST_HALF } from './kicking.js';
 import { upright } from './render.js';
 import { G, userOff } from './state.js';
 
 const UP_H = 46;
 export function drawGoalposts(cy) {
-  const x0 = W / 2,
+  const x0 = CX,
     y = 5 - cy;
   ctx.fillStyle = '#ffd23f';
   ctx.fillRect(x0 - 1, y, 3, 10); // stem
@@ -43,8 +43,7 @@ export function drawTumblingBall(x, y, t, down) {
 }
 
 export function drawKick(cy) {
-  const cx = W / 2,
-    sy = Math.round(K.spotY - cy);
+  const sy = Math.round(K.spotY - cy);
   // the ball
   if (K.phase !== 'pre') {
     const bx = Math.round(K.bx),
@@ -64,28 +63,28 @@ export function drawKick(cy) {
     });
   } else {
     ctx.fillStyle = '#7a4a1e';
-    ctx.fillRect(cx - 1, Math.round(G.losY + 0.3 * PPY - cy) - 3, 3, 5);
+    ctx.fillRect(CX - 1, Math.round(G.losY + 0.3 * PPY - cy) - 3, 3, 5);
   }
   if (userOff() && (K.phase === 'aim' || K.phase === 'aimlock' || K.phase === 'power')) {
     const a = (K.ang * Math.PI) / 180,
       L = 74,
-      ex = cx + Math.sin(a) * L,
+      ex = CX + Math.sin(a) * L,
       ey = sy - 8 - Math.cos(a) * L;
     const straight = Math.abs(K.ang) < 3,
       col = straight ? '#7dff7d' : '#ffd23f';
     ctx.fillStyle = 'rgba(255,255,255,.35)'; // the straight-ahead guide
-    for (let i = 10; i < 120; i += 8) ctx.fillRect(cx, sy - 8 - i, 1, 3);
+    for (let i = 10; i < 120; i += 8) ctx.fillRect(CX, sy - 8 - i, 1, 3);
     ctx.strokeStyle = '#0a0e15';
     ctx.lineWidth = 6;
     ctx.lineCap = 'butt';
     ctx.beginPath();
-    ctx.moveTo(cx, sy - 8);
+    ctx.moveTo(CX, sy - 8);
     ctx.lineTo(ex, ey);
     ctx.stroke();
     ctx.strokeStyle = col;
     ctx.lineWidth = 3;
     ctx.beginPath();
-    ctx.moveTo(cx, sy - 8);
+    ctx.moveTo(CX, sy - 8);
     ctx.lineTo(ex, ey);
     ctx.stroke();
     const hx = Math.sin(a),
@@ -111,9 +110,9 @@ export function drawKickPanel() {
     ctx.textAlign = 'center';
     ctx.textBaseline = 'middle';
     ctx.fillStyle = 'rgba(10,14,21,.8)';
-    ctx.fillRect(W / 2 - text.length * 2.5 - 4, 8, text.length * 5 + 8, 11);
+    ctx.fillRect(CX - text.length * 2.5 - 4, 8, text.length * 5 + 8, 11);
     ctx.fillStyle = '#fff';
-    ctx.fillText(text, W / 2, 14);
+    ctx.fillText(text, CX, 14);
   }
   if (K.phase === 'power' || K.phase === 'aimlock') {
     const bx = W - 38,

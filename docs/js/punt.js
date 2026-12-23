@@ -3,18 +3,19 @@
    air, the coverage team runs at the landing spot, blockers hold them up, a returner catches it and runs. */
 import { driveOver } from './rules.js';
 import { seen } from './camera.js';
-import { $, OB, OWN_GOAL, PAD, PPY, START_Y, TOP_GOAL, W, WORLD_H, clamp, screenEl } from './constants.js';
-import { engage, release, stayInFront } from './blocking.js';
+import { $, CX, OB, OWN_GOAL, PAD, PPY, START_Y, TOP_GOAL, W, WORLD_H, clamp, nearest, screenEl } from './constants.js';
+import { engage, keepBlock } from './blocking.js';
 import { getInput } from './input.js';
 import { K } from './kicking.js';
-import { showBanner } from './game.js';
+import { showResult } from './game.js';
 import { resetMoves } from './moves.js';
 import { stat } from './stats.js';
+import { flyBall } from './passing.js';
 import { mk } from './players.js';
 import { ROSTER, other } from './roster.js';
 import { sfx } from './sound.js';
 import { G, ball, userDef, userOff, world } from './state.js';
-import { setMode, updateHud } from './ui.js';
+import { setMode } from './ui.js';
 
 const nm = t => ROSTER[t].name;
 
@@ -23,23 +24,21 @@ export function setupPunt() {
   const P = G.off,
     R = other(P),
     y0 = G.losY,
-    cx = W / 2,
     sk = ROSTER[R].skill;
-  world.qb = mk(P, 'K', cx, K.spotY, ROSTER[P].k); // the punter
+  world.qb = mk(P, 'K', CX, K.spotY, ROSTER[P].k); // the punter
   world.recv = [];
-  const cov = ROSTER[P].def.slice(0, 10),
-    kko = K.kind === 'kickoff';
-  const xs = kko ? [-117, -91, -65, -39, -13, 13, 39, 65, 91, 117] : [-36, -24, -12, 0, 12, 24, 36, -118, 118, 0],
-    ys = kko ? cov.map(() => 0.3) : [0.3, 0.3, 0.3, 0.3, 0.3, 0.3, 0.3, 0.3, 0.3, 4];
+  const ko = K.kind === 'kickoff',
+    cov = ROSTER[P].def.slice(0, 10),
+    xs = ko ? [-117, -91, -65, -39, -13, 13, 39, 65, 91, 117] : [-36, -24, -12, 0, 12, 24, 36, -118, 118, 0],
+    ys = ko ? cov.map(() => 0.3) : [0.3, 0.3, 0.3, 0.3, 0.3, 0.3, 0.3, 0.3, 0.3, 4];
   world.oline = cov.map((r, i) => {
-    const o = mk(P, r.pos, clamp(cx + xs[i], 10, W - 10), y0 + ys[i] * PPY, r);
+    const o = mk(P, r.pos, clamp(CX + xs[i], 10, W - 10), y0 + ys[i] * PPY, r);
     o.hx = o.x;
     o.hy = o.y;
     return o;
   });
   world.offAll = [world.qb];
-  const ko = K.kind === 'kickoff',
-    deepY = ko ? TOP_GOAL + 6 * PPY : Math.max(TOP_GOAL + 3 * PPY, y0 - 38 * PPY),
+  const deepY = ko ? TOP_GOAL + 6 * PPY : Math.max(TOP_GOAL + 3 * PPY, y0 - 38 * PPY),
     bench = [sk[0], sk[1], sk[2], ...ROSTER[R].ol, ROSTER[R].qb];
   // [player on the bench, job, x from the middle, yards downfield of the ball]
   const lineup = ko
@@ -55,7 +54,7 @@ export function setupPunt() {
       ];
   const wall = lineup.map(([who, job, x, yd]) => {
     const r = bench[who],
-      d = mk(R, r.pos === 'QB' ? 'QB' : 'WR', clamp(cx + x, 14, W - 14), Math.max(TOP_GOAL, y0 - yd * PPY), r);
+      d = mk(R, r.pos === 'QB' ? 'QB' : 'WR', clamp(CX + x, 14, W - 14), Math.max(TOP_GOAL, y0 - yd * PPY), r);
     d.homeX = d.x;
     d.homeY = d.y;
     d.job = job;
@@ -63,13 +62,25 @@ export function setupPunt() {
     return d;
   });
   const rets = [sk[4], sk[3]].map((r, i) => {
-    const d = mk(R, 'WR', cx + (i ? 32 : -32), deepY, r);
+    const d = mk(R, 'WR', CX + (i ? 32 : -32), deepY, r);
     d.homeX = d.x;
     d.homeY = d.y;
     d.ret = true;
     return d;
   });
   world.defs = [...wall, ...rets];
+}
+
+/* A step of up to `most` px toward (x, y). Returns how far he went. */
+function goTo(p, x, y, most) {
+  const dx = x - p.x,
+    dy = y - p.y,
+    l = Math.hypot(dx, dy);
+  if (l < 1) return 0;
+  const s = Math.min(l, most);
+  p.x += (dx / l) * s;
+  p.y += (dy / l) * s;
+  return s;
 }
 
 /* While the punter lines it up, the rushers come after him. They get no nearer than RUSH_STOP: nothing is blocked. */
@@ -81,13 +92,7 @@ export function updatePuntRush(dt) {
     if (d.job !== 'rush') continue;
     const tx = q.x + (d.homeX - q.x) * 0.5,
       ty = G.losY + RUSH_STOP * PPY,
-      dx = tx - d.x,
-      dy = ty - d.y,
-      l = Math.hypot(dx, dy);
-    if (l < 1) continue;
-    const s = Math.min(l, d.speed * RUSH_PACE * dt);
-    d.x += (dx / l) * s;
-    d.y += (dy / l) * s;
+      s = goTo(d, tx, ty, d.speed * RUSH_PACE * dt);
     d.anim += s * 0.18;
   }
 }
@@ -109,27 +114,22 @@ function dropSpots(wall, at) {
 export function startPuntPlay() {
   const P = G.off,
     R = other(P),
-    cx = W / 2,
     label = K.kind === 'kickoff' ? 'KICKOFF' : 'PUNT';
   const travel = K.travel,
-    landXs = cx + K.dirx * travel * PPY;
+    landXs = CX + K.dirx * travel * PPY;
   if (G.only === 'off' && R === 'away') {
     // test mode with no computer possessions: no return
     K.active = false;
     G.change = { team: R, losY: START_Y }; // the skipped side 'gets' it, so your next series starts at your chosen yard line
-    showBanner(label, nm(P) + ' ' + label + ' ' + Math.round(travel) + ' YD', 'BALL STAYS WITH ' + nm(P), '');
-    G.deadT = 0;
-    setMode('dead');
-    updateHud();
+    showResult(label, nm(P) + ' ' + label + ' ' + Math.round(travel) + ' YD', 'BALL STAYS WITH ' + nm(P), '');
     return;
   }
   const camOld = G.cam,
-    ob = world.qb;
-  const wall = world.defs.filter(d => !d.ret),
+    punter = world.qb, // from here on the last man in the coverage team, standing where he kicked
+    wall = world.defs.filter(d => !d.ret),
     rets = world.defs.filter(d => d.ret),
-    cover = [world.qb, ...world.oline];
-  const all = [...cover, ...wall, ...rets];
-  for (const p of all) {
+    cover = [punter, ...world.oline];
+  for (const p of [...cover, ...wall, ...rets]) {
     p.y = WORLD_H - p.y;
     p.sy = WORLD_H - p.sy;
     p.py = WORLD_H - p.py;
@@ -149,12 +149,11 @@ export function startPuntPlay() {
   world.offAll = [world.qb, ...world.recv];
   world.defs = cover;
   for (const d of cover) {
-    d.role = d.role === 'K' ? 'S' : d.role;
+    if (d.role === 'K') d.role = 'S';
     d.blitz = false;
     d.zone = null;
     d.cover = null;
   }
-  const punter = ob; // the punter is now the last man in the coverage team, standing where he kicked
   if (label === 'PUNT') driveOver(P);
   G.off = R;
   G.play = { name: label === 'KICKOFF' ? 'KICK RETURN' : 'PUNT RETURN', kind: 'ret', tag: '', players: [], qbBack: 0 };
@@ -193,7 +192,6 @@ export function startPuntPlay() {
   const [a, b] = rets,
     c1 = Math.hypot(a.x - tx, a.y - ty) <= Math.hypot(b.x - tx, b.y - ty) ? a : b,
     c2 = c1 === a ? b : a;
-  c1.catcher = true;
   c1.tx = clamp(tx, 14, W - 14);
   c1.ty = Math.min(ty, OWN_GOAL - PPY);
   c2.tx = clamp(tx + (c2.x < tx ? -26 : 26), 14, W - 14);
@@ -215,10 +213,7 @@ function deadBall(title, tag, spotY) {
   const R = G.off;
   G.change = { team: R, losY: spotY };
   ball.flying = false;
-  showBanner(title, nm(other(R)) + ' ' + ball.last.label + ' ' + Math.round(ball.last.travel) + ' YD', tag, '');
-  G.deadT = 0;
-  setMode('dead');
-  updateHud();
+  showResult(title, nm(other(R)) + ' ' + ball.last.label + ' ' + Math.round(ball.last.travel) + ' YD', tag, '');
 }
 
 const KICKOFF_OB_Y = OWN_GOAL - 40 * PPY, // a kickoff out of bounds comes out to the receivers' 40
@@ -229,23 +224,25 @@ function outOfBounds(y) {
   deadBall('OUT OF BOUNDS', nm(G.off) + (ko ? ' BALL AT THEIR 40' : ' TAKE OVER'), ko ? KICKOFF_OB_Y : inField(y));
 }
 
+const returners = () => world.recv.filter(r => r.ret);
+/* He has the ball, out of the air or off the ground, and the return is on. */
+function runItBack(r) {
+  ball.loose = null;
+  ball.carrier = r;
+  ball.x = r.x;
+  ball.y = r.y;
+  G.losY = r.y;
+  sfx.catch();
+  for (const o of world.recv) o.ret = false; // the other returner now blocks
+  if (userOff()) world.ctrl = r;
+}
+
 /* The punt in the air: the returners go to the ball (the player's returner goes where he steers him), and at the landing someone catches it. */
 export function updatePuntBall(dt) {
-  ball.t += dt;
-  ball.prog = Math.min(1, ball.t / ball.dur);
-  ball.x = ball.sx + (ball.tx - ball.sx) * ball.prog;
-  ball.y = ball.sy + (ball.ty - ball.sy) * ball.prog;
+  flyBall(dt);
   const steered = userOff() && getInput().active;
   for (const r of world.recv) {
-    if (!r.ret || r.tx === undefined || (steered && r === world.ctrl)) continue;
-    const dx = r.tx - r.x,
-      dy = r.ty - r.y,
-      l = Math.hypot(dx, dy);
-    if (l > 1) {
-      const s = Math.min(l, r.speed * dt);
-      r.x += (dx / l) * s;
-      r.y += (dy / l) * s;
-    }
+    if (r.ret && r.tx !== undefined && !(steered && r === world.ctrl)) goTo(r, r.tx, r.ty, r.speed * dt);
   }
   if (ball.prog < 1) return;
   ball.flying = false;
@@ -257,16 +254,7 @@ export function updatePuntBall(dt) {
     outOfBounds(ball.ty);
     return;
   }
-  let best = null,
-    bd = 16;
-  for (const r of world.recv)
-    if (r.ret) {
-      const dd = Math.hypot(r.x - ball.tx, r.y - ball.ty);
-      if (dd < bd) {
-        bd = dd;
-        best = r;
-      }
-    }
+  const best = nearest(returners(), ball.tx, ball.ty, 16);
   if (!best) {
     // nobody got there: it hits the ground and bounces on a couple of yards
     const dx = ball.tx - ball.sx,
@@ -290,14 +278,7 @@ export function updatePuntBall(dt) {
     deadBall('FAIR CATCH', best.name, inField(best.y));
     return;
   }
-  ball.loose = null;
-  ball.carrier = best;
-  ball.x = best.x;
-  ball.y = best.y;
-  G.losY = best.y;
-  sfx.catch();
-  for (const r of world.recv) r.ret = false; // the other returner now blocks
-  if (userOff()) world.ctrl = best;
+  runItBack(best);
 }
 
 /* The ball on the ground. It hops forward and stops. A returner who reaches it picks it up and runs; a punting-team player who touches it ends the play there. */
@@ -311,15 +292,7 @@ export function updateLoose(dt) {
   ball.h = Math.abs(Math.sin(p * Math.PI * 2.5)) * 6 * (1 - p);
   const steered = userOff() && getInput().active;
   for (const r of world.recv) {
-    if (!r.ret || (steered && r === world.ctrl)) continue; // returners go and get it
-    const dx = ball.x - r.x,
-      dy = ball.y - r.y,
-      l = Math.hypot(dx, dy);
-    if (l > 1) {
-      const s = Math.min(l, r.speed * dt);
-      r.x += (dx / l) * s;
-      r.y += (dy / l) * s;
-    }
+    if (r.ret && !(steered && r === world.ctrl)) goTo(r, ball.x, ball.y, r.speed * dt); // returners go and get it
   }
   const R = G.off;
   if (ball.x < OB + 1 || ball.x > W - OB - 1) {
@@ -332,39 +305,15 @@ export function updateLoose(dt) {
     deadBall('TOUCHBACK', nm(R) + ' TAKE OVER AT THEIR 25', START_Y);
     return;
   }
-  let who = null,
-    bd = 7;
-  for (const r of world.recv)
-    if (r.ret) {
-      const dd = Math.hypot(r.x - ball.x, r.y - ball.y);
-      if (dd < bd) {
-        bd = dd;
-        who = r;
-      }
-    }
-  let cov = null,
-    cd = bd;
-  for (const d of world.defs) {
-    const dd = Math.hypot(d.x - ball.x, d.y - ball.y);
-    if (dd < cd) {
-      cd = dd;
-      cov = d;
-    }
-  }
+  const who = nearest(returners(), ball.x, ball.y, 7),
+    cov = nearest(world.defs, ball.x, ball.y, who ? Math.hypot(who.x - ball.x, who.y - ball.y) : 7); // only if he beats the returner to it
   if (cov) {
     ball.loose = null;
-    deadBall('DOWNED', 'TOUCHED BY ' + cov.name, clamp(ball.y, TOP_GOAL + 5 * PPY, OWN_GOAL - PPY));
+    deadBall('DOWNED', 'TOUCHED BY ' + cov.name, inField(ball.y));
     return;
   }
   if (who) {
-    ball.loose = null;
-    ball.carrier = who;
-    ball.x = who.x;
-    ball.y = who.y;
-    G.losY = who.y;
-    sfx.catch();
-    for (const r of world.recv) r.ret = false;
-    if (userOff()) world.ctrl = who;
+    runItBack(who);
     return;
   }
   // a punt is dead where it stops; a kickoff stays live until somebody gets to it
@@ -386,14 +335,7 @@ export function updateReturnBlocks(dt) {
     if (b === c || b.ret) continue;
     const bx = b.x,
       by = b.y;
-    if (b.eng) {
-      b.bt -= dt;
-      if (b.bt <= 0) release(b);
-      else {
-        stayInFront(b, c ? c.x : ball.tx, c ? c.y : ball.ty, 1.4, dt);
-        continue;
-      }
-    }
+    if (keepBlock(b, c ? c.x : ball.tx, c ? c.y : ball.ty, 1.4, dt)) continue;
     const tgt = returnTarget(b, c),
       goal = tgt || (!c && b.spot) || { x: b.x, y: b.y - 20 }, // nobody to block: run on ahead
       dx = goal.x - b.x,

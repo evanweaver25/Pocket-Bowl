@@ -13,6 +13,7 @@ import {
   dropChance,
   isRusher,
   laneReach,
+  leadSpot,
   pickChance,
   routePos
 } from './players.js';
@@ -101,6 +102,7 @@ export function launch(tx, ty, bullet) {
   let best = null,
     bd = 1e9;
   for (const r of world.recv) {
+    r.hunt = null;
     const q = routePos(r, ball.dur),
       dd = Math.hypot(q.x - tx, q.y - ty);
     if (dd < bd) {
@@ -108,7 +110,6 @@ export function launch(tx, ty, bullet) {
       best = r;
     }
   }
-  for (const r of world.recv) r.hunt = null;
   if (best && bd < MEANT) best.targeted = true; // thrown at, so not locked down (coverage.js)
   for (const d of world.defs) {
     // defenders read the throw too, quicker if they are aware
@@ -124,15 +125,13 @@ export function launch(tx, ty, bullet) {
 export function autoThrow(r, bullet) {
   if (!userOff()) return; // keyboard shortcut: throw to a receiver's lead spot
   if (!r || !world.qb) return;
-  let p = { x: r.x, y: r.y };
-  for (let i = 0; i < 3; i++) p = routePos(r, airTime(Math.hypot(p.x - world.qb.x, p.y - world.qb.y), bullet));
+  const p = leadSpot(world.qb, r, bullet);
   tryThrow(clamp(p.x, 4, W - 4), p.y, bullet);
 }
 
-export const breakChance = d =>
-  Math.min(0.95, d.brk * (ball.bullet ? BULLET_BREAK[placeOf(d)] : 1) * (d.jump > 0 ? 1.4 : 1)); // a defender who jumps for it has a better chance
-const reachOf = d => d.reach * (d.jump > 0 ? 1.8 : 1);
 const BULLET_BREAK = { 1: 1.6, 0: 1.1, '-1': 0.4 }; // a bullet hits a man in front of the receiver in the hands, and is there before one behind him can react
+const breakChance = d => Math.min(0.95, d.brk * (ball.bullet ? BULLET_BREAK[placeOf(d)] : 1) * (d.jump > 0 ? 1.4 : 1)); // a defender who jumps for it has a better chance
+const reachOf = d => d.reach * (d.jump > 0 ? 1.8 : 1);
 const LEVEL = 4.5; // px along the throw: closer than this to the spot is neither in front of the receiver nor behind him
 /* 1 if he is between the passer and the landing spot, -1 if he is beyond it, 0 if he is level with it. */
 function placeOf(d) {
@@ -214,11 +213,16 @@ export function updateDownBall(dt) {
   } else b.vz = 0;
 }
 
-export function updateBall(dt) {
+/* The ball in the air, a moment further on: a pass, a punt or a kickoff. */
+export function flyBall(dt) {
   ball.t += dt;
   ball.prog = Math.min(1, ball.t / ball.dur);
   ball.x = ball.sx + (ball.tx - ball.sx) * ball.prog;
   ball.y = ball.sy + (ball.ty - ball.sy) * ball.prog;
+}
+
+export function updateBall(dt) {
+  flyBall(dt);
   if (ball.prog < 1) {
     for (const d of world.defs) if (playBall(d)) return;
     return;
@@ -229,7 +233,7 @@ export function updateBall(dt) {
   let best = null,
     bd = 1e9;
   for (const r of world.recv) {
-    const dd = Math.hypot(r.x - ball.tx, r.y - ball.ty);
+    const dd = toSpot(r);
     if (dd < r.catchR && dd < bd) {
       bd = dd;
       best = r;
@@ -238,7 +242,7 @@ export function updateBall(dt) {
   let db = null,
     dd0 = 1e9;
   for (const d of world.defs) {
-    const dd = Math.hypot(d.x - ball.tx, d.y - ball.ty);
+    const dd = toSpot(d);
     if (dd < reachOf(d) && dd < dd0) {
       dd0 = dd;
       db = d;
@@ -260,10 +264,9 @@ export function updateBall(dt) {
     endPlay('incomplete', 'OUT OF BOUNDS');
     return;
   }
-  const away = d => Math.hypot(d.x - ball.tx, d.y - ball.ty),
-    crowd = world.defs.filter(d => away(d) < CROWD);
+  const crowd = world.defs.filter(d => toSpot(d) < CROWD);
   if (Math.random() < crowdChance(crowd)) {
-    const d = crowd.reduce((a, b) => (away(b) < away(a) ? b : a));
+    const d = crowd.reduce((a, b) => (toSpot(b) < toSpot(a) ? b : a));
     stat(d).brk++;
     pop(d, 'brokenUp');
     fall(best.x, best.y + 4, 7, -10); // jarred loose in the crowd
