@@ -5,10 +5,11 @@ import { CX, PPY, TOP_GOAL, W, clamp } from './constants.js';
 import { G } from './state.js';
 
 export const PACKAGES = {
-  base: { name: 'BASE', calls: ['c3', 'c1', 'c4', 'c2'] },
-  goal: { name: 'GOAL LINE', calls: ['lock', 'gap', 'edge', 'wall'] },
-  nickel: { name: 'NICKEL', calls: ['c3', 'robber', 'c4', 'man2'] },
-  dime: { name: 'DIME', calls: ['c4', 'man2', 'c6', 'robber'] }
+  // in the order the call screen lists them
+  base: { name: 'BASE', calls: ['c1', 'c2', 'c3', 'c4'] },
+  nickel: { name: 'NICKEL', calls: ['robber', 'man2', 'c3', 'c4'] },
+  dime: { name: 'DIME', calls: ['robber', 'man2', 'c4', 'c6'] },
+  goal: { name: 'GOAL LINE', calls: ['lock', 'gap', 'edge', 'wall'] }
 };
 export const CALLS = {
   c1: { name: 'COVER 1', man: true },
