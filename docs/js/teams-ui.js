@@ -1,7 +1,7 @@
 /* The team picker on the title screen: first your team, then the opponent. */
 import { COACHES } from './coaches.js';
 import { $, btn, el } from './constants.js';
-import { overall } from './overall.js';
+import { overall, teamOverall } from './overall.js';
 import { startGame } from './game.js';
 import { unlockAudio } from './sound.js';
 import { TEAMS } from './roster.js';
@@ -54,8 +54,10 @@ function build() {
     const name = el('span', 'tn', t.name);
     name.appendChild(el('small', '', id === mine ? 'YOUR TEAM' : t.style));
     const c = COACHES[t.coach],
-      coach = el('span', 'tc', 'COACH ' + c.name.split(' ')[1] + ': ' + c.style);
-    b.append(name, el('span', 'ta', t.about), coach, strengths(t));
+      coach = el('span', 'tc', 'COACH ' + c.name.split(' ')[1] + ': ' + c.style),
+      ovr = el('span', 'to', 'OVR ');
+    ovr.appendChild(el('b', '', teamOverall(t)));
+    b.append(name, ovr, el('span', 'ta', t.about), coach, strengths(t));
     host.appendChild(b);
   });
 }

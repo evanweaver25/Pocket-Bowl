@@ -21,3 +21,11 @@ export const overall = p => {
   const parts = OVERALL[p.pos];
   return Math.round(parts.reduce((sum, k) => sum + p[k], 0) / parts.length);
 };
+
+/* A team's overall: the average of its starters' OVR, eleven on each side (the quarterback, five receivers and backs and
+   five linemen; four linemen, three linebackers, two corners and two safeties on defense). The kicker is left out. */
+export const teamOverall = t => {
+  const first = (pos, n) => t.def.filter(p => p.pos === pos).slice(0, n),
+    starters = [t.qb, ...t.skill, ...t.ol, ...first('DL', 4), ...first('LB', 3), ...first('CB', 2), ...first('S', 2)];
+  return Math.round(starters.reduce((sum, p) => sum + overall(p), 0) / starters.length);
+};

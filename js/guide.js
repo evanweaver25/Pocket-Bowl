@@ -68,7 +68,7 @@ const RATINGS = [
   [
     'OVR',
     'OVERALL',
-    'The average of the ratings that do the most for each position. It is best for comparing players at the same one.',
+    'The average of the ratings that do the most for each position. It is best for comparing players at the same one. A team’s, shown when you pick teams, is the average of its 22 starters.',
     [
       ...['QB', 'RB', 'WR', 'TE', 'LT', 'DL', 'LB', 'CB', 'S', 'K'].map(pos => [
         pos === 'LT' ? 'Offensive line' : pos,

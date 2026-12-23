@@ -27,7 +27,7 @@ The defensive alignment shown on the left, and the test scenarios behind the TES
 | `js/constants.js` | Field size, helpers (`clamp`, `nearest`, `$`, `el`), canvas and DOM handles |
 | `js/game.js` | Rules of play flow: snap, end of play, downs, quarters, the try after a touchdown, next play |
 | `js/rules.js` | Timeouts and the running clock, when to go for two, how overtime is decided |
-| `js/overall.js` | A player's overall rating (OVR) by position |
+| `js/overall.js` | A player's overall rating (OVR) by position, and a team's: the average of its starters |
 | `js/roster.js` | Players, their permanent IDs and ratings (SPD STR ACC CTH BLK TKL COV BSK JUK AWR PRS STA) |
 | `js/players.js` | Building a player from ratings, movement, stamina, fumble chance, the jump and dash |
 | `js/playbook.js` | Offensive plays, and running them the other way round |
