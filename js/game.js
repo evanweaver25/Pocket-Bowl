@@ -207,6 +207,8 @@ export function advanceDown(spotY) {
 }
 
 /* The try for two: it is in or it is not. No yards or tackles are credited for it. */
+const ROAM = 2; // s after you score in the end zone that you can still run your scorer
+
 function endTry(kind, why) {
   const off = G.off,
     good = kind === 'td';
@@ -216,13 +218,22 @@ function endTry(kind, why) {
   G.tackler = null;
   G.fumble = null;
   G.pickedBy = kind === 'int' ? why : null;
-  if (good) sfx.td();
-  else sfx.miss();
+  const title = good ? 'TWO POINTS!' : 'NO GOOD',
+    cls = good === (off === 'home') || G.auto ? 'td' : 'bad';
+  if (good) {
+    // shown the way a touchdown is: the box at once, your man's run-on, then the details
+    const c = ball.carrier;
+    if (off === 'home' && !G.auto) G.roam = { p: c, left: ROAM };
+    G.fx = { x: c.x, y: c.y, t: 0 };
+    celebrate(c, off, '2 PT ' + (ball.rcv ? 'CATCH' : 'RUN'));
+    showBanner(title, '', '', cls);
+    sfx.td();
+  } else sfx.miss();
   finishPlay(kind, [
-    good ? 'TWO POINTS!' : 'NO GOOD',
+    title,
     good ? '+2 FOR ' + ROSTER[off].name : ROSTER[off].name + ' MISS THE TRY',
     otDecided() ? 'THAT ENDS IT' : 'KICKOFF NEXT',
-    good === (off === 'home') || G.auto ? 'td' : 'bad'
+    cls
   ]);
 }
 
@@ -235,8 +246,6 @@ function finishPlay(kind, args) {
   setMode('dead');
   updateHud();
 }
-
-const ROAM = 2; // s after your touchdown that you can still run your scorer
 
 export function endPlay(kind, why) {
   if (G.mode !== 'live') return;

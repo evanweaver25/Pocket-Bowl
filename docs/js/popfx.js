@@ -24,7 +24,7 @@ const STYLES = {
   first: ['hop', 'arrows'],
   tired: ['sag', 'sweat'],
   hurried: ['jitter', 'sweat'],
-  confused: ['wave', 'question'],
+  confused: ['wave'],
   fooled: ['sway', 'swirl'],
   dropped: ['drop'],
   fumble: ['tumble'],
@@ -154,18 +154,6 @@ const EFFECTS = {
       const k = (t * 1.8 + i * 0.25) % 1,
         side = i % 2 ? 1 : -1;
       dot(side * (half + 1 + k * 6), -6 + k * k * 16, 2, 3, color);
-    }
-  },
-  question(t, half, color) {
-    ctx.font = '6px "Press Start 2P", monospace';
-    for (let i = 0; i < 2; i++) {
-      ctx.save();
-      ctx.translate(
-        Math.round((i ? 1 : -1) * (half + 3) + Math.sin(t * 8 + i * 3) * 2),
-        Math.round(-5 - Math.sin(t * 10 + i * 2) * 3)
-      );
-      glyph('?', color);
-      ctx.restore();
     }
   },
   swirl(t, half, color) {
