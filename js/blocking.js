@@ -130,7 +130,7 @@ export function updateBlocking(dt) {
   for (const d of world.defs) if (d.immune > 0) d.immune -= dt;
   const run = runBlocking() || G.committed; // nobody lets go because his quarterback runs past him
   const center = world.oline[CENTER];
-  for (const o of world.oline) {
+  for (const o of [...world.oline, ...world.recv.filter(p => p.stays)]) {
     const ox = o.x,
       oy = o.y;
     if (o.eng) {
@@ -204,7 +204,7 @@ export function updateBlocking(dt) {
 export function updateCatchBlockers(dt) {
   const c = ball.carrier;
   for (const b of world.recv) {
-    if (b === c) continue;
+    if (b === c || b.stays) continue; // a tight end kept in stays with the line
     const bx = b.x,
       by = b.y;
     if (b.miss > 0) b.miss -= dt;

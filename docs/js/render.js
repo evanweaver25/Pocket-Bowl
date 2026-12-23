@@ -345,14 +345,15 @@ function drawAimGuide(cy) {
   let on = false,
     ringR = 13,
     nearest = 1e9;
-  const ghosts = world.recv.map(r => routePos(r, dur));
+  const eligible = world.recv.filter(r => !r.stays),
+    ghosts = eligible.map(r => routePos(r, dur));
   ghosts.forEach((g, i) => {
     const dd = Math.hypot(g.x - a.tx, g.y - a.ty);
-    if (dd < world.recv[i].catchR) on = true;
+    if (dd < eligible[i].catchR) on = true;
     if (dd < nearest) {
       // the ring shows the reach of the receiver nearest the spot
       nearest = dd;
-      ringR = world.recv[i].catchR;
+      ringR = eligible[i].catchR;
     }
   });
   const col = on ? '#7dff7d' : a.bullet ? '#ff8a3d' : '#ffd23f';
@@ -444,6 +445,7 @@ export function draw() {
     userOff() && G.play.kind === 'pass' && (G.mode === 'live' || G.mode === 'pre') && ball.carrier === world.qb;
   if (canThrow)
     for (const r of world.recv) {
+      if (r.stays) continue;
       // the number of a man outside the picture stays at its edge
       const x = clamp(r.x, G.camX + 9, G.camX + W / G.zoom - 9);
       const y = Math.max(Math.ceil(9 / G.zoom), Math.round(r.y - cy) - 11),

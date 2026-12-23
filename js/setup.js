@@ -96,7 +96,25 @@ export function setupPlay() {
   $('pname').textContent = userDef() ? ROSTER.away.name + ' BALL' : 'PLAY: ' + pl.name;
   showDefense();
   resetMoves();
+  // TE BLOCK is only offered with a tight end out there, and never carries over from the play before
+  screenEl.dataset.te = world.recv.some(p => p.pos === 'TE') ? 'yes' : '';
+  $('teblock').setAttribute('aria-pressed', 'false');
 }
+
+/* TE BLOCK, before the snap of your pass or play action: every tight end stays in and protects like a sixth lineman,
+   runs no route and cannot be thrown to. */
+function toggleTeBlock() {
+  if (G.mode !== 'pre' || !userOff() || G.play.kind !== 'pass') return;
+  const on = $('teblock').getAttribute('aria-pressed') !== 'true';
+  $('teblock').setAttribute('aria-pressed', on);
+  for (const p of world.recv)
+    if (p.pos === 'TE') {
+      p.stays = on;
+      p.hx = p.x; // where he protects from
+      p.hy = p.y;
+    }
+}
+export const initTeBlock = () => $('teblock').addEventListener('click', toggleTeBlock);
 
 /* Showing blitz: one man of this position creeps up to the line. If he is `coming` he goes after the quarterback; if not it is a fake,
    and at the snap he drops to the man or the zone he had all along. The two line up exactly alike, the other safety's help

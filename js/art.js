@@ -105,7 +105,7 @@ export function drawFieldRoutes(cy) {
     );
   }
   for (const r of world.recv) {
-    if (!r.route) continue;
+    if (!r.route || r.stays) continue;
     const fake = G.play.fake && r === world.recv[1];
     strokeRoute(
       ctx,

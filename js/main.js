@@ -10,7 +10,7 @@ import { movesMode } from './moves.js';
 import { asCall } from './calls.js';
 import { PLAYS } from './playbook.js';
 import { draw } from './render.js';
-import { rollPlay, setupPlay } from './setup.js';
+import { rollPlay, setupPlay, initTeBlock } from './setup.js';
 import { updateLive, updateRoam } from './sim.js';
 import { updateCamera } from './camera.js';
 import { ST } from './stats.js';
@@ -124,6 +124,7 @@ function boot(d) {
   initRoster();
   initTeams();
   initDefCall();
+  initTeBlock();
   initHuddle();
   initSeason();
   initReport();

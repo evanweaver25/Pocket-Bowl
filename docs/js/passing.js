@@ -103,6 +103,7 @@ export function launch(tx, ty, bullet) {
     bd = 1e9;
   for (const r of world.recv) {
     r.hunt = null;
+    if (r.stays) continue;
     const q = routePos(r, ball.dur),
       dd = Math.hypot(q.x - tx, q.y - ty);
     if (dd < bd) {
@@ -124,7 +125,7 @@ export function launch(tx, ty, bullet) {
 
 export function autoThrow(r, bullet) {
   if (!userOff()) return; // keyboard shortcut: throw to a receiver's lead spot
-  if (!r || !world.qb) return;
+  if (!r || r.stays || !world.qb) return;
   const p = leadSpot(world.qb, r, bullet);
   tryThrow(clamp(p.x, 4, W - 4), p.y, bullet);
 }
@@ -234,7 +235,7 @@ export function updateBall(dt) {
     bd = 1e9;
   for (const r of world.recv) {
     const dd = toSpot(r);
-    if (dd < r.catchR && dd < bd) {
+    if (!r.stays && dd < r.catchR && dd < bd) {
       bd = dd;
       best = r;
     }

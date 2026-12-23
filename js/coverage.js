@@ -58,6 +58,7 @@ export function watchCoverage(dt) {
   if (next > 0) return;
   next = LOOK_EVERY;
   for (const r of world.recv) {
+    if (r.stays) continue;
     const p = leadSpot(q, r),
       d = Math.hypot(p.x - q.x, p.y - q.y);
     if (d > q.range * 0.97 || d < 22 || p.x < 6 || p.x > W - 6 || p.y < BACK_LINE) continue;

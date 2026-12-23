@@ -198,6 +198,10 @@ body{font-family:var(--pixel)}
 .touch{display:none}
 #pstrip{position:absolute;left:0;top:33cqh;width:var(--side);display:none;padding:0 1cqh;font-size:max(6px,2cqh);text-align:center}
 #screen[data-mode="pre"] #pstrip{display:block}
+#teblock{position:absolute;z-index:3;left:calc(var(--side) + 2cqh);top:2cqh;display:none;font-family:var(--pixel);font-size:max(8px,2.8cqh);color:var(--chalk);background:rgba(10,14,21,.85);border:.7cqh solid #8a94a3;padding:2.4cqh 2.8cqh;cursor:pointer;-webkit-tap-highlight-color:transparent}
+#teblock[aria-pressed="true"]{color:var(--ink);background:var(--gold);border-color:var(--chalk);box-shadow:0 0 0 .6cqh var(--gold)}
+#screen[data-mode="pre"][data-side="off"][data-kind="pass"][data-te="yes"] #teblock{display:block}
+#screen[data-mode="pre"][data-side="off"][data-kind="pass"][data-te="yes"] #prompt .hint{margin-left:32cqh} /* the first-time hint keeps clear of it */
 #pname{display:block;color:var(--gold);margin-top:1cqh;line-height:1.5}
 /* the defensive alignment, top left: in the strip before the snap, on its own once the ball is snapped */
 #pdef,#dline{display:block;white-space:pre-line;line-height:1.5;color:var(--chalk)}

@@ -168,7 +168,7 @@ export function updateDefense(dt) {
       let m = null,
         md = 1e9;
       for (const r of world.recv)
-        if (Math.hypot(r.x - z.x, (r.y - z.y) * drop(r.y)) < z.r) {
+        if (!r.stays && Math.hypot(r.x - z.x, (r.y - z.y) * drop(r.y)) < z.r) {
           const dd = Math.hypot(r.x - d.x, r.y - d.y);
           if (dd < md) {
             md = dd;

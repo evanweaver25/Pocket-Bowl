@@ -60,7 +60,7 @@ export function updateLive(dt) {
   }
   const holding = G.play.kind === 'pass' && c === world.qb; // the quarterback still has it: finished routes work to get open
   for (const r of world.recv) {
-    if (r === c) continue;
+    if (r === c || r.stays) continue; // kept in to protect: he is moved with the line (blocking.js)
     if (holding) updateScramble(r, dt);
     if (r === world.ctrl && (ball.flying || ball.loose) && inp.active) steer(r, r.speed, dt, inp);
     else if (r.hunt && ball.flying) {
