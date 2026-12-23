@@ -2,7 +2,7 @@
    ever complete and from one version: a file that does not match fails the download, and the old copy carries on. */
 const FILES = {
   "app/app.css": "sha256-YoxluIsagY6dEJr2LiOCCTzWqZDOegNxtC52kOWk7+Q=",
-  "app/app.js": "sha256-iNMgzfbrqmu9w4r5GIUEYIOEhDFSEYdbSAo+P0JKHQI=",
+  "app/app.js": "sha256-kryM4QXdyGKQR66zdg2uiv+9llvxSVXenV3Chlqc4tM=",
   "app/fonts/OFL.txt": "sha256-cFlgwygaV2XswLWb1O18pZ7tFldIB2vC/D6P2/65RLA=",
   "app/fonts/press-start-2p.woff2": "sha256-QhRLl70pQupgbl2IBoTq4Pe+XIBL3Vex+qxajXaZrm4=",
   "app/icons/icon-180.png": "sha256-bCQSV4f6fYFh09uVQNalookvcgAeB7ad7izYNpAXJhk=",
@@ -28,7 +28,7 @@ const FILES = {
   "js/defense.js": "sha256-oTSZ6PLNmnMH4zw0olBtBhyFc8gJxbqCrO+V/5GIUrM=",
   "js/draw-kick.js": "sha256-qQV5/jDryMMpDDtlnt99N8/ohtonjtlKBR7qm0/KSUg=",
   "js/edits.js": "sha256-CIvwr5j+AaVGsYP74WuyE28blU67vlB44E7GnaIBpZY=",
-  "js/game.js": "sha256-DTCNjD9WzPcud0ooX+7g1USCnFk9Rrjjta7083fsKwY=",
+  "js/game.js": "sha256-Z1C+HPiZylpUU5RsZAfHXKgN4AYdu2Q2VpRc++8GNec=",
   "js/guide.js": "sha256-PN2zaTsRg6r0G/PIOvhwDd3V1ziSipY3pVkQzr6vhWE=",
   "js/huddle.js": "sha256-/DsWIZ9jsbyUktnYT9tBwuEWCB+rJXQQ9GxHiirrd5M=",
   "js/input.js": "sha256-Xlb3wQUzYwzn2thZwZXN7MnYUWVJN/hLFPe6tEgCS8k=",
@@ -72,7 +72,7 @@ const FILES = {
   "manifest.webmanifest": "sha256-2hM+RYMQcrzvJTNmhgWcSN0gF5RAK+ggfouM1edT1kE="
 };
 const PREFIX = 'pocket-bowl-app-',
-  CACHE = PREFIX + '1.10.4-64f66962dc',
+  CACHE = PREFIX + '1.10.5-a0a22cd732',
   full = path => new URL(path, self.registration.scope).href;
 
 self.addEventListener('install', e =>
@@ -82,7 +82,7 @@ self.addEventListener('install', e =>
       try {
         await Promise.all(
           Object.entries(FILES).map(async ([path, integrity]) => {
-            const r = await fetch(full(path) + '?v=1.10.4-64f66962dc', { cache: 'reload', integrity });
+            const r = await fetch(full(path) + '?v=1.10.5-a0a22cd732', { cache: 'reload', integrity });
             if (!r.ok) throw new Error(path);
             await cache.put(full(path), r);
           })

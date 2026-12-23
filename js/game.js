@@ -33,6 +33,9 @@ import { ST, kicked, resetStats, stat } from './stats.js';
 import { openCall, say, setMode, showTitle, updateHud } from './ui.js';
 
 /* Offense or defense only: every series starts at the yard line picked on the title screen (yards from the offense's own goal line). */
+const teamName = t => ROSTER[t].name;
+/* Where the other team takes over from a turnover at field position y, turned around to face their way. */
+const takeoverAt = y => clamp(WORLD_H - y, TOP_GOAL + 5 * PPY, OWN_GOAL - PPY);
 const seriesY = () => OWN_GOAL - G.startYd * PPY;
 
 /* only: 'both' plays offense and defense; 'off' or 'def' skips the other team's possessions; the rest are the kicking tests. */
@@ -232,7 +235,7 @@ function endTry(kind, why) {
   } else sfx.miss();
   finishPlay(kind, [
     title,
-    good ? '+2 FOR ' + ROSTER[off].name : ROSTER[off].name + ' MISS THE TRY',
+    good ? '+2 FOR ' + teamName(off) : teamName(off) + ' MISS THE TRY',
     otDecided() ? 'THAT ENDS IT' : 'KICKOFF NEXT',
     cls
   ]);
@@ -248,13 +251,150 @@ function finishPlay(kind, args) {
   updateHud();
 }
 
+/* Each of these settles one way a play can end: the score, stats, possession and down, then what the banner says.
+   p is the play just run: c had the ball (nobody, on an incompletion), off had it, tk tackled him. */
+function touchdown(p) {
+  const { c, off, mine } = p,
+    title = 'TOUCHDOWN!',
+    cls = mine || G.auto ? 'td' : 'bad';
+  let tag = '';
+  addScore(off, 6);
+  if (ball.rcv) {
+    stat(world.qb).ptd++;
+    stat(ball.rcv).ctd++;
+  } else if (G.play.kind === 'run' || (c === world.qb && world.qb.crossed)) stat(c).rtd++;
+  G.change = { team: other(off), losY: START_Y, kickoff: off }; // the scoring team kicks off
+  driveOver(off);
+  if (!G.auto) crowdReact(off === 'home', 1);
+  if (otDecided() && G[off] > G[other(off)])
+    tag = 'THAT WINS IT!'; // no try once overtime is settled
+  else if (mine) {
+    G.xpNext = true;
+    tag = 'KICK IT OR GO FOR TWO?';
+  } else if (aiGoesForTwo(off)) {
+    G.twoNext = true;
+    tag = teamName(off) + ' GO FOR TWO';
+  } else {
+    const ok = computerKick(ROSTER[off].k, XP_DIST) === 'good';
+    kicked(ROSTER[off].k, 'xp', ok, XP_DIST);
+    if (ok) addScore(off, 1);
+    tag = ok ? 'EXTRA POINT GOOD' : 'EXTRA POINT NO GOOD';
+  }
+  if (mine) G.roam = { p: c, left: ROAM }; // your man runs on before the call comes up
+  G.fx = { x: c.x, y: c.y, t: 0 };
+  const yd = Math.round((G.losY - c.y) / PPY);
+  celebrate(c, off, yd + ' YD ' + (ball.rcv ? 'CATCH' : G.play.kind === 'ret' ? 'RETURN' : 'RUN'));
+  showBanner(title, '', '', cls); // the box is up the moment he is in; the details follow
+  sfx.td();
+  return [title, '+6 FOR ' + teamName(off), tag, cls];
+}
+
+function interception({ off, mine }, d) {
+  stat(d).int++;
+  stat(world.qb).int++;
+  driveOver(off);
+  if (!G.auto) crowdReact(off !== 'home', 0.9);
+  const touchback = ball.y <= TOP_GOAL; // picked off in the intercepting team's own end zone
+  G.change = { team: other(off), losY: touchback ? START_Y : takeoverAt(ball.y) };
+  const tag = touchback ? 'TOUCHBACK. ' + teamName(other(off)) + ' AT THEIR 25' : teamName(other(off)) + ' TAKE OVER';
+  G.fx = { x: ball.x, y: ball.y, t: 0 };
+  sfx.hit();
+  return ['INTERCEPTED!', 'BY ' + d.name + ' (' + teamName(other(off)) + ')', tag, mine ? 'bad' : 'td'];
+}
+
+function incompletion(why) {
+  const tag = advanceDown(G.losY);
+  sfx.miss();
+  return [why || 'INCOMPLETE', 'NO GAIN', tag, ''];
+}
+
+/* Brought down behind his own goal line: two points and the ball to the other team. */
+function safety({ off, mine }) {
+  const sc = other(off);
+  addScore(sc, 2);
+  G.change = { team: sc, losY: START_Y };
+  driveOver(off);
+  if (G.ot) G.ot.safety = true;
+  if (!G.auto) crowdReact(sc === 'home', 0.9);
+  sfx.hit();
+  return ['SAFETY', '+2 FOR ' + teamName(sc), teamName(sc) + ' GET THE BALL', mine ? 'bad' : 'td'];
+}
+
+/* The ball came out as he was hit: the defense recovers it half the time. Changes what the banner says. */
+function fumbled({ c, off, mine }, fum, banner) {
+  stat(c).fum++;
+  stat(fum.by).ff++;
+  pop(c, 'fumble');
+  pop(fum.lost ? fum.by : c, 'gotIt', NEXT);
+  banner.title = fum.hit ? 'FUMBLE! BIG HIT' : 'FUMBLE!';
+  if (!fum.lost) {
+    banner.sub = teamName(off) + ' RECOVER. ' + banner.gain;
+    return;
+  }
+  banner.sub = 'RECOVERED BY ' + fum.by.name + ' (' + teamName(other(off)) + ')';
+  banner.cls = mine ? 'bad' : 'td';
+  stat(fum.by).fr++;
+  G.change = { team: other(off), losY: takeoverAt(c.y) };
+  driveOver(off);
+  if (!G.auto) crowdReact(off !== 'home', 0.9);
+  banner.tag = teamName(other(off)) + ' TAKE OVER';
+}
+
+/* Tackled, out of bounds or down after a dive, short of the end zone. */
+function downed(p, kind, why, fum) {
+  const { c, off, tk, sacked, mine } = p,
+    spot = c.y,
+    gain = Math.round((G.losY - spot) / PPY),
+    ret = G.play.kind === 'ret',
+    banner = {
+      gain: gain > 0 ? 'GAIN OF ' + gain + ' YD' : gain === 0 ? 'NO GAIN' : 'LOSS OF ' + -gain + ' YD',
+      cls: sacked ? (mine ? 'bad' : 'td') : ''
+    };
+  banner.title =
+    kind === 'dive' ? why : kind === 'oob' ? 'OUT OF BOUNDS' : ret ? G.play.name : sacked ? 'SACKED' : 'TACKLED';
+  banner.sub = (c === world.qb && !sacked && !ret ? 'QB RUN. ' : '') + banner.gain;
+  if (ret) {
+    G.change = { team: off, losY: spot };
+    banner.tag = teamName(off) + ' BALL, 1ST & 10';
+  } else banner.tag = advanceDown(spot);
+  if (fum) shake('fumble');
+  else if (sacked) shake('sack');
+  else if (tk && tk.lunge > 0) shake('hit');
+  if (fum) fumbled(p, fum, banner);
+  sfx.hit();
+  // tackled in bounds with the same team keeping the ball: the clock runs until the next snap, unless someone calls timeout
+  if ((kind === 'tackle' || kind === 'dive') && !ret && !G.change && G.clockOn) G.runoff = RUNOFF;
+  return [banner.title, banner.sub, banner.tag, banner.cls];
+}
+
+/* Yards and tackles, to the people involved. */
+function creditPlay({ c, off, tk, sacked }, kind) {
+  if (!c || kind === 'incomplete') return;
+  const yds = Math.round((G.losY - c.y) / PPY);
+  if (yds >= 15 && kind !== 'td' && !G.auto) crowdReact(off === 'home', 0.6);
+  if (ball.rcv) {
+    stat(world.qb).pyd += yds;
+    stat(ball.rcv).ryd += yds;
+  } else if (G.play.kind === 'run' || (c === world.qb && !sacked && G.play.kind === 'pass')) {
+    const s = stat(c);
+    s.rush++;
+    s.rsyd += yds;
+    s.rlng = s.rush === 1 ? yds : Math.max(s.rlng, yds);
+  }
+  if (tk && (kind === 'tackle' || kind === 'dive')) {
+    stat(tk).tkl++;
+    if (sacked) {
+      stat(tk).sck++;
+      if (!G.auto) crowdReact(off !== 'home', 0.6);
+    }
+  }
+}
+
 export function endPlay(kind, why) {
   if (G.mode !== 'live') return;
   const c = ball.carrier,
     off = G.off,
-    nm = t => ROSTER[t].name,
-    mine = off === 'home' && !G.auto;
-  const tk = G.tackler;
+    tk = G.tackler;
   // a pass play that ends with the quarterback behind the line is a sack, scramble or not; anywhere else he was running
   const sacked =
     c === world.qb &&
@@ -267,153 +407,21 @@ export function endPlay(kind, why) {
     endTry(kind, why);
     return;
   }
-  let inBounds = false; // a tackle that leaves the clock running
-  if (c && kind !== 'incomplete') {
-    // credit the play to the people involved
-    const yds = Math.round((G.losY - c.y) / PPY);
-    if (yds >= 15 && kind !== 'td' && !G.auto) crowdReact(off === 'home', 0.6);
-    if (ball.rcv) {
-      stat(world.qb).pyd += yds;
-      stat(ball.rcv).ryd += yds;
-    } else if (G.play.kind === 'run' || (c === world.qb && !sacked && G.play.kind === 'pass')) {
-      const s = stat(c);
-      s.rush++;
-      s.rsyd += yds;
-      s.rlng = s.rush === 1 ? yds : Math.max(s.rlng, yds);
-    }
-    if (tk && (kind === 'tackle' || kind === 'dive')) {
-      stat(tk).tkl++;
-      if (sacked) {
-        stat(tk).sck++;
-        if (!G.auto) crowdReact(off !== 'home', 0.6);
-      }
-    }
-  }
+  const p = { c, off, tk, sacked, mine: off === 'home' && !G.auto };
+  creditPlay(p, kind);
   G.tackler = null;
   const fum = G.fumble;
   G.fumble = null;
-  let title = '',
-    sub = '',
-    tag = '',
-    cls = '';
-  if (kind === 'td') {
-    title = 'TOUCHDOWN!';
-    sub = '+6 FOR ' + nm(off);
-    cls = mine || G.auto ? 'td' : 'bad';
-    addScore(off, 6);
-    if (ball.rcv) {
-      stat(world.qb).ptd++;
-      stat(ball.rcv).ctd++;
-    } else if (G.play.kind === 'run' || (c === world.qb && world.qb.crossed)) stat(c).rtd++;
-    G.change = { team: other(off), losY: START_Y, kickoff: off }; // the scoring team kicks off
-    driveOver(off);
-    if (!G.auto) crowdReact(off === 'home', 1);
-    if (otDecided() && G[off] > G[other(off)])
-      tag = 'THAT WINS IT!'; // no try once overtime is settled
-    else if (mine) {
-      G.xpNext = true;
-      tag = 'KICK IT OR GO FOR TWO?';
-    } else if (aiGoesForTwo(off)) {
-      G.twoNext = true;
-      tag = nm(off) + ' GO FOR TWO';
-    } else {
-      const ok = computerKick(ROSTER[off].k, XP_DIST) === 'good';
-      kicked(ROSTER[off].k, 'xp', ok, XP_DIST);
-      if (ok) addScore(off, 1);
-      tag = ok ? 'EXTRA POINT GOOD' : 'EXTRA POINT NO GOOD';
-    }
-    if (mine) G.roam = { p: c, left: ROAM }; // your man runs on before the call comes up
+  let banner;
+  if (kind === 'td') banner = touchdown(p);
+  else if (kind === 'int') banner = interception(p, why);
+  else if (kind === 'incomplete') banner = incompletion(why);
+  else {
     G.fx = { x: c.x, y: c.y, t: 0 };
-    const yd = Math.round((G.losY - c.y) / PPY);
-    celebrate(c, off, yd + ' YD ' + (ball.rcv ? 'CATCH' : G.play.kind === 'ret' ? 'RETURN' : 'RUN'));
-    showBanner(title, '', '', cls); // the box is up the moment he is in; the details follow
-    sfx.td();
-  } else if (kind === 'int') {
-    const d = why;
-    stat(d).int++;
-    stat(world.qb).int++;
-    driveOver(off);
-    if (!G.auto) crowdReact(off !== 'home', 0.9);
-    title = 'INTERCEPTED!';
-    sub = 'BY ' + d.name + ' (' + nm(other(off)) + ')';
-    cls = mine ? 'bad' : 'td';
-    const touchback = ball.y <= TOP_GOAL; // picked off in the intercepting team's own end zone
-    G.change = {
-      team: other(off),
-      losY: touchback ? START_Y : clamp(WORLD_H - ball.y, TOP_GOAL + 5 * PPY, OWN_GOAL - PPY)
-    };
-    tag = touchback ? 'TOUCHBACK. ' + nm(other(off)) + ' AT THEIR 25' : nm(other(off)) + ' TAKE OVER';
-    G.fx = { x: ball.x, y: ball.y, t: 0 };
-    sfx.hit();
-  } else if (kind === 'incomplete') {
-    title = why || 'INCOMPLETE';
-    sub = 'NO GAIN';
-    tag = advanceDown(G.losY);
-    sfx.miss();
-  } else {
-    G.fx = { x: c.x, y: c.y, t: 0 };
-    const spot = c.y,
-      gain = Math.round((G.losY - spot) / PPY);
-    const gtxt = gain > 0 ? 'GAIN OF ' + gain + ' YD' : gain === 0 ? 'NO GAIN' : 'LOSS OF ' + -gain + ' YD';
-    if (spot >= OWN_GOAL) {
-      const sc = other(off);
-      title = 'SAFETY';
-      sub = '+2 FOR ' + nm(sc);
-      cls = mine ? 'bad' : 'td';
-      addScore(sc, 2);
-      G.change = { team: sc, losY: START_Y };
-      driveOver(off);
-      if (G.ot) G.ot.safety = true;
-      if (!G.auto) crowdReact(sc === 'home', 0.9);
-      tag = nm(sc) + ' GET THE BALL';
-      sfx.hit();
-    } else {
-      title =
-        kind === 'dive'
-          ? why
-          : kind === 'oob'
-            ? 'OUT OF BOUNDS'
-            : G.play.kind === 'ret'
-              ? G.play.name
-              : sacked
-                ? 'SACKED'
-                : 'TACKLED';
-      if (sacked) cls = mine ? 'bad' : 'td';
-      sub = (c === world.qb && !sacked && G.play.kind !== 'ret' ? 'QB RUN. ' : '') + gtxt;
-      if (G.play.kind === 'ret') {
-        G.change = { team: off, losY: spot };
-        tag = nm(off) + ' BALL, 1ST & 10';
-      } else tag = advanceDown(spot);
-      if (fum) shake('fumble');
-      else if (sacked) shake('sack');
-      else if (tk && tk.lunge > 0) shake('hit');
-      inBounds = (kind === 'tackle' || kind === 'dive') && G.play.kind !== 'ret';
-      if (fum) {
-        // the ball came out: the defense recovers it half the time
-        stat(c).fum++;
-        stat(fum.by).ff++;
-        pop(c, 'fumble');
-        pop(fum.lost ? fum.by : c, 'gotIt', NEXT);
-        title = fum.hit ? 'FUMBLE! BIG HIT' : 'FUMBLE!';
-        if (fum.lost) {
-          sub = 'RECOVERED BY ' + fum.by.name + ' (' + nm(other(off)) + ')';
-          cls = mine ? 'bad' : 'td';
-          stat(fum.by).fr++;
-          G.change = { team: other(off), losY: clamp(WORLD_H - spot, TOP_GOAL + 5 * PPY, OWN_GOAL - PPY) };
-          driveOver(off);
-          if (!G.auto) crowdReact(off !== 'home', 0.9);
-          tag = nm(other(off)) + ' TAKE OVER';
-        } else {
-          sub = nm(off) + ' RECOVER. ' + gtxt;
-        }
-      }
-      sfx.hit();
-    }
+    banner = c.y >= OWN_GOAL ? safety(p) : downed(p, kind, why, fum);
   }
-  // tackled in bounds with the same team keeping the ball: the clock runs until the next snap, unless someone calls timeout
-  if (inBounds && !G.change && G.clockOn) G.runoff = RUNOFF;
   G.pickedBy = kind === 'int' ? why : null; // he is seen holding it
-  finishPlay(kind, [title, sub, tag, cls]);
+  finishPlay(kind, banner);
 }
 
 /* The kicking tests have no clock. */
