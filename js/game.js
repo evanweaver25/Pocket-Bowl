@@ -155,13 +155,17 @@ function applyChange() {
 
 export function showBanner(title, sub, tag, cls, ms) {
   if (G.sim) return;
+  const b = $('banner'),
+    look = 'show ' + (cls || ''),
+    up = b.className === look && $('bt').textContent === title; // already up: fill in the rest without slamming it in again
   $('bt').textContent = title;
   $('bs').textContent = sub;
   $('bg').textContent = tag;
-  const b = $('banner');
-  b.className = '';
-  void b.offsetWidth;
-  b.className = 'show ' + (cls || '');
+  if (!up) {
+    b.className = '';
+    void b.offsetWidth;
+    b.className = look;
+  }
   const tok = (G.bannerTok = (G.bannerTok || 0) + 1);
   if (ms)
     setTimeout(() => {
@@ -312,6 +316,7 @@ export function endPlay(kind, why) {
     G.fx = { x: c.x, y: c.y, t: 0 };
     const yd = Math.round((G.losY - c.y) / PPY);
     celebrate(c, off, yd + ' YD ' + (ball.rcv ? 'CATCH' : G.play.kind === 'ret' ? 'RETURN' : 'RUN'));
+    showBanner(title, '', '', cls); // the box is up the moment he is in; the details follow
     sfx.td();
   } else if (kind === 'int') {
     const d = why;

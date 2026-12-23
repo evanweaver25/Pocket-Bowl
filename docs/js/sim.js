@@ -219,6 +219,11 @@ export function updateRoam(dt) {
   p.vx = (p.x - x) / dt;
   p.vy = (p.y - y) / dt;
   p.anim += Math.hypot(p.x - x, p.y - y) * 0.18;
+  if (G.fx) G.fx.t += dt; // the burst where he crossed plays out
   G.roam.left -= dt;
-  if (G.roam.left <= 0) G.roam = null;
+  if (G.roam.left > 0) return;
+  G.roam = null;
+  // his time is up: the details come at once
+  if (G.moments.party) G.moments.party.wait = 0;
+  if (G.bannerIn) G.bannerIn.at = 0;
 }

@@ -96,6 +96,7 @@ export function celebrate(p, side, how) {
     p,
     side,
     how,
+    wait: PARTY_WAIT,
     bits: Array.from({ length: calm.matches ? 0 : 46 }, (_, i) => ({
       x: Math.random() * W,
       y: -Math.random() * H * 0.9,
@@ -109,7 +110,7 @@ export function celebrate(p, side, how) {
 /* Drawn last and never mirrored. */
 export function drawParty() {
   const m = G.moments.party,
-    t = G.deadT - PARTY_WAIT;
+    t = m ? G.deadT - m.wait : 0;
   if (!m || G.mode !== 'dead' || t < 0) return;
   const { kit } = ROSTER[m.side],
     slide = calm.matches ? 1 : clamp(t / 0.22, 0, 1),
