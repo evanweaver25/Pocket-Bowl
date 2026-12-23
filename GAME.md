@@ -74,7 +74,7 @@ The defensive alignment shown on the left, and the test scenarios behind the TES
 | `js/guide.js` | The ratings guide screen. Its text is written by hand: update it when a rule changes |
 | `js/sound.js` | Sound effects |
 | `js/ambience.js` | The crowd and the music, generated in the browser (no sound files) |
-| `js/render.js`, `js/art.js` | Drawing the field and players; route and defense art |
+| `js/render.js`, `js/art.js` | Drawing the field and players; route and defense art; the yellow ring under your man and, on defense, the red ring under whoever you see with the ball |
 
 State that changes during a play lives on `world` (for example `world.qb`), not in module variables, so any module can read it.
 
