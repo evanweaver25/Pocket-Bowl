@@ -37,7 +37,7 @@ The defensive alignment shown on the left, and the test scenarios behind the TES
 | `js/zoom.js` | The player's own zoom setting, the - and + in the menu |
 | `js/speed.js` | The player's own game speed, the slider in the menu |
 | `js/menu.js` | The MENU button's panel: your settings and the way to the main menu |
-| `js/setup.js` | Lining both teams up for a play, and the TE BLOCK button (tight ends stay in to protect on that pass) |
+| `js/setup.js` | Lining both teams up for a play, and the TE BLOCK button (tight ends stay in to protect on that pass), and the hot quarterback (2 completions in a row) |
 | `js/sim.js` | Per-frame simulation of a live play |
 | `js/defense.js` | Defensive AI: rush, man, zone, deep safeties, jumps and dashes |
 | `js/blocking.js` | Blocks (line, run plays, after a catch), how long they hold, and the pocket push |

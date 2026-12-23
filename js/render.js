@@ -171,6 +171,21 @@ function drawPlayer(p, cy) {
   upright(y, () => drawBody(p, x, y, { front, hasBall: showsBall(p) }));
 }
 
+/* The fire at a hot quarterback's feet. */
+function drawFire(p, cy) {
+  const y = Math.round(p.y - cy);
+  upright(y, () => {
+    ctx.save();
+    ctx.globalAlpha = 1;
+    ctx.fillStyle = '#fff'; // an emoji is drawn as see-through as the last colour used
+    ctx.font = '11px sans-serif';
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.fillText('🔥', Math.round(p.x), y + 13);
+    ctx.restore();
+  });
+}
+
 /* A ring on the turf around his feet. */
 function drawRing(p, cy, color) {
   ctx.strokeStyle = color;
@@ -421,6 +436,7 @@ export function draw() {
     ctx.globalAlpha = 1;
   }
   for (const p of all) drawPlayer(p, cy);
+  if (world.qb?.hot) drawFire(world.qb, cy);
   // sparks where a block is holding
   if (G.mode === 'live')
     for (const o of world.oline) {

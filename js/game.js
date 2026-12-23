@@ -48,6 +48,7 @@ export function startGame(only = 'both', mine, theirs, fixture = null) {
   G.only = only;
   resetStats();
   newRules();
+  G.streak = { home: 0, away: 0 }; // completions in a row, for the hot quarterback
   G.defPick = null;
   G.testLast = null;
   G.playIdx = 1;
@@ -392,6 +393,7 @@ function creditPlay({ c, off, tk, sacked }, kind) {
 
 export function endPlay(kind, why) {
   if (G.mode !== 'live') return;
+  if (kind === 'incomplete' || kind === 'int') G.streak[G.off] = 0; // a two-point try too
   const c = ball.carrier,
     off = G.off,
     tk = G.tackler;

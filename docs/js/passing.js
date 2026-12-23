@@ -290,4 +290,5 @@ export function updateBall(dt) {
   ball.rcv = best;
   stat(best).rec++;
   stat(world.qb).cmp++;
+  G.streak[G.off]++;
 }
