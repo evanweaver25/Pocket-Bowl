@@ -32,7 +32,7 @@ The defensive alignment shown on the left, and the test scenarios behind the TES
 | `js/players.js` | Building a player from ratings, movement, stamina, fumble chance, the jump and dash |
 | `js/playbook.js` | Offensive plays, and running them the other way round; defensive alignments (4-3, 3-4, nickel, dime) |
 | `js/view.js` | The screen's shape, the field's window, the thumb strips, and turning everything when the phone is held upright |
-| `js/scout.js` | The DEF ART and TYPES switches in the menu: show or hide the defense's call and art, and the player types |
+| `js/scout.js` | The OPP ART and TYPES switches in the menu: show the other team's play art (your own is always drawn), and the player types |
 | `js/zoom.js` | The player's own zoom setting, the - and + in the menu |
 | `js/speed.js` | The player's own game speed, the slider in the menu |
 | `js/menu.js` | The MENU button's panel: your settings and the way to the main menu |

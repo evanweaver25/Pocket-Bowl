@@ -378,8 +378,9 @@ export function draw() {
   ctx.translate(-camX, 0);
   drawField(cy);
   drawChains(cy);
-  if ((G.mode === 'pre' || G.mode === 'call') && !userDef()) drawFieldRoutes(cy);
-  if (G.mode === 'pre' && G.scout) drawDefArt(cy);
+  // your own play art is always there; theirs only with OPP ART on (scout.js)
+  if ((G.mode === 'pre' || G.mode === 'call') && (!userDef() || G.scout)) drawFieldRoutes(cy);
+  if (G.mode === 'pre' && (userDef() || G.scout)) drawDefArt(cy);
   drawGoalposts(cy);
   const all = [world.qb, ...world.recv, ...world.oline, ...world.defs].sort((a, b) => a.y - b.y);
   const mc = ball.carrier;

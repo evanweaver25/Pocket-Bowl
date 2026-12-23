@@ -158,10 +158,10 @@ export const defenseName = () =>
   (G.blitzWho.length ? '\nBLITZ: ' + G.blitzWho.join('+') : '') +
   (G.fakeWho.length ? '\nFAKE: ' + G.fakeWho.join('+') : '');
 
-/* The alignment in the top left, every play, while the DEF button has it shown (scout.js): in the strip before the snap, on
-   its own after it. */
+/* The defense's call in the top left, every play: your own always, theirs while OPP ART is on (scout.js). In the strip
+   before the snap, on its own after it. */
 export function showDefense() {
-  const text = G.scout ? 'DEF: ' + defenseName() : '';
+  const text = userDef() || G.scout ? 'DEF: ' + defenseName() : '';
   $('pdef').textContent = text;
   $('dline').textContent = text;
 }

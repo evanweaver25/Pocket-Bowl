@@ -46,7 +46,7 @@ export const G = {
   coverage: 'man',
   blitzWho: [], // the positions sending a man,
   fakeWho: [], // and those only showing one
-  scout: true, // whether you see the call and the assignments of the defense (scout.js)
+  scout: false, // whether you see the other team's play art as well as your own (scout.js)
   types: true, // and whether each player's archetype shows over him
   dice: [0.5, 0.5, 0.5, 0.5], // this play's defensive dice (setup.js)
   defPick: null, // your defensive call for this play; null is the coach's

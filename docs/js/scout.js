@@ -1,12 +1,13 @@
-/* The DEF ART and TYPES switches in the menu, for both sides of the ball. DEF ART: what the defense has called and
-   who does what; with it off you have to read them as they line up, and a man creeping up may only be showing blitz.
+/* The OPP ART and TYPES switches in the menu, for both sides of the ball. Your own play art is always drawn. OPP ART,
+   off until you turn it on: the other team's too, their routes when you defend, and their call and assignments when you
+   have the ball (without it you read them as they line up, and a man creeping up may only be showing blitz).
    TYPES: the archetype over each head. Each is its own switch, remembered on this device. */
 import { $ } from './constants.js';
 import { showDefense } from './setup.js';
 import { G, world } from './state.js';
 
 const SWITCHES = [
-  { id: 'scout', flag: 'scout', key: 'pocket-bowl-scout', what: "the defense's call and art" },
+  { id: 'scout', flag: 'scout', key: 'pocket-bowl-opp-art', what: "the other team's play art" },
   { id: 'types', flag: 'types', key: 'pocket-bowl-types', what: 'player types' }
 ];
 
@@ -18,7 +19,8 @@ export function initScout() {
         b.setAttribute('aria-label', (G[flag] ? 'Hide ' : 'Show ') + what);
       };
     try {
-      G[flag] = localStorage.getItem(key) !== 'off';
+      const saved = localStorage.getItem(key);
+      if (saved) G[flag] = saved === 'on';
     } catch (_) {
       /* no storage: it lasts until the page is closed */
     }
