@@ -24,6 +24,7 @@ import { initScout } from './scout.js';
 import { initZoom } from './zoom.js';
 import { TIMEOUTS, newRules } from './rules.js';
 import { tickPops } from './popups.js';
+import { initSpeed, pace } from './speed.js';
 import { G, ball, userDef, userOff, world } from './state.js';
 import { buildCards, setMode, updateHud } from './ui.js';
 
@@ -121,7 +122,7 @@ function loop(ts) {
   last = ts;
   if (!G.sim) {
     // a season game being simulated has the field to itself
-    update(dt);
+    update(Math.min(0.05, dt * pace()));
     draw();
   }
   requestAnimationFrame(loop);
@@ -129,6 +130,7 @@ function loop(ts) {
 
 function boot(d) {
   initZoom();
+  initSpeed();
   initScout();
   initRoster();
   initTeams();

@@ -3,7 +3,7 @@
 const ROSTER = 'pocketbowl.roster.v3',
   SEASON = 'pocketbowl.season',
   HISTORY = 'pocketbowl.history',
-  OPTIONS = ['pocketbowl.sound', 'pocket-bowl-zoom', 'pocket-bowl-scout', 'pocket-bowl-types'],
+  OPTIONS = ['pocketbowl.sound', 'pocket-bowl-zoom', 'pocket-bowl-speed', 'pocket-bowl-scout', 'pocket-bowl-types'],
   UNDO = 'pocketbowl.undo'; // what was here before the last restore
 const PROGRESS = [ROSTER, SEASON, HISTORY],
   KEYS = [...PROGRESS, ...OPTIONS];

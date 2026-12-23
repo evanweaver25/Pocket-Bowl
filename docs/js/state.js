@@ -18,6 +18,7 @@ export const G = {
   camX: 0,
   zoom: 1,
   view: 1, // the player's own zoom setting
+  speed: 1, // and his own game speed (speed.js)
   fx: null,
   toast: null,
   /* Possession. `off` is the team with the ball ('home' = the player's team, 'away' = the computer's). The simulation always runs with the

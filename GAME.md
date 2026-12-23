@@ -34,6 +34,7 @@ The defensive alignment shown on the left, and the test scenarios behind the TES
 | `js/view.js` | The screen's shape, the field's window, the thumb strips, and turning everything when the phone is held upright |
 | `js/scout.js` | The DEF and TYPES buttons before the snap: show or hide the defense's call and art, and the player types |
 | `js/zoom.js` | The player's own zoom setting, the - and + before the snap |
+| `js/speed.js` | The player's own game speed, the slider before the snap |
 | `js/setup.js` | Lining both teams up for a play |
 | `js/sim.js` | Per-frame simulation of a live play |
 | `js/defense.js` | Defensive AI: rush, man, zone, deep safeties, jumps and dashes |
