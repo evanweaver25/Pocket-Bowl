@@ -21,6 +21,7 @@ import { drawGoalposts, drawKick, drawKickPanel, drawTumblingBall } from './draw
 import { K } from './kicking.js';
 import { seen } from './camera.js';
 import { drawChains, drawParty, firstDownY, shakeOffset } from './moments.js';
+import { tier } from './overall.js';
 import { aimTarget } from './passing.js';
 import { JUMP_TIME, routePos } from './players.js';
 import { drawPops, drawTypes, fakedOut } from './popups.js';
@@ -63,15 +64,62 @@ export function upright(y, fn) {
   ctx.restore();
 }
 
-/* A player's jersey number just over his head: small digits, outlined in black so they read against the grass. */
-function drawTag(x, y, n, dim) {
+/* The letters for initials, 3 wide and 5 tall like the digits: each is its five rows run together. */
+const ABC = {
+  A: '010101111101101',
+  B: '110101110101110',
+  C: '011100100100011',
+  D: '110101101101110',
+  E: '111100110100111',
+  F: '111100110100100',
+  G: '011100101101011',
+  H: '101101111101101',
+  I: '111010010010111',
+  J: '001001001101010',
+  K: '101101110101101',
+  L: '100100100100111',
+  M: '101111111101101',
+  N: '110101101101101',
+  O: '010101101101010',
+  P: '110101110100100',
+  Q: '010101101111011',
+  R: '110101110101101',
+  S: '011100010001110',
+  T: '111010010010010',
+  U: '101101101101111',
+  V: '101101101101010',
+  W: '101101111111101',
+  X: '101101010101101',
+  Y: '101101010010010',
+  Z: '111001010100111'
+};
+const TIER_COLOR = { tier1: '#ff5a4d', tier2: '#ff9d2e', tier3: '#f4f4f4', tier4: '#4ade6a', tier5: '#c58bff' }; // as on the roster (style.css)
+const BADGE = 7, // px on the field
+  LETTER = 4; // from one initial to the next
+
+/* A receiver's or back's label just over his head, centred on x: his trait badge, if one counts right now, then his
+   initials in the color of his OVR, outlined in black so they read against the grass. `dim` when he cannot be thrown to.
+   Returns how wide it is. */
+function labelWidth(p) {
+  return LETTER * 2 - 1 + (p.badge ? BADGE + 1 : 0);
+}
+function drawLabel(p, x, y, dim) {
   upright(y, () => {
-    const left = x - ((String(n).length * 5 - 2) >> 1); // each digit is 3 wide, 2 apart
+    let left = x - (labelWidth(p) >> 1);
+    if (p.badge) {
+      drawBadge(ctx, p.badge, left + BADGE / 2, y - 3.5, BADGE);
+      left += BADGE + 1;
+    }
+    const initials = [(p.first || p.name)[0], p.name[0]];
     const paint = (color, dx, dy) => {
       ctx.fillStyle = color;
-      drawNumber(ctx, n, left + dx, y - 2 + dy, 5);
+      initials.forEach((ch, i) => {
+        for (let k = 0; k < 15; k++)
+          if (ABC[ch]?.[k] === '1')
+            ctx.fillRect(left + i * LETTER + (k % 3) + dx, y - 2 + Math.floor(k / 3) + dy, 1, 1);
+      });
     };
-    // above, below and either side only: the corners stay open, so the outline follows the digits and does not become a box
+    // above, below and either side only: the corners stay open, so the outline follows the letters and does not become a box
     for (const [dx, dy] of [
       [-1, 0],
       [1, 0],
@@ -79,7 +127,7 @@ function drawTag(x, y, n, dim) {
       [0, 1]
     ])
       paint('#000000', dx, dy);
-    paint(dim ? '#b0b6c0' : '#ffd23f', 0, 0);
+    paint(dim ? '#b0b6c0' : TIER_COLOR[tier(p.ovr)], 0, 0);
   });
 }
 
@@ -170,12 +218,6 @@ function drawPlayer(p, cy) {
   if (y < -24 || y > seen() + 24) return;
   const front = (p.team === 'home') === !!p.turned; // the home team is usually seen from behind; a defender who has turned around is not
   upright(y, () => drawBody(p, x, y, { front, hasBall: showsBall(p) }));
-}
-
-/* The badge of a trait that counts in a game, on the turf at his feet. */
-function drawTrait(p, cy) {
-  const y = Math.round(p.y - cy);
-  upright(y, () => drawBadge(ctx, p.badge, Math.round(p.x), y + 8));
 }
 
 /* A ring on the turf around his feet. */
@@ -399,7 +441,7 @@ function drawAimGuide(cy) {
 
 export function draw() {
   const off = shakeOffset(),
-    numbers = [], // where the receivers' numbers are
+    labels = [], // where the initials and badges are, so popping words keep clear of them
     snap = v => Math.round(v * G.zoom * RES) / (G.zoom * RES), // whole canvas pixels, so nothing shimmers as it pans
     cy = snap(G.cam) + off.y,
     camX = snap(G.camX);
@@ -427,7 +469,6 @@ export function draw() {
       drawPlayer(Object.assign(Object.create(null), mc, { x: mc.x - mc.mv.dir * i * 6 }), cy);
     ctx.globalAlpha = 1;
   }
-  for (const p of all) if (p?.badge) drawTrait(p, cy);
   for (const p of all) drawPlayer(p, cy);
   // sparks where a block is holding
   if (G.mode === 'live')
@@ -448,19 +489,31 @@ export function draw() {
     if (holder) drawRing(holder, cy, '#ff3b30');
     if (world.ctrl) drawRing(world.ctrl, cy, '#ffd23f'); // control ring
   }
-  // receiver numbers while a throw is possible
-  const canThrow =
-    userOff() && G.play.kind === 'pass' && (G.mode === 'live' || G.mode === 'pre') && ball.carrier === world.qb;
-  if (canThrow)
-    for (const r of world.recv) {
-      if (r.stays) continue;
-      // the number of a man outside the picture stays at its edge
-      const x = clamp(r.x, G.camX + 9, G.camX + W / G.zoom - 9);
-      const y = Math.max(Math.ceil(9 / G.zoom), Math.round(r.y - cy) - 11),
-        w = String(r.no).length * 5 + 2;
-      drawTag(Math.round(x), y, r.no, world.qb.crossed);
-      numbers.push({ x: (x - w / 2 - camX) * G.zoom, y: (y - 4) * G.zoom, w: w * G.zoom, h: 9 * G.zoom });
-    }
+  // initials over your receivers and backs: before the snap, and on a pass while a throw is possible
+  const naming =
+      userOff() &&
+      ball.carrier === world.qb &&
+      ((G.play.kind === 'pass' && (G.mode === 'live' || G.mode === 'pre')) ||
+        (G.play.kind === 'run' && G.mode === 'pre')),
+    named = new Set(naming ? world.recv.filter(r => !r.stays) : []);
+  const taken = (x, y, w, h) =>
+    labels.push({ x: (x - w / 2 - camX) * G.zoom, y: y * G.zoom, w: w * G.zoom, h: h * G.zoom });
+  // anyone else whose trait counts right now has its badge over his head
+  for (const p of all) {
+    if (!p?.badge || named.has(p)) continue;
+    const x = Math.round(p.x),
+      y = Math.round(p.y - cy);
+    upright(y, () => drawBadge(ctx, p.badge, x, y - 15, BADGE));
+    taken(x, y - 15, BADGE, BADGE);
+  }
+  for (const r of named) {
+    const w = labelWidth(r);
+    // the label of a man outside the picture stays at its edge
+    const x = Math.round(clamp(r.x, G.camX + w / 2 + 2, G.camX + W / G.zoom - w / 2 - 2));
+    const y = Math.max(Math.ceil(9 / G.zoom), Math.round(r.y - cy) - 11);
+    drawLabel(r, x, y, world.qb.crossed);
+    taken(x, y - 4, w, 9);
+  }
   drawAimGuide(cy);
   if (K.active) drawKick(cy);
   if (ball.flying && G.play.kind === 'ret') drawLanding(cy);
@@ -486,7 +539,7 @@ export function draw() {
     const down = (y - cy) * G.zoom;
     return { x: (x - camX) * G.zoom + off.x, y: G.flip ? H - down : down };
   };
-  drawPops(spot, numbers, K.active ? [] : drawTypes(spot, numbers));
+  drawPops(spot, labels, K.active ? [] : drawTypes(spot, labels));
   if (K.active) drawKickPanel();
   drawParty();
 }

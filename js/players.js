@@ -2,6 +2,7 @@
 import { archetype, habits } from './archetypes.js';
 import { PPY, W, WORLD_H, airTime, clamp, gauss } from './constants.js';
 import { STR_POS } from './roster.js';
+import { OVERALL, overall } from './overall.js';
 import { badgeOf, tonight } from './traits.js';
 
 /* Every player carries his own skills (1-99). Each one does what its name says:
@@ -64,7 +65,8 @@ export function mk(team, role, x, y, him) {
     bsk: r.bsk || 0,
     juk: r.juk,
     trait: r.trait,
-    badge: badgeOf(team, him), // shown at his feet, if any
+    badge: badgeOf(team, him), // shown over him, if any
+    ovr: OVERALL[r.pos] && overall(r), // tonight's, so a boost or a slump shows in the color of his initials
     habit: habits(him), // what he tends to choose (archetypes.js)
     type: archetype(him)?.tag, // its short name, shown over his head while scouting; nothing for a balanced man
     speed: 34 + r.spd * 0.2 + Math.max(0, r.spd - 55) * 0.15, // px/s; each point above 55 counts for more, so the fast pull away

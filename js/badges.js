@@ -73,9 +73,9 @@ export function badge(key) {
   return i;
 }
 const SIZE = 12; // px on the field
-export function drawBadge(ctx, key, x, y) {
+export function drawBadge(ctx, key, x, y, size = SIZE) {
   ctx.save();
   ctx.imageSmoothingEnabled = false;
-  ctx.drawImage(picture(key), x - SIZE / 2, y, SIZE, SIZE);
+  ctx.drawImage(picture(key), x - size / 2, y, size, size);
   ctx.restore();
 }
