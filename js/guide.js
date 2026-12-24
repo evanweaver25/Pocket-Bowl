@@ -444,10 +444,10 @@ const RATINGS = [
     'TRAITS',
     'What sets some players apart, one at most each, and more often the better ones. The badge is beside his name. In a game it shows only while it counts: left of a receiver’s or back’s initials, or over anyone else’s head. The initials are in the color of his OVR right now. A rookie’s shows once he is drafted.',
     [
-      ['Ice Veins (QB)', 'A defender close to him does not make his throws stray any further.'],
+      ['Icy Veins (QB)', 'A defender close to him does not make his throws stray any further.'],
       [
         'Streaky (QB)',
-        'Three completions in a row turn the badge orange: +8 to all his ratings until a pass is not caught. Three misses in a row turn it blue: -8 until one is. An interception is a miss; runs and sacks do not count. It changes from one snap to the next.'
+        'Three completions in a row put a fire badge over his head: +8 to all his ratings until a pass is not caught. Three misses in a row put a snowflake there: -8 until one is. In between he has no badge in a game. An interception is a miss; runs and sacks do not count. It changes from one snap to the next.'
       ],
       [
         'Workhorse (RB)',

@@ -62,7 +62,7 @@ The defensive alignment shown on the left, and the test scenarios behind the TES
 | `js/season.js` | Season rules: schedule, standings and tie-breaks, playoffs, adding up stats. No drawing or saving |
 | `js/franchise.js` | Franchise rules: contracts, the cap, cuts, free agency, the draft, the turn of the year, the computer's teams, the depth chart. No drawing or saving |
 | `js/coachfit.js`, `js/coach-ui.js` | How a coach suits a roster; the pages to change coaches |
-| `js/traits.js`, `js/badges.js` | Traits (greedy, loyal, ice veins, workhorse, clutch, streaky): who has one and what it does; the pixel badge of each |
+| `js/traits.js`, `js/badges.js` | Traits (greedy, loyal, icy veins, workhorse, clutch, streaky): who has one and what it does; the pixel badge of each |
 | `js/people.js` | Ages, potential, growing and fading, and made-up new players |
 | `js/season-ui.js`, `js/franchise-store.js` | Moving between the franchise's screens, playing and simulating its games; saving it |
 | `js/home-ui.js` | The franchise between games: its home screen, the league and the menu |

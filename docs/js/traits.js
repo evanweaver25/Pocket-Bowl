@@ -8,7 +8,7 @@ const all = () => true,
 export const TRAITS = {
   greedy: { name: 'GREEDY', about: 'NEW DEALS COST 10% MORE', on: all },
   loyal: { name: 'LOYAL', about: 'RE-SIGNS FOR 15% LESS', on: all },
-  ice: { name: 'ICE VEINS', about: 'PRESSURE DOES NOT HURT HIS THROWS', on: only('QB'), play: true },
+  ice: { name: 'ICY VEINS', about: 'PRESSURE DOES NOT HURT HIS THROWS', on: only('QB'), play: true },
   workhorse: { name: 'WORKHORSE', about: 'RUNS AND STIFF ARMS TIRE HIM LESS', on: only('RB'), play: true },
   clutch: { name: 'CLUTCH', about: '+8 LATE IN A CLOSE GAME', on: at => at !== 'OL', play: true },
   streaky: { name: 'STREAKY', about: '+8 AFTER 3 CATCHES IN A ROW, -8 AFTER 3 MISSES', on: only('QB'), play: true }
@@ -29,9 +29,9 @@ export function countPass(side, caught) {
   const n = G.streak[side];
   G.streak[side] = caught ? Math.max(0, n) + 1 : Math.min(0, n) - 1;
 }
-const mood = side => (G.streak[side] >= RUN ? 'hot' : G.streak[side] <= -RUN ? 'cold' : 'streaky');
+const mood = side => (G.streak[side] >= RUN ? 'hot' : G.streak[side] <= -RUN ? 'cold' : null);
 
-/* The badge at his feet right now, or null. */
+/* The badge over his head right now, or null: only while the trait does something. */
 export function badgeOf(side, p) {
   if (p.trait === 'clutch') return clutchTime() ? 'clutch' : null;
   if (p.trait === 'streaky') return mood(side);
