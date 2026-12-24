@@ -12,7 +12,7 @@ import { playerStats } from './season-stats.js';
 import { played } from './season.js';
 import { LONGEST } from './stats.js';
 import { pop, quick, top } from './office-ui.js';
-import { box, cells, money, payYears, rated, tabs } from './parts-ui.js';
+import { box, cells, payYears, rated, tabs } from './parts-ui.js';
 import { traitOf } from './traits.js';
 
 function panel(title, ...inside) {
@@ -52,7 +52,7 @@ const SCRIM = sum('SCRIMMAGE YDS', 'rsyd', 'ryd'),
   TDS = sum('TOTAL TD', 'rtd', 'ctd'),
   FUM = sum('FUMBLES', 'fum');
 
-/* What is shown for his position: the STATS rows, the four big numbers and the HISTORY columns. */
+/* What is shown for his position: the STATS rows and the HISTORY columns. */
 function sheet(p) {
   if (p.pos === 'QB') {
     const pass = sum('PASS YDS', 'pyd'),
@@ -73,7 +73,6 @@ function sheet(p) {
         tds,
         FUM
       ],
-      big: [pass, tds, ints, pct],
       cols: [
         ['PASS', pass],
         ['TD', ptd],
@@ -89,7 +88,6 @@ function sheet(p) {
       punt = rate('YDS / PUNT', 'puntyd', 'punts');
     return {
       rows: [fg, sum('FG TRIES', 'fga'), xp, sum('XP TRIES', 'xpa'), long, sum('PUNTS', 'punts'), punt],
-      big: [fg, xp, long, punt],
       cols: [
         ['FG', fg],
         ['XP', xp],
@@ -106,11 +104,10 @@ function sheet(p) {
       lock = back4(p) ? [LOCK] : [];
     return {
       rows: [tkl, sck, ints, pbu, sum('FUMBLES FORCED', 'ff'), sum('FUMBLES RECOVERED', 'fr'), ...lock],
-      big: back4(p) ? [tkl, ints, pbu, LOCK] : [tkl, sck, ints, pbu],
       cols: [['TKL', tkl], ['SACK', sck], ['INT', ints], ['PBU', pbu], ...(back4(p) ? [['LOCK', LOCK]] : [])]
     };
   }
-  if (!['RB', 'WR', 'TE'].includes(p.pos)) return { rows: [], big: [], cols: [] }; // linemen: only the games they played
+  if (!['RB', 'WR', 'TE'].includes(p.pos)) return { rows: [], cols: [] }; // linemen: only the games they played
   return {
     rows: [
       SCRIM,
@@ -125,7 +122,6 @@ function sheet(p) {
       sum('DROPS', 'drp'),
       FUM
     ],
-    big: [SCRIM, RUSH, REC, TDS],
     cols: [
       ['RUSH', RUSH],
       ['REC', REC],
@@ -167,28 +163,6 @@ function table(cls, cols, heads, rows) {
   return box;
 }
 const none = () => el('p', 'small', 'NO GAMES YET.');
-
-function tiles(f, p, list) {
-  const now = list[0];
-  if (!now) return [none()];
-  const box = el('div', 'tiles'),
-    { big } = sheet(p),
-    games = ['GAMES PLAYED', () => now.games, false];
-  for (const row of big.length ? big : [games]) {
-    const [label, value, divides = true] = row,
-      tile = el('div', 'tile');
-    tile.append(
-      el('span', '', label),
-      el('b', '', shown(value(now.stats))),
-      el('small', '', divides ? each(row, now) + ' PER GAME' : '')
-    );
-    box.appendChild(tile);
-  }
-  return [
-    el('h3', '', 'YEAR ' + now.year + ', ' + now.games + (now.games === 1 ? ' GAME' : ' GAMES') + ' PLAYED'),
-    box
-  ];
-}
 
 function statSheet(p, list) {
   const now = list[0];
@@ -238,26 +212,13 @@ function ratings(p) {
   return panel(type ? 'RATINGS: ' + type.name : 'RATINGS', all);
 }
 
-/* His deal in one line. */
-function deal1(f, p) {
-  const d = p.deal,
-    box = el('div', 'deal');
-  box.append(
-    el('b', '', 'CONTRACT'),
-    el('span', '', (d.rising ? 'RISING' : 'FLAT') + ', ' + d.pay.length + (d.pay.length > 1 ? ' YRS' : ' YR')),
-    ...d.pay.map((v, i) => el('span', '', 'YEAR ' + (f.year + i) + ': ' + money(v)))
-  );
-  return box;
-}
-
 const status = p =>
   p.team ? name(p.team) : !p.held ? 'FREE AGENT' : p.held === 'draft' ? 'ROOKIE' : name(p.held) + ' (DEAL IS UP)';
 
 const TABS = [
-  ['summary', 'SUMMARY'],
+  ['overview', 'OVERVIEW'],
   ['stats', 'STATS'],
-  ['history', 'HISTORY'],
-  ['ratings', 'RATINGS + DEAL']
+  ['history', 'HISTORY']
 ];
 
 export function playerPage(host, f) {
@@ -285,18 +246,15 @@ export function playerPage(host, f) {
     return;
   }
   const list = seasons(f, p),
-    tab = TABS.some(([t]) => t === view.tab) ? view.tab : list.length ? 'summary' : 'ratings'; // a rookie has no games yet
+    tab = TABS.some(([t]) => t === view.tab) ? view.tab : 'overview';
   const bar = tabs(TABS, tab, tab => ({ tab }));
   bar.classList.add('sections');
   host.appendChild(bar);
   if (tab === 'stats') host.appendChild(statSheet(p, list));
   else if (tab === 'history') host.appendChild(history(p, list));
-  else if (tab === 'ratings') {
+  else {
     host.appendChild(ratings(p));
     if (p.team) host.appendChild(contract(f, p));
-  } else {
-    host.append(...tiles(f, p, list));
-    if (p.team) host.appendChild(deal1(f, p));
   }
   if (f.season)
     host.appendChild(
