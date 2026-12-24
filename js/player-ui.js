@@ -107,7 +107,7 @@ export function playerPage(host, f) {
     type = archetype(p),
     head = el('div', 'bar'),
     who = el('h2', '', '#' + p.no + ' ' + p.first + ' ' + p.name);
-  who.appendChild(el('small', '', p.pos + ', AGE ' + p.age + ', ' + status(p) + (type ? ', ' + type.name : '')));
+  who.append(el('span', 'pos', p.pos), el('small', '', status(p)));
   head.append(
     who,
     tabs(
@@ -137,7 +137,12 @@ export function playerPage(host, f) {
     one.appendChild(rated(p[k]));
     all.appendChild(one);
   }
-  top.append(big('OVERALL', rated(overall(p))), big('POTENTIAL', el('b', '', grade(p))), panel('RATINGS', all));
+  top.append(
+    big('OVERALL', rated(overall(p))),
+    big('POTENTIAL', el('b', '', grade(p))),
+    big('AGE', el('b', '', p.age)),
+    panel(type ? 'RATINGS: ' + type.name : 'RATINGS', all)
+  );
   const low = el('div', 'halves');
   if (p.team) low.appendChild(contract(f, p));
   else if (mayOffer(f, p)) low.appendChild(offer(f, p));
