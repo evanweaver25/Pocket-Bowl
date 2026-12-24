@@ -29,8 +29,13 @@ export function aged(p) {
   return { ...p, age, pot: potential(p, age, roll('pot')) };
 }
 
-/* His potential as a grade: what you get to know of it. */
-export const grade = p => (p.pot >= 88 ? 'A' : p.pot >= 80 ? 'B' : p.pot >= 72 ? 'C' : p.pot >= 64 ? 'D' : 'F');
+/* His potential as a grade: what you get to know of it. A rookie's is the scouts' guess, which may `miss` by one letter, but
+   is never below what he already is. After his first season it is right. */
+const GRADES = 'ABCDF',
+  MISSES = 0.35;
+const letter = v => (v >= 88 ? 0 : v >= 80 ? 1 : v >= 72 ? 2 : v >= 64 ? 3 : 4);
+export const grade = p => GRADES[Math.max(0, Math.min(letter(overall(p)), letter(p.pot) + (p.miss || 0)))];
+export const scoutMiss = rng => (rng() < MISSES ? (rng() < 0.5 ? -1 : 1) : 0);
 /* What a team looking ahead sees in him: halfway to the middle of his grade while he can still grow. */
 const MIDDLE = { A: 91, B: 84, C: 76, D: 68, F: 60 };
 export const promise = p => (p.age < PRIME ? Math.max(overall(p), (overall(p) + MIDDLE[grade(p)]) / 2) : overall(p));
@@ -55,6 +60,7 @@ export function grow(p, rng = Math.random) {
     span = (lo, hi) => lo + Math.floor(rng() * (hi - lo + 1)),
     young = p.age < PRIME;
   p.age++;
+  delete p.miss;
   if (young) {
     const luck = rng(),
       left = p.pot - was;

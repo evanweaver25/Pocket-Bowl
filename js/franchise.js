@@ -3,7 +3,7 @@
    Money is in units of $100,000, so 155 is $15.5M. */
 import { awards } from './awards.js';
 import { overall } from './overall.js';
-import { LINEMEN, aged, fixed, freeNumber, groupOf, grow, invent, promise, retires } from './people.js';
+import { LINEMEN, aged, fixed, freeNumber, groupOf, grow, invent, promise, retires, scoutMiss } from './people.js';
 import { TEAMS, everyone } from './roster.js';
 import { finish, newSeason, standings } from './season.js';
 
@@ -360,6 +360,7 @@ function draftClass(f, rng) {
   for (const p of arrive(f, 'r' + f.year + '-', CLASS, () => readiness(rng), rng)) {
     p.age = 21 + Math.floor(rng() * 3);
     p.pot = ceiling(overall(p), rng);
+    p.miss = scoutMiss(rng);
     p.held = 'draft';
   }
 }

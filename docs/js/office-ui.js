@@ -507,7 +507,7 @@ export function draftPage(host, f) {
         myPicks(f).join(', ') +
         '. A YEAR FOR 3 YEARS: ' +
         ROUNDS.map((pay, i) => 'ROUND ' + (i + 1) + ' ' + money(pay)).join(', ') +
-        '.'
+        ". A ROOKIE'S POTENTIAL IS A GUESS THAT CAN BE OFF BY ONE GRADE."
     ),
     positions(pos),
     found.length ? choices(f, found, on ? 'DRAFT' : '') : el('p', 'small', NOBODY)
