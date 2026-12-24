@@ -7,6 +7,7 @@ import { resetMoves } from './moves.js';
 import { callName, defLayout, isMan } from './calls.js';
 import { PLAYS, formationOf, isKick, LINE, lineUp, playable, tooLong } from './playbook.js';
 import { defCall } from './coaches.js';
+import { lineUpFor } from './lab.js';
 import { mk, setRoute } from './players.js';
 import { ROSTER, coachOf, other, personnel, pickDef, safety } from './roster.js';
 import { G, ball, userDef, userOff, world, yardsToGo } from './state.js';
@@ -64,14 +65,17 @@ export function setupPlay() {
     if (L.lane) d.lane = { x: L.lane, y: y0 + (L.seal ? 0 : PPY), seal: L.seal };
     if (L.press) d.cushion *= PRESS;
     if (L.rush) d.blitz = true; // the outside linebacker who is the fourth rusher in a 3-4
+    d.rob = !!L.rob;
     d.ss = !!L.ss;
     d.spare = !!L.spare;
     d.delay = d.react * readRun + (L.edge && pl.kind === 'pass' ? EDGE_WAIT : 0);
     return d;
   });
+  lineUpFor(world.defs, y0); // for what the other side keeps running (lab.js)
   for (const role of G.blitzWho) showBlitz(role, true);
   for (const role of G.fakeWho) showBlitz(role, false);
   G.committed = false; // the quarterback has not taken off (defense.js)
+  G.handed = false; // the back has not been given the ball yet (sim.js)
   G.faked = false; // play action: the handoff has not been faked yet (sim.js)
   ball.carrier = world.qb;
   ball.flying = false;

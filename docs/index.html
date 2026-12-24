@@ -130,9 +130,10 @@
         <button type="button" id="resumeBtn" hidden>RESUME</button>
         <button type="button" id="playBtn" data-only="both">PLAY</button>
         <button type="button" id="seasonBtn">FRANCHISE</button>
-        <div class="row three">
+        <div class="row four">
           <button type="button" id="rosterBtn2">ROSTER<small class="kbd"> (R)</small></button>
           <button type="button" id="guideBtn2">RATINGS</button>
+          <button type="button" id="labBtn">LAB</button>
           <button type="button" id="testBtn">TEST<small class="kbd"> (T)</small></button>
         </div>
         <div class="row three">
@@ -144,10 +145,16 @@
       <div id="teams">
         <h2 id="teamsHead">PICK YOUR TEAM</h2>
         <p id="teamsSub"></p>
+        <label id="skyRow" hidden>WEATHER <select id="skyPick"></select></label>
         <div id="teamList"></div>
         <button type="button" id="teamsBack">&lt; BACK</button>
       </div>
       <div id="season" data-ui></div>
+      <div id="labs" data-ui>
+        <h2>LAB</h2>
+        <div id="labList"></div>
+        <button type="button" id="labBack">&lt; BACK</button>
+      </div>
       <div id="tests" data-ui>
         <h2>TEST SCENARIOS</h2>
         <button type="button" data-only="off">OFFENSE ONLY<small class="kbd"> (1)</small></button>

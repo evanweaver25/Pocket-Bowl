@@ -1,6 +1,7 @@
 /* Throwing: aiming, launching, the ball in flight, catches and break-ups. */
 import { MEANT } from './coverage.js';
-import { OB, W, WORLD_H, airTime, clamp, gauss, peakFor } from './constants.js';
+import { KNOWS_WIND, LAB, RAIN, TOUGH, catchChance, drift, reachFor, traffic } from './lab.js';
+import { OB, W, WORLD_H, airTime, clamp, gauss, nearest, peakFor } from './constants.js';
 import { endPlay } from './game.js';
 import { movesMode } from './moves.js';
 import {
@@ -74,13 +75,15 @@ const RUSHED = 24, // px
   HURRY_FLAT = 2.3; // px: moves a typical throw 0.3 yd further off
 export const hurried = q => world.defs.some(d => Math.hypot(d.x - q.x, d.y - q.y) < RUSHED);
 export function scatter(q, d) {
-  const clean = (100 - q.acc) * (0.0525 + d * 0.001225);
+  const clean = (100 - q.acc) * (0.0525 + d * 0.001225) * (G.sky === 'rain' ? RAIN.stray : 1);
   return hurried(q) && q.trait !== 'ice' ? clean * RUSH_STRAY + HURRY_FLAT : clean;
 }
 
 export function launch(tx, ty, bullet) {
   const d = Math.hypot(tx - world.qb.x, ty - world.qb.y);
   if (bullet && d > bulletMax(world.qb) * 1.03) bullet = false; // too far for a bullet: it goes up as a lob
+  // the wind takes a lob; the computer's quarterback allows for some of it, yours is up to you
+  if (!bullet) tx = clamp(tx + drift(airTime(d, false)) * (userOff() ? 1 : 1 - KNOWS_WIND), 4, W - 4);
   ball.carrier = null;
   ball.flying = true;
   ball.rcv = null;
@@ -234,7 +237,7 @@ export function updateBall(dt) {
     bd = 1e9;
   for (const r of world.recv) {
     const dd = toSpot(r);
-    if (!r.stays && dd < r.catchR && dd < bd) {
+    if (!r.stays && dd < bd && dd < (LAB.hands ? reachFor(r, traffic(r, world.defs)) : r.catchR)) {
       bd = dd;
       best = r;
     }
@@ -264,6 +267,21 @@ export function updateBall(dt) {
     endPlay('incomplete', 'OUT OF BOUNDS');
     return;
   }
+  if (LAB.hands) {
+    const busy = traffic(best, world.defs),
+      odds = catchChance(best, busy, bd);
+    if (Math.random() < odds) {
+      if (odds < TOUGH) pop(best, 'tough');
+      caught(best);
+    } else if (busy > 0.3) {
+      const d = nearest(world.defs, best.x, best.y, 1e9);
+      stat(d).brk++;
+      pop(d, 'brokenUp');
+      fall(best.x, best.y + 4, 7, -10);
+      endPlay('incomplete', 'BROKEN UP');
+    } else drop(best);
+    return;
+  }
   const crowd = world.defs.filter(d => toSpot(d) < CROWD);
   if (Math.random() < crowdChance(crowd)) {
     const d = crowd.reduce((a, b) => (toSpot(b) < toSpot(a) ? b : a));
@@ -274,13 +292,18 @@ export function updateBall(dt) {
     return;
   }
   if (Math.random() < dropChance(best)) {
-    const s = stat(best);
-    s.drp++;
-    pop(best, 'dropped');
-    fall(best.x, best.y + 4, 7, 12); // off his hands
-    endPlay('incomplete', 'DROPPED');
+    drop(best);
     return;
   }
+  caught(best);
+}
+function drop(r) {
+  stat(r).drp++;
+  pop(r, 'dropped');
+  fall(r.x, r.y + 4, 7, 12); // off his hands
+  endPlay('incomplete', 'DROPPED');
+}
+function caught(best) {
   ball.carrier = best;
   if (userOff()) world.ctrl = best;
   ball.x = best.x;

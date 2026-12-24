@@ -6,6 +6,7 @@ import { QUARTER, keepsTime, nextPlay, showBanner, snap, startTwo } from './game
 import { updateDownBall } from './passing.js';
 import { initInput } from './input.js';
 import { K, updateKick } from './kicking.js';
+import { initLab } from './lab.js';
 import { movesMode } from './moves.js';
 import { asCall } from './calls.js';
 import { PLAYS } from './playbook.js';
@@ -106,6 +107,7 @@ function update(dt) {
 let last = 0;
 
 function loop(ts) {
+  requestAnimationFrame(loop); // asked for first: a mistake in one frame must not stop the ones after it
   const dt = Math.min(0.05, (ts - last) / 1000 || 0.016);
   last = ts;
   if (!G.sim) {
@@ -113,7 +115,6 @@ function loop(ts) {
     update(Math.min(0.05, dt * pace()));
     draw();
   }
-  requestAnimationFrame(loop);
 }
 
 function boot(d) {
@@ -121,6 +122,7 @@ function boot(d) {
   initZoom();
   initSpeed();
   initScout();
+  initLab();
   initRoster();
   initTeams();
   initDefCall();
@@ -156,6 +158,9 @@ function boot(d) {
     G.kickoffNext = !!d.kickoffNext;
     G.xpNext = !!d.xp;
     G.twoNext = !!d.twoNext;
+    G.sky = d.sky || 'clear';
+    G.wind = d.wind || 0;
+    G.habits = d.habits || null;
     G.to = d.to || { home: TIMEOUTS, away: TIMEOUTS };
     G.runoff = d.runoff || 0;
     G.ot = d.ot || null;
@@ -210,6 +215,9 @@ window.claude?.hot?.snapshot(() => ({
   kickoffNext: G.kickoffNext,
   two: G.two,
   twoNext: G.twoNext,
+  sky: G.sky,
+  wind: G.wind,
+  habits: G.habits,
   to: G.to,
   runoff: G.runoff,
   ot: G.ot,

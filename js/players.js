@@ -1,4 +1,6 @@
 /* Building a player from his ratings, and the basic movement every player shares (steering, following a route). */
+import { KNOWS_WIND, RAIN, SNOW, drift } from './lab.js';
+import { G } from './state.js';
 import { archetype, habits } from './archetypes.js';
 import { PPY, W, WORLD_H, airTime, clamp, gauss } from './constants.js';
 import { STR_POS } from './roster.js';
@@ -69,7 +71,7 @@ export function mk(team, role, x, y, him) {
     ovr: OVERALL[r.pos] && overall(r), // tonight's, so a boost or a slump shows in the color of his initials
     habit: habits(him), // what he tends to choose (archetypes.js)
     type: archetype(him)?.tag, // its short name, shown over his head while scouting; nothing for a balanced man
-    speed: 34 + r.spd * 0.2 + Math.max(0, r.spd - 55) * 0.15, // px/s; each point above 55 counts for more, so the fast pull away
+    speed: (34 + r.spd * 0.2 + Math.max(0, r.spd - 55) * 0.15) * (G.sky === 'snow' ? SNOW.speed : 1), // px/s; each point above 55 counts for more, so the fast pull away
     range: 140 + (r.str || 50) * 2.4, // longest throw, px
     catchR: 8 + r.cth * 0.07, // catch radius, px
     pickup: 14 + r.blk * 0.25, // how far a blocker looks for a rusher, px (a rusher outside this is not picked up until he is close)
@@ -77,7 +79,7 @@ export function mk(team, role, x, y, him) {
     stunT: 1.3 - r.tkl * 0.007, // seconds a juked tackler stumbles
     reach: 4 + (r.bsk || 0) * 0.075, // break-up radius, px
     cushion: clamp(21 - r.cov * 0.13, 9, 17), // the gap he leaves his man, px
-    cutLag: clamp(0.8 - r.cov * 0.008, 0.05, 0.55), // how long he goes on the old way when his man cuts, s
+    cutLag: Math.min(0.58, clamp(0.8 - r.cov * 0.008, 0.05, 0.55) * (G.sky === 'snow' ? SNOW.slip : 1)), // how long he goes on the old way when his man cuts, s
     react: Math.max(0.08, 0.45 - r.cov * 0.0035), // reaction delay after the snap, s
     brk: Math.min(0.9, 1.15 * Math.pow((r.bsk || 0) / 100, 2)), // chance a defender in position actually breaks the pass up
     ballDelay: clamp(0.7 - r.awr * 0.0065, 0.12, 0.6), // how long after the throw before he reads the ball and breaks for it, s
@@ -98,7 +100,7 @@ export const pickChance = (d, place, bullet) =>
 export const isRusher = d => d.role === 'DL' || !!d.blitz;
 
 /* A ball that reaches a receiver can still be dropped. The worse his hands, the more often. */
-export const dropChance = p => clamp((96 - p.cth) * 0.0035, 0.01, 0.25);
+export const dropChance = p => clamp((96 - p.cth) * 0.0035, 0.01, 0.25) + (G.sky === 'rain' ? RAIN.drop : 0);
 
 /* A crowd: two or more defenders within CROWD of the ball as it comes down spoil the catch by their numbers, on top of each one's
    own chance to break it up. Their ball skills only shift it a little. */
@@ -127,7 +129,11 @@ export const FUMBLE = { base: 0.01, str: 0.06, tired: 0.02 };
 export function fumbleChance(tk, c, hit) {
   const diff = ((tk.might || 50) - (c.might || 50)) / 100,
     tir = 1 - Math.max(0, c.stam) / c.sta;
-  return clamp((FUMBLE.base + FUMBLE.str * diff + FUMBLE.tired * tir) * (hit ? HIT_MUL : 1), 0.003, 0.4);
+  return clamp(
+    (FUMBLE.base + FUMBLE.str * diff + FUMBLE.tired * tir) * (hit ? HIT_MUL : 1) * (G.sky === 'rain' ? RAIN.fumble : 1),
+    0.003,
+    0.4
+  );
 }
 /* Breaking a tackle: the carrier's strength against the tackler's TKL. The one who misses cannot bring the same man
    down again for MISS_TIME seconds. */
@@ -151,7 +157,8 @@ export const canStiff = (c, d) => d.y - c.y <= Math.abs(d.x - c.x); // not from 
 export const missed = (d, c, t) => d.missOn === c && d.missUntil > t;
 
 /* Kicking. STR is how far (yards at full power), ACC how true. A swing over 80% of full power pulls the kick. */
-export const kickRange = (k, kind) => 30 + k.str * (kind === 'kickoff' ? 0.55 : kind === 'punt' ? 0.4 : 0.45);
+export const kickRange = (k, kind) =>
+  (30 + k.str * (kind === 'kickoff' ? 0.55 : kind === 'punt' ? 0.4 : 0.45)) * (G.sky === 'snow' ? SNOW.kick : 1);
 export const kickPull = pwr => Math.max(0, pwr - 0.8) * 40; // degrees
 export const kickSpread = k => 1 + (100 - k.acc) * 0.05; // how far off line the computer's kicker starts it, degrees
 const longKick = D => 1 + Math.max(0, D - 25) / 25; // a longer field goal is struck less cleanly
@@ -166,7 +173,8 @@ export function computerKick(k, D) {
   const max = kickRange(k, 'fg'),
     pwr = clamp((D + 6) / max + gauss() * powerSpread(k), 0.3, 1),
     deg = (Math.random() < 0.5 ? -1 : 1) * kickPull(pwr) + gauss() * kickSpread(k) * longKick(D);
-  return kickResult(D, pwr * max, deg);
+  const blown = (drift(0.9 + D * 0.012) * (1 - KNOWS_WIND)) / PPY; // yards the wind takes it that he had not allowed for
+  return kickResult(D, pwr * max, deg + (Math.atan(blown / D) * 180) / Math.PI);
 }
 
 /* The defender's two actions, the same for the player's man and the computer's. Times are in seconds; DASH_SPEED multiplies his speed. */

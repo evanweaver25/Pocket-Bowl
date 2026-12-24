@@ -22,6 +22,7 @@ const KINDS = {
   juked: { text: 'JUKED!', rank: 4, good: false, tells: true },
   first: { text: 'FIRST DOWN', rank: 5, good: true, once: true },
   dropped: { text: 'DROPPED', rank: 6, good: false },
+  tough: { text: 'WHAT A CATCH!', rank: 6, good: true },
   brokenUp: { text: 'BROKEN UP', rank: 6, good: true },
   batted: { text: 'BATTED', rank: 6, good: true },
   hit: { text: 'BIG HIT', rank: 7, good: true },

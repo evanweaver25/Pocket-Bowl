@@ -19,6 +19,10 @@ contract, and a page with his ratings, awards, game log and past years. One fran
 Then the next year begins: some retire, the young grow and the old fade, contracts run out and can be renewed, and after free
 agency comes a three-round draft of 40 rookies and a last round of signings.
 
+The LAB button on the title screen holds features that can each be switched off: a defense that adapts to what you keep calling,
+smarter coverage, catches that depend on how open the man is, and weather. The weather is picked beside the teams for PLAY and the
+test scenarios; in a franchise it is random.
+
 The defensive alignment shown on the left, and the test scenarios behind the TEST button on the title screen, are for testing.
 
 ## Layout
@@ -36,6 +40,7 @@ The defensive alignment shown on the left, and the test scenarios behind the TES
 | `js/playbook.js` | Offensive plays, and running them the other way round |
 | `js/calls.js` | The defensive playbook: four packages of four calls, who covers whom, and where all eleven line up |
 | `js/view.js` | The screen's shape, the field's window, the thumb strips, and turning everything when the phone is held upright |
+| `js/lab.js`, `js/sky.js` | The LAB switches and what each feature needs, with the weather picker; drawing the weather |
 | `js/scout.js` | The OPP ART and TYPES switches in the menu: show the other team's play art (your own is always drawn), and the player types |
 | `js/zoom.js` | The player's own zoom setting, the - and + in the menu |
 | `js/speed.js` | The player's own game speed, the slider in the menu |

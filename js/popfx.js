@@ -28,7 +28,8 @@ const STYLES = {
   fooled: ['sway', 'swirl'],
   dropped: ['drop'],
   fumble: ['tumble'],
-  gotIt: ['pop', 'sparkle']
+  gotIt: ['pop', 'sparkle'],
+  tough: ['slam', 'sparkle']
 };
 
 /* Where letter i of n is at time t: moved by x, y and sized s. */

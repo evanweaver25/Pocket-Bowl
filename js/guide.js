@@ -1,4 +1,5 @@
 /* The ratings guide: every rating, and what it changes in the game. Example numbers come from mk() itself, so they cannot drift from the real formulas. */
+import { LAB, catchChance, reachFor, traffic } from './lab.js';
 import { $, PPY, TEMPO, el, screenEl } from './constants.js';
 import {
   CARRY_DRAIN,
@@ -464,10 +465,24 @@ const RATINGS = [
   ]
 ];
 
+/* Catching with OPEN MEN CATCH IT on (lab.js). */
+const YARD_OFF = [{ x: PPY, y: 0, bsk: 75 }]; // a good defender a yard away
+function hands() {
+  const at = f => pair(p => f({ ...p, x: 0, y: 0 })),
+    odds = near => at(p => Math.round(catchChance(p, traffic(p, near), 0) * 100) + '%');
+  return [
+    ['Caught, wide open', odds([])],
+    ['Caught, a man a yard off', odds(YARD_OFF)],
+    ['Reach, wide open', at(p => yd(reachFor(p, 0)) + ' yd')],
+    ['Reach, covered', at(p => yd(reachFor(p, 1)) + ' yd')]
+  ];
+}
+
 function buildGuide() {
   const host = $('gbody');
-  if (host.childElementCount) return;
-  for (const [key, name, intro, rows] of RATINGS) {
+  host.textContent = ''; // afresh each time: the switches in the lab change what some of it says
+  for (const [key, name, intro, usual] of RATINGS) {
+    const rows = key === 'CTH' && LAB.hands ? hands() : usual;
     const c = el('div', 'gcard'),
       h = el('div', 'gh');
     h.append(el('b', '', key), ' ' + name);

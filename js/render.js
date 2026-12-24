@@ -1,4 +1,6 @@
 /* Drawing the field, players, ball and aim guide each frame. */
+import { LAB, reachFor, traffic } from './lab.js';
+import { drawSky } from './sky.js';
 import { drawBadge } from './badges.js';
 import { drawDefArt, drawFieldRoutes } from './art.js';
 import {
@@ -379,15 +381,16 @@ function drawAimGuide(cy) {
   let on = false,
     ringR = 13,
     nearest = 1e9;
+  const reach = r => (LAB.hands ? reachFor(r, traffic(r, world.defs)) : r.catchR);
   const eligible = world.recv.filter(r => !r.stays),
     ghosts = eligible.map(r => routePos(r, dur));
   ghosts.forEach((g, i) => {
     const dd = Math.hypot(g.x - a.tx, g.y - a.ty);
-    if (dd < eligible[i].catchR) on = true;
+    if (dd < reach(eligible[i])) on = true;
     if (dd < nearest) {
       // the ring shows the reach of the receiver nearest the spot
       nearest = dd;
-      ringR = eligible[i].catchR;
+      ringR = reach(eligible[i]);
     }
   });
   const col = on ? '#7dff7d' : a.bullet ? '#ff8a3d' : '#ffd23f';
@@ -440,6 +443,10 @@ export function draw() {
   ctx.scale(G.zoom, G.zoom);
   ctx.translate(-camX, 0);
   drawField(cy);
+  if (G.sky === 'snow') {
+    ctx.fillStyle = 'rgba(235,242,250,.42)'; // it lies on the grass; the lines still show
+    ctx.fillRect(-APRON, -5, W + 2 * APRON, seen() + 10);
+  }
   drawChains(cy);
   // your own play art is always there; theirs only with OPP ART on (scout.js)
   if ((G.mode === 'pre' || G.mode === 'call') && (!userDef() || G.scout)) drawFieldRoutes(cy);
@@ -526,5 +533,6 @@ export function draw() {
   };
   drawPops(spot, labels, K.active ? [] : drawTypes(spot, labels));
   if (K.active) drawKickPanel();
+  drawSky();
   drawParty();
 }

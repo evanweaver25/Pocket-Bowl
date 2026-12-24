@@ -32,6 +32,7 @@ import { G, ball, ptr, userDef, userOff, world } from './state.js';
 import { ST, kicked, resetStats, stat } from './stats.js';
 import { countPass, tonight } from './traits.js';
 import { openCall, say, setMode, showTitle, updateHud } from './ui.js';
+import { KEYING, SKY_WORDS, newGame, readHabits, sawPlay } from './lab.js';
 
 /* Offense or defense only: every series starts at the yard line picked on the title screen (yards from the offense's own goal line). */
 const teamName = t => ROSTER[t].name;
@@ -50,6 +51,7 @@ export function startGame(only = 'both', mine, theirs, fixture = null) {
   resetStats();
   newRules();
   G.streak = { home: 0, away: 0 }; // passes caught in a row, or below 0 missed in a row (traits.js)
+  newGame();
   G.defPick = null;
   G.testLast = null;
   G.playIdx = 1;
@@ -85,6 +87,7 @@ export function startGame(only = 'both', mine, theirs, fixture = null) {
   }
   if (!G.sim) $('title').style.display = 'none';
   nextPlay();
+  if (SKY_WORDS[G.sky]) showBanner(...SKY_WORDS[G.sky], '', '', 2600);
 }
 
 /* Break the huddle with this play, in this formation. */
@@ -110,6 +113,7 @@ export function snap() {
     return;
   }
   G.seenHint[userDef() ? 'def' : 'off'] = true;
+  sawPlay();
   for (const p of [world.qb, ...world.recv, ...world.oline, ...world.defs]) stat(p); // on the field: he played in this game
   if (G.only === 'off')
     G.testLast = {
@@ -581,6 +585,7 @@ export function nextPlay() {
   }
   applyChange();
   rollPlay();
+  readHabits();
   if (G.only === 'kickoff') {
     // test mode: every play is a kickoff, and whoever just received it kicks next
     G.kickoffNext = true;
@@ -633,6 +638,8 @@ function scrimmage() {
       say(ROSTER[side].name + ' CALL TIMEOUT');
   if (userOff()) {
     setupPlay();
+    if (G.keyNew) say(KEYING[G.key]);
+    G.keyNew = false;
     openHuddle();
     updateHud();
     return;

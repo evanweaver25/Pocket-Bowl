@@ -5,6 +5,7 @@ import { resetMoves } from './moves.js';
 import { PLAYS, kickIdx } from './playbook.js';
 import { kickPull, kickRange, kickResult, kickSpread, mk, powerSpread } from './players.js';
 import { crowdReact } from './ambience.js';
+import { drift } from './lab.js';
 import { addScore, driveOver } from './rules.js';
 import { ROSTER, other } from './roster.js';
 import { kicked } from './stats.js';
@@ -163,7 +164,8 @@ function launchKick() {
     travel = (K.travel = punt ? dist : Math.min(dist, K.D + 12));
   K.dirx = Math.tan((tot * Math.PI) / 180);
   K.fdur = K.kind === 'kickoff' ? 1.6 + travel * 0.04 : punt ? 1.3 + travel * 0.022 : 0.9 + travel * 0.012;
-  K.res = kickResult(K.D, dist, tot);
+  if (G.wind) K.dirx += drift(K.fdur) / (travel * PPY); // it hangs, and the wind has it
+  K.res = kickResult(K.D, dist, (Math.atan(K.dirx) * 180) / Math.PI);
   K.phase = 'fly';
   K.t = 0;
   sfx.throw();

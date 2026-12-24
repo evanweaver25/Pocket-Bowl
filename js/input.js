@@ -133,6 +133,10 @@ function titleKey(e) {
     else pickTeam(IDS[digit(e) - 1]);
     return;
   }
+  if ($('title').dataset.view === 'labs') {
+    if (e.code === 'Escape') showTitle('home');
+    return;
+  }
   let mode = null;
   if ($('title').dataset.view === 'tests') {
     if (e.code === 'Escape') showTitle('home');

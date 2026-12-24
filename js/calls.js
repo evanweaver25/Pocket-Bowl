@@ -1,6 +1,7 @@
 /* The defensive playbook: four packages with four calls each, and where all eleven line up for one of them.
    What a man does is his job, and defense.js plays it: `cover` a receiver, hold a `zone`, stay on top of a `deep` part of
    the field, or rush. Before the snap most calls look alike: everybody underneath lines up as if in man. */
+import { LAB } from './lab.js';
 import { CX, PPY, TOP_GOAL, W, clamp } from './constants.js';
 import { G } from './state.js';
 
@@ -89,6 +90,7 @@ const UNDER = {
 const FLAT = [-105, 5, 38], // the corner on the weak side of a Cover 6
   HOLE = [0, 6, 36], // a spare linebacker in man
   LURK = [0, 10, 48]; // the robber
+const CLOSE_CB = 3.5; // yards off the line for a corner in Cover 1
 const WIDE = 65, // px from the middle where each of two deep safeties lines up,
   DEEP = 13, // how many yards back,
   CORNER = 10; // and how deep a corner plays with a deep part of the field
@@ -144,7 +146,7 @@ export function defLayout({ players, pos = USUAL, mirror }, pkg = 'base', call =
   for (const m of men) {
     const edge = m.role === 'CB' ? 16 : 40;
     m.x = m.man ? clamp(m.man.x, edge, W - edge) : CX;
-    m.yd = DEPTH[m.role];
+    m.yd = LAB.smart && call === 'c1' && m.role === 'CB' ? CLOSE_CB : DEPTH[m.role];
   }
   if (call === 'gap') [...lbs].sort(byX).forEach((m, k) => (m.x = CX + (k - (lbs.length - 1) / 2) * 14));
   if (!goal) {
@@ -174,7 +176,7 @@ export function defLayout({ players, pos = USUAL, mirror }, pkg = 'base', call =
       half(fs, -s);
     } else if (!goal) {
       fs.deep = deep(CX, DEEP, 0, W);
-      if (call === 'robber') Object.assign(ss, { zone: LURK });
+      if (call === 'robber') Object.assign(ss, { zone: LURK, rob: LAB.smart });
     }
   } else if (call === 'c2') {
     half(ss, s);

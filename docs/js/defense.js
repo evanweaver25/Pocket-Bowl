@@ -1,7 +1,8 @@
 /* Defensive AI: rushers, man and zone coverage, deep safeties, and chasing the ball. */
 import { DRIVE, HELP_PUSH, PUSH, runBlocking } from './blocking.js';
 import { overall } from './overall.js';
-import { W, clamp } from './constants.js';
+import { CX, W, clamp } from './constants.js';
+import { BITE, LAB } from './lab.js';
 import { G, ball, userDef, world } from './state.js';
 import {
   DASH_SPEED,
@@ -61,7 +62,7 @@ function aiActions(d, dt) {
 export function fakeHandoff(back) {
   const fame = overall(back);
   for (const d of world.defs) {
-    if (Math.random() >= fakeOdds(d, fame)) continue;
+    if (Math.random() >= fakeOdds(d, fame) + (G.key === 'RUN' ? BITE : 0)) continue;
     d.fooled = fakeHold(d) + Math.random() * FAKE_SPREAD;
     d.mark = back;
     popFooled(d);
@@ -75,6 +76,18 @@ export function takeOff() {
   G.committed = true;
   G.leftAt = { x: world.qb.x, y: world.qb.y };
   for (const d of world.defs) d.readT = runRead(d);
+}
+
+/* The handoff. A man watching his receiver, or minding the deep part of the field, does not see at once who has the ball. */
+const SLOW = { c1: { cover: 1.2 }, robber: { cover: 0.7 }, c4: { deep: 1 }, c6: { deep: 0.7 } }; // by the call, as shares of the usual read of a quarterback run; Cover 2 and 2 Man are soft enough against a run already
+export function seeHandoff() {
+  const slow = LAB.smart && SLOW[G.call];
+  if (!slow || G.key === 'RUN') return;
+  G.handed = true;
+  for (const d of world.defs) {
+    const share = d.role === 'DL' || d.blitz ? 0 : d.deep ? slow.deep : d.cover && !spy(d) ? slow.cover : 0;
+    d.readT = (share || 0) * clamp(0.9 - d.awr * 0.0075, 0.15, 0.7);
+  }
 }
 
 /* Where a cover man takes a receiver to be: where he would have got to, had he gone on the way he was heading cutLag seconds ago.
@@ -98,6 +111,10 @@ function seen(d, r) {
     k = (G.t - b.t) / Math.max(b.t - a.t, 1e-4);
   return { x: clamp(b.x + (b.x - a.x) * k, 0, W), y: b.y + (b.y - a.y) * k };
 }
+
+const ROB = 200,
+  ROB_REACH = 30; // px further out that he will go and meet one
+const crossing = r => Math.abs(r.vx || 0) > r.speed * 0.6 && (r.x - CX) * r.vx < 15 * r.speed;
 
 export function updateDefense(dt) {
   if (ball.carrier === world.qb || ball.flying) track();
@@ -125,8 +142,8 @@ export function updateDefense(dt) {
     d.delay -= dt;
     if (d.stun > 0) d.stun -= dt;
     if (ball.flying && d.ballT > 0) d.ballT -= dt;
-    if (G.committed && d.readT > 0) d.readT -= dt;
-    const cp = (qbHasIt && !(G.committed && d.readT <= 0)) || (ball.flying && d.ballT > 0); // until he reads the ball or the run he keeps his assignment
+    if ((G.committed || G.handed) && d.readT > 0) d.readT -= dt;
+    const cp = (qbHasIt && !(G.committed && d.readT <= 0)) || (G.handed && d.readT > 0) || (ball.flying && d.ballT > 0); // until he reads the ball or the run he keeps his assignment
     if (d.delay > 0) continue;
     if (d.lunge > 0) {
       // mid-dash
@@ -156,6 +173,11 @@ export function updateDefense(dt) {
       const at = far && seen(d, far);
       tx = at ? z.x * 0.4 + at.x * 0.6 : z.x;
       ty = at ? Math.min(z.y, at.y - 14) : z.y;
+    } else if (cp && runLook && G.key === 'RUN' && d.role !== 'CB' && !G.handed) {
+      // he has been waiting for this one: he is on his way before the back has the ball
+      const back = world.recv.find(r => r.handoff) || world.qb;
+      tx = back.x;
+      ty = Math.min(back.y, G.losY - 6);
     } else if (cp && runLook) {
       // on a run look, backers hold until the handoff
       tx = d.homeX;
@@ -168,8 +190,9 @@ export function updateDefense(dt) {
       let m = null,
         md = 1e9;
       for (const r of world.recv)
-        if (!r.stays && Math.hypot(r.x - z.x, (r.y - z.y) * drop(r.y)) < z.r) {
-          const dd = Math.hypot(r.x - d.x, r.y - d.y);
+        if (!r.stays && Math.hypot(r.x - z.x, (r.y - z.y) * drop(r.y)) < z.r + (d.rob && crossing(r) ? ROB_REACH : 0)) {
+          // the robber wants whoever is cutting across the middle, before the nearest man
+          const dd = Math.hypot(r.x - d.x, r.y - d.y) - (d.rob && crossing(r) ? ROB : 0);
           if (dd < md) {
             md = dd;
             m = r;

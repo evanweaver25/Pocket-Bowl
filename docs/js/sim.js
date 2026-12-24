@@ -3,7 +3,7 @@ import { watchCoverage } from './coverage.js';
 import { runBlocking, updateBlocking, updateCatchBlockers, updateRunBlockers } from './blocking.js';
 import { updateLoose, updatePuntBall, updateReturnBlocks } from './punt.js';
 import { OB, PPY, TEMPO, TOP_GOAL, W, WORLD_H, clamp } from './constants.js';
-import { fakeHandoff, takeOff, updateDefense } from './defense.js';
+import { fakeHandoff, takeOff, updateDefense, seeHandoff } from './defense.js';
 import { endPlay } from './game.js';
 import { aiOffense } from './ai.js';
 import { getInput } from './input.js';
@@ -93,6 +93,7 @@ export function updateLive(dt) {
     const back = world.recv.find(r => r.handoff);
     if (back && (Math.hypot(back.x - world.qb.x, back.y - world.qb.y) < 9 || G.t > 0.75)) {
       ball.carrier = back;
+      seeHandoff();
       if (uo) world.ctrl = back;
       sfx.catch();
     }
