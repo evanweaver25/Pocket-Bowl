@@ -199,10 +199,13 @@ export function updateHud() {
   const spot = yd < 50 ? 'OWN ' + yd : yd === 50 ? '50' : 'OPP ' + (100 - yd);
   if (G.clockOn) {
     const s = Math.ceil(G.clock);
-    $('dd').textContent = 'Q' + G.q + '  ' + Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0');
+    const late = (G.q === 2 || G.q === 4) && s > 0 && s <= 30; // the half or the game is about to end
+    $('dd').textContent = 'Q' + G.q + (late ? ' ' : '  ') + Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0');
+    $('dd').classList.toggle('late', late);
     $('bo').textContent = trying ? dn : dn + '\n' + spot;
   } else {
     $('dd').textContent = (G.ot ? 'OT  ' : '') + dn;
+    $('dd').classList.remove('late');
     $('bo').textContent = trying ? '' : 'BALL ON\n' + spot;
   }
   // timeouts left, as marks under each team (only when there is a clock)

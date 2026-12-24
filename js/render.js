@@ -19,6 +19,7 @@ import {
   ctx,
   peakFor
 } from './constants.js';
+import { CROP } from './view.js';
 import { drawGoalposts, drawKick, drawKickPanel, drawTumblingBall } from './draw-kick.js';
 import { K } from './kicking.js';
 import { seen } from './camera.js';
@@ -427,6 +428,37 @@ function drawAimGuide(cy) {
   );
 }
 
+/* The ball carrier is out of the picture: a ball at the nearest edge, with an arrow toward him. */
+const EDGE = 11; // px from the edge of the picture to the middle of the marker
+function drawOffscreen(p, spot) {
+  if (!p || (G.mode !== 'live' && G.mode !== 'pre')) return;
+  const at = spot(p.x, p.y),
+    lo = CROP + 2; // past this he is out of sight
+  if (at.x > lo && at.x < W - lo && at.y > lo && at.y < H - lo) return;
+  const x = Math.round(clamp(at.x, CROP + EDGE, W - CROP - EDGE)),
+    y = Math.round(clamp(at.y, CROP + EDGE, H - CROP - EDGE)),
+    a = Math.atan2(at.y - y, at.x - x);
+  const block = (color, dx, dy, w, h) => {
+    ctx.fillStyle = color;
+    ctx.fillRect(x + dx, y + dy, w, h);
+  };
+  // a round dark badge, built from rows so it stays pixelated
+  [3, 5, 6, 7, 7, 7, 7, 7, 7, 7, 6, 5, 3].forEach((r, i) => block('#0a0e15', -r, i - 6, 2 * r + 1, 1));
+  // the football
+  [2, 3, 4, 4, 4, 3, 2].forEach((r, i) => block('#9a5b28', -r, i - 3, 2 * r + 1, 1));
+  block('#fff', -2, 0, 5, 1);
+  for (const dx of [-2, 0, 2]) block('#fff', dx, -1, 1, 3);
+  ctx.fillStyle = '#ffd23f';
+  ctx.beginPath();
+  for (const [r, turn] of [
+    [EDGE, 0],
+    [7, -0.5],
+    [7, 0.5]
+  ])
+    ctx.lineTo(x + Math.cos(a + turn) * r, y + Math.sin(a + turn) * r);
+  ctx.fill();
+}
+
 export function draw() {
   const off = shakeOffset(),
     labels = [], // where the initials and badges are, so popping words keep clear of them
@@ -453,6 +485,12 @@ export function draw() {
   if (G.mode === 'pre' && (userDef() || G.scout)) drawDefArt(cy);
   drawGoalposts(cy);
   const all = [world.qb, ...world.recv, ...world.oline, ...world.defs].sort((a, b) => a.y - b.y);
+  if (G.mode !== 'dead') {
+    // on defense, a red ring under whoever you see with the ball (with a fake you bought, the back)
+    const holder = userDef() && all.find(showsBall);
+    if (holder) drawRing(holder, cy, '#ff3b30');
+    if (world.ctrl) drawRing(world.ctrl, cy, '#ffd23f'); // control ring
+  }
   const mc = ball.carrier;
   if (mc && mc.mv && mc.mv.type === 'step') {
     // afterimages behind a side step
@@ -475,12 +513,6 @@ export function draw() {
         ctx.fillRect(mx + 2 - f * 4, my - 2, 2, 2);
       }
     }
-  if (G.mode !== 'dead') {
-    // on defense, a red ring under whoever you see with the ball (with a fake you bought, the back)
-    const holder = userDef() && all.find(showsBall);
-    if (holder) drawRing(holder, cy, '#ff3b30');
-    if (world.ctrl) drawRing(world.ctrl, cy, '#ffd23f'); // control ring
-  }
   // initials over your receivers and backs: before the snap, and on a pass while a throw is possible
   const naming =
       userOff() &&
@@ -531,6 +563,7 @@ export function draw() {
     const down = (y - cy) * G.zoom;
     return { x: (x - camX) * G.zoom + off.x, y: G.flip ? H - down : down };
   };
+  drawOffscreen(all.find(showsBall), spot);
   drawPops(spot, labels, K.active ? [] : drawTypes(spot, labels));
   if (K.active) drawKickPanel();
   drawSky();

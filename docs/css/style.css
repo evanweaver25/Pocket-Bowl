@@ -36,6 +36,8 @@ body{font-family:var(--pixel)}
 .team b{font-weight:400;font-size:6cqh;line-height:1;order:1;color:var(--gold);font-variant-numeric:tabular-nums}
 .mid{position:absolute;left:0;top:20cqh;width:var(--side);display:grid;gap:1.2cqh;text-align:center}
 #dd{color:var(--gold)}
+#dd.late::after{content:"";display:inline-block;width:1em;height:1em;margin-left:.45em;vertical-align:-.1em;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 7 7' fill='%23ff3b30' shape-rendering='crispEdges'%3E%3Crect x='2' y='0' width='3' height='1'/%3E%3Crect x='1' y='1' width='5' height='1'/%3E%3Crect x='0' y='2' width='7' height='1'/%3E%3Crect x='0' y='3' width='7' height='1'/%3E%3Crect x='0' y='4' width='7' height='1'/%3E%3Crect x='1' y='5' width='5' height='1'/%3E%3Crect x='2' y='6' width='3' height='1'/%3E%3C/svg%3E") center/contain no-repeat;animation:lateFlash .8s steps(1) infinite}
+@keyframes lateFlash{50%{opacity:0}}
 #bo{white-space:pre-line;color:var(--chalk);opacity:.85;font-size:max(6px,2.2cqh)}
 
 #toast{position:absolute;z-index:7;left:var(--side);right:var(--side);top:5cqh;text-align:center;font-size:max(7px,2.6cqh);color:var(--ink);pointer-events:none}

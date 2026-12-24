@@ -129,7 +129,7 @@ function drawPreview(cvs) {
   };
   for (const o of world.oline) dot(o, O.kit.dark);
   dot(world.qb, O.kit.main, 'QB');
-  for (const r of world.recv) dot(r, O.kit.main, r.no);
+  for (const r of world.recv) dot(r, O.kit.main, r.pos);
   for (const d of world.defs) dot(d, X.kit.main, d.role === 'DL' ? undefined : d.role); // the linemen are plain to see
 }
 
