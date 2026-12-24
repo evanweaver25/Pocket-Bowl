@@ -3,7 +3,7 @@ import { $, CX, PPY, START_Y, TOP_GOAL, W, airTime, clamp, gauss } from './const
 import { afterKickTag, showResult } from './game.js';
 import { doDive, doSidestep, mvg, doStiffArm } from './moves.js';
 import { hurried, launch, scatter } from './passing.js';
-import { offCall } from './coaches.js';
+import { offCall, playAction } from './coaches.js';
 import { BACK_LINE, look, misread, openness } from './coverage.js';
 import { takeOff } from './defense.js';
 import { crowdReact } from './ambience.js';
@@ -53,7 +53,7 @@ export function aiCall() {
         tag !== 'QB' &&
         G.down < 3 &&
         formationOf(form).pos[1] === 'RB' &&
-        Math.random() < 0.08 + coach.run * 0.25
+        Math.random() < playAction(coach)
   )
     tag = 'P-ACT';
   const f = formationOf(form);

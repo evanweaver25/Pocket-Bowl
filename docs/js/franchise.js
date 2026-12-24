@@ -2,6 +2,8 @@
    next the re-signings and the draft. The season inside it is season.js. No screen and no storage here: a franchise is a plain object that can be saved as it is.
    Money is in units of $100,000, so 155 is $15.5M. */
 import { awards } from './awards.js';
+import { COACHES } from './coaches.js';
+import { bestFit } from './coachfit.js';
 import { overall } from './overall.js';
 import { LINEMEN, aged, fixed, freeNumber, groupOf, grow, invent, promise, retires, scoutMiss } from './people.js';
 import { TEAMS, everyone } from './roster.js';
@@ -139,6 +141,8 @@ export function clubs(f) {
         id,
         {
           ...TEAMS[id],
+          coach: coachOfClub(f, id),
+          style: COACHES[coachOfClub(f, id)].style,
           qb: QB[0],
           skill: [WR[0], RB[0], TE[0], WR[1], WR[2]],
           bench: [WR[3], WR[4], TE[1], RB[1]],
@@ -149,6 +153,36 @@ export function clubs(f) {
       ];
     })
   );
+}
+
+/* ---------- coaches ---------- */
+
+export const coachOfClub = (f, team) => f.coaches?.[team] || TEAMS[team].coach;
+export function freeCoaches(f) {
+  const busy = Object.keys(TEAMS).map(t => coachOfClub(f, t));
+  return Object.keys(COACHES).filter(id => !busy.includes(id));
+}
+export const mayHire = f => f.phase !== 'season' && f.hired !== f.year;
+export function hire(f, team, id) {
+  f.coaches = { ...f.coaches, [team]: id };
+}
+const PATIENCE = 3; // years in a row a computer's team may miss the playoffs before it changes coaches
+/* The computer's changes after a season, from the weakest up: [{ team, out, coach }]. */
+function coachMoves(f, order, seeds) {
+  const league = clubs(f),
+    moves = [];
+  f.missed ||= {};
+  for (const team of order) {
+    f.missed[team] = seeds.includes(team) ? 0 : (f.missed[team] || 0) + 1;
+    if (team === f.team || f.missed[team] < PATIENCE) continue;
+    const free = freeCoaches(f).map(id => COACHES[id]),
+      best = bestFit(free, league[team], Object.values(league)),
+      coach = Object.keys(COACHES).find(id => COACHES[id] === best);
+    moves.push({ team, out: coachOfClub(f, team), coach });
+    hire(f, team, coach);
+    f.missed[team] = 0;
+  }
+  return moves;
 }
 
 /* ---------- a new franchise ---------- */
@@ -174,9 +208,11 @@ export function newFranchise(team, rng = Math.random) {
     players: {},
     depth: {}, // team -> position -> player ids, best first
     bills: {}, // team -> what its cuts cost this year
+    coaches: {}, // team -> its coach, where he is not today's (coaches.js)
+    missed: {}, // team -> years in a row without the playoffs
     market: null,
     draft: null, // from the second year: { order, pick, news }
-    news: null, // and what the winter did: { retired, changes, seen, asked }
+    news: null, // and what the winter did: { retired, changes, coaches, seen, asked }
     years: [], // how each past one ended
     season: null
   };
@@ -416,6 +452,7 @@ export function nextOffseason(f, rng = Math.random) {
   const rows = standings(f.season),
     me = rows.find(r => r.team === f.team),
     brief = p => ({ name: p.first[0] + '. ' + p.name, pos: p.pos, age: p.age, ovr: overall(p), team: p.team }),
+    { seeds } = f.season,
     retired = [],
     changes = {}; // player id -> what the winter did to his OVR, of those on a team
   f.years = [
@@ -452,6 +489,7 @@ export function nextOffseason(f, rng = Math.random) {
         .sort((a, b) => overall(f.players[b]) - overall(f.players[a]));
   }
   f.news = { retired: retired.sort((a, b) => b.ovr - a.ovr), changes, seen: false, asked: false };
+  f.news.coaches = coachMoves(f, f.draft.order, seeds);
   draftClass(f, rng);
 }
 

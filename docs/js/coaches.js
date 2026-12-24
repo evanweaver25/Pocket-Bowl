@@ -1,9 +1,10 @@
-/* The coaches: how each likes to attack and to defend. A team names its coach in roster.js, so a coach can later be moved
-   to a team that does not suit him. The computer's offense and both defenses are called from here.
+/* The coaches: how each likes to attack and to defend. A team names its coach in roster.js; in a franchise it can change
+   (franchise.js), and the coaches no team names there start without a job. The computer's offense and both defenses are called from here.
 
    run     share of runs on 1st down (other downs move up or down from it)
    qbRun   share of his run calls that go to the quarterback, and
    scramble  share of pass plays on which the quarterback takes off. Both are scaled by the quarterback's SPD
+   action  share of early passes that are play action, if not the usual, which grows with `run`
    depth   how much he likes short, medium and deep passes (1 = ordinary)
    sets    how often he lines up in each formation
    baseFront  how his base package lines up, '4-3' or '3-4', and
@@ -23,7 +24,8 @@ import { legs } from './players.js';
 export const COACHES = {
   calloway: {
     name: 'ROY CALLOWAY',
-    style: 'BALANCED',
+    style: 'MIX IT UP',
+    about: 'RUNS AND PASSES EVENLY FROM EVERY FORMATION. PLAYS MAN AND BLITZES NOW AND THEN.',
     run: 0.5,
     qbRun: 0.1,
     scramble: 0.08,
@@ -44,6 +46,7 @@ export const COACHES = {
   harlow: {
     name: 'DEX HARLOW',
     style: 'AIR IT OUT',
+    about: 'THROWS ON MOST DOWNS WITH 3 OR 4 RECEIVERS. BRINGS EXTRA DEFENSIVE BACKS AND SELDOM BLITZES.',
     run: 0.3,
     qbRun: 0,
     scramble: 0.04,
@@ -64,6 +67,7 @@ export const COACHES = {
   grimes: {
     name: 'MACK GRIMES',
     style: 'SMASHMOUTH',
+    about: 'RUNS AGAIN AND AGAIN BEHIND TIGHT ENDS AND EXTRA BACKS. STAYS BIG ON DEFENSE AND PLAYS ZONE.',
     run: 0.72,
     qbRun: 0.05,
     scramble: 0.05,
@@ -84,6 +88,7 @@ export const COACHES = {
   bigsby: {
     name: 'HAL BIGSBY',
     style: 'PLAY IT SAFE',
+    about: 'RUNS FIRST AND THROWS SHORT. KEEPS TWO SAFETIES DEEP AND SELDOM BLITZES.',
     run: 0.6,
     qbRun: 0.05,
     scramble: 0.1,
@@ -104,6 +109,7 @@ export const COACHES = {
   strand: {
     name: 'VIVIAN STRAND',
     style: 'SHUT IT DOWN',
+    about: 'RUNS AND THROWS SHORT. FILLS THE FIELD WITH DEFENSIVE BACKS IN TIGHT MAN COVERAGE.',
     run: 0.55,
     qbRun: 0.05,
     scramble: 0.05,
@@ -124,6 +130,7 @@ export const COACHES = {
   vollmer: {
     name: 'RICK VOLLMER',
     style: 'GO DEEP',
+    about: 'SPREADS THE FIELD AND THROWS LONG. MIXES COVERAGES AND BLITZES NOW AND THEN.',
     run: 0.35,
     qbRun: 0.2,
     scramble: 0.12,
@@ -144,6 +151,7 @@ export const COACHES = {
   demarco: {
     name: 'SAL DEMARCO',
     style: 'BRING HEAT',
+    about: 'RUNS AND PASSES EVENLY. BLITZES FROM EVERYWHERE OUT OF A 3-4 WITH MAN COVERAGE BEHIND IT.',
     run: 0.5,
     qbRun: 0.12,
     scramble: 0.1,
@@ -164,6 +172,7 @@ export const COACHES = {
   prior: {
     name: 'HELEN PRIOR',
     style: 'DEATH BY INCHES',
+    about: 'THROWS SHORT AND MEDIUM WITH 2 TIGHT ENDS. SITS IN ZONE AND ALMOST NEVER BLITZES.',
     run: 0.4,
     qbRun: 0,
     scramble: 0.03,
@@ -180,6 +189,133 @@ export const COACHES = {
     fake: 0.12,
     flex: 0.3,
     send: [['LB']]
+  },
+  tolliver: {
+    name: 'WES TOLLIVER',
+    style: 'RUN THE OPTION',
+    about: 'RUNS THE QUARTERBACK AND OFTEN USES TWO BACKS. PLAYS A LITTLE OF EVERYTHING ON DEFENSE.',
+    run: 0.5,
+    qbRun: 0.45,
+    scramble: 0.18,
+    depth: { SHORT: 1.2, MEDIUM: 1, DEEP: 0.9 },
+    sets: { '4wr': 1, '3wr': 3, '2te': 1, '2rb': 5 },
+    baseFront: '4-3',
+    goalFront: '6-2',
+    nickel: 0.3,
+    dime: 0.25,
+    man: 0.45,
+    single: 0.5,
+    goal: 'edge',
+    blitz: 0.18,
+    fake: 0.1,
+    flex: 0.5,
+    send: [['LB'], ['S']]
+  },
+  lindqvist: {
+    name: 'INGRID LINDQVIST',
+    style: 'TWIN TOWERS',
+    about: 'LIVES IN 2 TIGHT ENDS AND SELLS PLAY ACTION. STAYS BIG ON DEFENSE AND PLAYS MAN.',
+    run: 0.52,
+    qbRun: 0.03,
+    scramble: 0.05,
+    action: 0.45,
+    depth: { SHORT: 1.4, MEDIUM: 1.2, DEEP: 0.6 },
+    sets: { '3wr': 1, '2te': 8, '2rb': 1 },
+    baseFront: '4-3',
+    goalFront: '6-2',
+    nickel: 0.15,
+    dime: 0.2,
+    man: 0.65,
+    single: 0.6,
+    goal: 'gap',
+    blitz: 0.15,
+    fake: 0.08,
+    flex: 0.4,
+    send: [['LB']]
+  },
+  okafor: {
+    name: 'JUNE OKAFOR',
+    style: 'SPREAD AND RUN',
+    about: 'SPREADS 4 RECEIVERS TO THROW, THEN RUNS AT THE GAPS. MATCHES WITH NICKEL ON DEFENSE.',
+    run: 0.6,
+    qbRun: 0.18,
+    scramble: 0.12,
+    depth: { SHORT: 1.2, MEDIUM: 1.1, DEEP: 1 },
+    sets: { '5wr': 1, '4wr': 6, '3wr': 4 },
+    baseFront: '4-3',
+    goalFront: '6-2',
+    nickel: 0.6,
+    dime: 0.3,
+    man: 0.5,
+    single: 0.55,
+    goal: 'edge',
+    blitz: 0.15,
+    fake: 0.1,
+    flex: 0.5,
+    send: [['LB'], ['CB']]
+  },
+  castellan: {
+    name: 'OTTO CASTELLAN',
+    style: 'SMOKE AND MIRRORS',
+    about: 'RUNS AND PASSES EVENLY. SHOWS BLITZ FROM A 3-4, THEN DROPS INTO ZONE.',
+    run: 0.48,
+    qbRun: 0.05,
+    scramble: 0.06,
+    depth: { SHORT: 1.1, MEDIUM: 1.2, DEEP: 0.8 },
+    sets: { '4wr': 2, '3wr': 5, '2te': 2 },
+    baseFront: '3-4',
+    goalFront: '5-3',
+    nickel: 0.35,
+    dime: 0.35,
+    man: 0.12,
+    single: 0.35,
+    goal: 'lock',
+    blitz: 0.1,
+    fake: 0.45,
+    flex: 0.4,
+    send: [['LB'], ['S'], ['CB']]
+  },
+  raines: {
+    name: 'DELLA RAINES',
+    style: 'HIT AND HIDE',
+    about: 'LEANS TOWARD THE PASS. BLITZES OFTEN, WITH ZONE BEHIND IT.',
+    run: 0.42,
+    qbRun: 0.08,
+    scramble: 0.08,
+    depth: { SHORT: 1, MEDIUM: 1.2, DEEP: 1.2 },
+    sets: { '5wr': 1, '4wr': 2, '3wr': 5, '2te': 1 },
+    baseFront: '4-3',
+    goalFront: '6-2',
+    nickel: 0.4,
+    dime: 0.3,
+    man: 0.18,
+    single: 0.35,
+    goal: 'edge',
+    blitz: 0.32,
+    fake: 0.12,
+    flex: 0.5,
+    send: [['LB'], ['CB'], ['S']]
+  },
+  whittaker: {
+    name: 'SAM WHITTAKER',
+    style: 'FIT THE ROSTER',
+    about: 'HAS NO STRONG HABITS. LEANS HARDEST ON WHATEVER THE PLAYERS DO BEST.',
+    run: 0.5,
+    qbRun: 0.14,
+    scramble: 0.1,
+    depth: { SHORT: 1, MEDIUM: 1, DEEP: 1 },
+    sets: { '5wr': 1, '4wr': 2, '3wr': 3, '2te': 2, '2rb': 1 },
+    baseFront: '4-3',
+    goalFront: '6-2',
+    nickel: 0.4,
+    dime: 0.35,
+    man: 0.5,
+    single: 0.5,
+    goal: 'lock',
+    blitz: 0.2,
+    fake: 0.12,
+    flex: 1,
+    send: [['LB'], ['CB'], ['S']]
   }
 };
 
@@ -200,6 +336,14 @@ const SPLIT = {
 };
 const passWeights = (coach, when) =>
   Object.fromEntries(Object.entries(SPLIT[when]).map(([tag, w]) => [tag, w * coach.depth[tag]]));
+
+/* How his passes split on an ordinary down, as shares of 1. */
+export function passShares(coach) {
+  const w = passWeights(coach, 'other'),
+    all = w.SHORT + w.MEDIUM + w.DEEP;
+  return { SHORT: w.SHORT / all, MEDIUM: w.MEDIUM / all, DEEP: w.DEEP / all };
+}
+export const playAction = coach => coach.action ?? 0.08 + coach.run * 0.25;
 
 /* A big arm talks him into a few more deep ones: the share of DEEP moves, the others keep their balance. */
 function goDeeper(w, coach, qb) {
@@ -271,20 +415,20 @@ export function defCall(coach, when, dice, def) {
 /* His tendencies in words, as [label, value] rows. */
 export function describe(coach) {
   const pct = v => Math.round(v * 100) + '%',
-    w = passWeights(coach, 'other'),
-    all = w.SHORT + w.MEDIUM + w.DEEP;
+    w = passShares(coach);
   const SETS = { '5wr': 'EMPTY, 5 WR', '4wr': '4 WR', '3wr': '3 WR', '2te': '2 TIGHT ENDS', '2rb': '2 BACKS' };
   return [
     ['1ST DOWN', 'RUN ' + pct(coach.run) + '  PASS ' + pct(1 - coach.run)],
     ['QB RUNS', pct(coach.qbRun) + ' OF RUNS'],
     ['SCRAMBLES', pct(coach.scramble) + ' OF PASSES'],
-    ['PASSES', 'SHORT ' + pct(w.SHORT / all) + '  MID ' + pct(w.MEDIUM / all) + '  DEEP ' + pct(w.DEEP / all)],
+    ['PASSES', 'SHORT ' + pct(w.SHORT) + '  MID ' + pct(w.MEDIUM) + '  DEEP ' + pct(w.DEEP)],
+    ['PLAY ACTION', pct(playAction(coach)) + ' OF EARLY PASSES'],
     ['LIKES', SETS[favoriteSet(coach)]],
     ['BASE', coach.baseFront + ', GOAL LINE ' + coach.goalFront + '\nNICKEL VS 3 WR ' + pct(coach.nickel)],
     ['VS 4+ WR', 'DIME ' + pct(coach.dime) + ', ELSE MOSTLY NICKEL'],
     ['COVERAGE', 'MAN ' + pct(coach.man) + '  ZONE ' + pct(1 - coach.man) + '\nONE SAFETY DEEP ' + pct(coach.single)],
     ['BLITZ', pct(coach.blitz) + ' (' + coach.send.map(s => s.join('+')).join(', ') + ')\nFAKES IT ' + pct(coach.fake)],
-    ['ADAPTS', (coach.flex >= 0.6 ? 'A LOT' : coach.flex >= 0.4 ? 'SOME' : 'A LITTLE') + ' TO HIS PLAYERS']
+    ['ADAPTS', (coach.flex >= 0.6 ? 'A LOT' : coach.flex >= 0.4 ? 'SOME' : 'A LITTLE') + ' TO THE PLAYERS']
   ];
 }
 

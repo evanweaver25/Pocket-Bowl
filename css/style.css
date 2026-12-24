@@ -167,9 +167,9 @@ body{font-family:var(--pixel)}
 #season .cap>i i{display:block;height:100%;background:#4ade6a}
 #season .cap.over>i i{background:#ff5a4d}
 #season.wide .stat .srow{column-gap:1.6cqh}
-#season .steps{display:grid;grid-template-columns:repeat(4,1fr);gap:2cqh}
-#title #season .steps button{font-size:2.5cqh;line-height:1.5;padding:3cqh 1cqh;color:var(--chalk);border-color:#3a4658}
-#season .steps small{font-size:1.8cqh;margin-top:1.4cqh;color:#7fc4ff}
+#season .steps{display:grid;grid-template-columns:repeat(5,1fr);gap:1.6cqh}
+#title #season .steps button{font-size:2.2cqh;line-height:1.5;padding:3cqh .6cqh;color:var(--chalk);border-color:#3a4658}
+#season .steps small{font-size:1.7cqh;margin-top:1.4cqh;color:#7fc4ff}
 #title #season .steps button.on{background:var(--gold);border-color:var(--gold);color:var(--ink)}
 #season .steps .on small{color:var(--ink)}
 .panel{flex:1;border:.6cqh solid #3a4658;background:#0e141f;padding:2cqh;font-size:2.4cqh;line-height:1.7;text-align:left;color:var(--chalk);display:flow-root}
@@ -185,6 +185,10 @@ body{font-family:var(--pixel)}
 .list:not(.pays) .trow>span:has(>:is(.link,.who)),.list:not(.pays) .trow.h>span:first-child{text-align:left}
 .trow.first>span:first-child{color:#4ade6a}
 .trow.out{opacity:.55}
+.trow.lines{white-space:pre-line;line-height:1.5}
+.coach{text-align:left;line-height:1.6}
+.trow p.who{text-align:left;font-size:2cqh;line-height:1.6}
+.trow>span:has(>:is(.coach,p)){text-align:left}
 #season .pick{display:flex;gap:1cqh}
 #season .trow .pick{justify-content:center}
 #title #season :is(.pick,.bar,.trow) button{font-size:2.1cqh;padding:1.8cqh 2cqh;color:var(--chalk);border-color:#3a4658;white-space:nowrap}
@@ -193,7 +197,7 @@ body{font-family:var(--pixel)}
 #title #season .arrows button{font-size:4cqh;line-height:1;padding:1cqh 3cqh}
 #title #season .trow button.link{font-size:2.3cqh;background:none;border:0;padding:1.4cqh 0;text-align:left;text-decoration:underline;text-decoration-color:#5b6b82;text-underline-offset:.8cqh}
 #title #season :is(.bar,.trow) button.cut{color:#ff7a6b;border-color:#ff7a6b}
-#title #season .trow button.go{background:var(--gold);border-color:var(--gold);color:var(--ink)}
+#title #season :is(.trow,.bar) button.go,#title #season button.go.big{background:var(--gold);border-color:var(--gold);color:var(--ink)}
 #title #season .panel button.big{width:100%;font-size:2.8cqh;padding:2.2cqh 1cqh}
 .rrow.more{cursor:pointer}
 .rrow.more .nm{text-decoration:underline;text-decoration-color:#5b6b82;text-underline-offset:calc(var(--u)*.8)}
@@ -370,7 +374,7 @@ body{font-family:var(--pixel)}
 #rpop[hidden]{display:none}
 #rpop .box{position:relative;width:calc(var(--u)*140);max-height:96%;overflow:auto;background:#0e141d;border:calc(var(--u)*.8) solid var(--chalk);box-shadow:calc(var(--u)*1.5) calc(var(--u)*1.5) 0 #000;padding:calc(var(--u)*4) calc(var(--u)*5)}
 #rpop h3{font-weight:400;font-size:calc(var(--u)*2.8);margin-bottom:calc(var(--u)*1)}
-#rpop p{font-size:calc(var(--u)*2.05);color:#7fc4ff;margin-bottom:calc(var(--u)*2)}
+#rpop p{line-height:1.6;padding-right:calc(var(--u)*12);font-size:calc(var(--u)*2.05);color:#7fc4ff;margin-bottom:calc(var(--u)*2)}
 #rpop .box div{display:flex;justify-content:space-between;gap:calc(var(--u)*4);font-size:calc(var(--u)*2.05);line-height:1.5;padding:calc(var(--u)*1.4) 0;border-top:calc(var(--u)*.3) solid #2c3a50}
 #rpop span{color:#8d9bb0;white-space:nowrap}
 #rpop b{font-weight:400;text-align:right;white-space:pre-line}

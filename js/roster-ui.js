@@ -85,11 +85,11 @@ function showCoach(open) {
   $('rcoach').classList.toggle('on', open);
   $('rcoach').setAttribute('aria-expanded', open);
   if (!open) return;
-  const coach = COACHES[TEAMS[team].coach],
+  const coach = COACHES[clubs[team].coach],
     box = el('div', 'box'),
     close = btn('x', 'X', () => showCoach(false));
   close.setAttribute('aria-label', 'Close');
-  box.append(close, el('h3', '', 'COACH ' + coach.name), el('p', '', coach.style));
+  box.append(close, el('h3', '', 'COACH ' + coach.name), el('p', '', coach.style + '. ' + coach.about));
   for (const [label, value] of describe(coach)) {
     const line = el('div');
     line.append(el('span', '', label), el('b', '', value));

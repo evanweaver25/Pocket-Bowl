@@ -1,5 +1,6 @@
 /* The franchise's office: the offseason's steps, what the winter changed, re-signing, your team and its pay,
    cuts, free agency, the draft and the depth chart. */
+import { COACHES } from './coaches.js';
 import { el } from './constants.js';
 import {
   CAP,
@@ -7,6 +8,7 @@ import {
   GROUPS,
   ROUNDS,
   at,
+  coachOfClub,
   cut,
   cutBill,
   gaps,
@@ -122,7 +124,17 @@ function stepList(f) {
             text: some(winter.retired.length, 'PLAYER') + ' RETIRED',
             open: () => go('winter'),
             now: !winter.seen
-          },
+          }
+        ]
+      : []),
+    {
+      title: 'COACH',
+      text: COACHES[coachOfClub(f, f.team)].style,
+      open: () => go('coaches'),
+      now: f.phase === 'cuts' && f.looked !== f.year
+    },
+    ...(winter
+      ? [
           {
             title: 'RE-SIGN',
             text: mine ? some(mine, 'DEAL IS', 'DEALS ARE') + ' UP' : 'NOBODY LEFT',
@@ -219,7 +231,7 @@ export function office(host, f) {
 const signedBy = n => (n > 0 ? '+' : '') + n;
 
 export function winterPage(host, f) {
-  const { retired, changes } = f.news,
+  const { retired, changes, coaches = [] } = f.news,
     halves = el('div', 'halves'),
     ours = Object.keys(changes)
       .map(id => f.players[id])
@@ -268,8 +280,13 @@ export function winterPage(host, f) {
       'NOBODY RETIRED.'
     )
   );
+  const moves = coaches.map(
+    m =>
+      name(m.team) + ' HIRE ' + COACHES[m.coach].name + ' (' + COACHES[m.coach].style + ') FOR ' + COACHES[m.out].name
+  );
   host.append(
     el('h2', '', 'WHAT CHANGED'),
+    ...(moves.length ? [el('p', 'small', 'NEW COACHES: ' + moves.join(', ') + '.')] : []),
     halves,
     el(
       'p',

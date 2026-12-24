@@ -3,6 +3,7 @@
    rules are in franchise.js and season.js, and the keeping of it in franchise-store.js. */
 import { awardsPage } from './awards-ui.js';
 import { $, btn, el, screenEl } from './constants.js';
+import { coachPage, coachesPage, hirePage } from './coach-ui.js';
 import { closeYear, clubs, newFranchise, nextOffseason } from './franchise.js';
 import { franchise, loadFranchise, loading, saveFranchise, savedWhere } from './franchise-store.js';
 import { resumeGame, startGame } from './game.js';
@@ -315,6 +316,7 @@ function hub(host, s) {
   footer(host, [
     ['MY TEAM', () => go('pay')],
     ['DEPTH CHART', () => go('depth')],
+    ['COACH', () => go('coaches')],
     ['ROSTERS', () => showRoster(s.team)],
     ['STATS', () => go('stats')],
     ['LEAGUE LEADERS', () => go('leaders')],
@@ -379,6 +381,9 @@ const PAGES = {
   resign: { draw: resignPage, wide: true },
   release: { draw: releasePage },
   draft: { draw: draftPage, wide: true },
+  coaches: { draw: coachesPage, wide: true },
+  coach: { draw: coachPage, wide: true },
+  hire: { draw: hirePage },
   depth: { draw: depthPage, wide: true },
   player: { draw: playerPage, wide: true },
   confirm: { draw: confirmNew },
@@ -406,7 +411,7 @@ export function render() {
   if (page) {
     host.appendChild(button('back', '< BACK', back));
     if (page.title) host.appendChild(el('h2', '', 'YEAR ' + f.year + ' ' + page.title));
-    page.draw(host, f);
+    page.draw(host, f, view);
   } else if (!f) welcome(host);
   else if (f.season) hub(host, f.season);
   else office(host, f);

@@ -13,7 +13,7 @@ Five formations, handoffs, quarterback runs and scrambles, passes, play action, 
 quarters, three timeouts a half and overtime; fumbles, interceptions and stamina; a chip-tune crowd and music. There are eight
 teams, each with its own coach: pick yours and the computer's, then play both offense and defense, calling your own defense.
 
-Franchise mode: pick a team, cut it down to a $200M salary cap, take turns signing free agents, set the depth chart, then play
+Franchise mode: pick a team, choose a coach, cut it down to a $200M salary cap, take turns signing free agents, set the depth chart, then play
 sixteen weeks and the playoffs. Every other game is simulated with the real game engine. Everyone has an age, a potential and a
 contract, and a page with his ratings, awards, game log and past years. One franchise is saved, after every move and every game.
 Then the next year begins: some retire, the young grow and the old fade, contracts run out and can be renewed, and after free
@@ -56,6 +56,7 @@ The defensive alignment shown on the left, and the test scenarios behind the TES
 | `js/report.js` | The halftime and final screens: score by quarter and the top players |
 | `js/season.js` | Season rules: schedule, standings and tie-breaks, playoffs, adding up stats. No drawing or saving |
 | `js/franchise.js` | Franchise rules: contracts, the cap, cuts, free agency, the draft, the turn of the year, the computer's teams, the depth chart. No drawing or saving |
+| `js/coachfit.js`, `js/coach-ui.js` | How a coach suits a roster; the pages to change coaches |
 | `js/people.js` | Ages, potential, growing and fading, and made-up new players |
 | `js/season-ui.js`, `js/franchise-store.js` | The franchise's season screen and moving between its screens; saving it |
 | `js/office-ui.js`, `js/player-ui.js` | The offseason, re-signing, payroll, cuts, free agents, draft and depth chart; a player's page |
