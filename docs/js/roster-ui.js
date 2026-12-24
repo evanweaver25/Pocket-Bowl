@@ -35,46 +35,39 @@ let clubs = TEAMS, // the league being looked at
 
 const rating = (v, cls = '') => el('span', cls + tier(v), v);
 
-/* A player's line; `tap` is told of a tap on him, where there is more to see of him. With `deals` the traits about contracts show too. */
-function row(p, cols, tap, deals) {
+/* A player's line. With `deals` the traits about contracts show too. */
+function row(p, cols, deals) {
   const r = el('div', 'rrow'),
     name = el('span', 'nm', p.first + ' ' + p.name),
     type = archetype(p);
   r.dataset.name = p.name;
   if (p.trait && (deals || TRAITS[p.trait].play)) name.append(badge(p.trait));
   name.appendChild(el('small', '', p.pos + (type ? ' · ' + type.name : '')));
-  if (tap && !p.standIn) {
-    r.classList.add('more');
-    r.tabIndex = 0;
-    r.setAttribute('role', 'button');
-    r.addEventListener('click', () => tap(p));
-    r.addEventListener('keydown', e => e.code === 'Enter' && tap(p));
-  }
   r.append(el('span', 'no', p.no), name, rating(overall(p), 'ovr '), ...cols.map(k => rating(p[k])));
   return r;
 }
 
-function group([title, positions, cols], players, tap, deals) {
+function group([title, positions, cols], players, deals) {
   const box = el('section'),
     head = el('div', 'rrow h');
   box.style.setProperty('--n', cols.length);
   head.append(...['NO', title, 'OVR', ...cols.map(k => k.toUpperCase())].map(t => el('span', '', t)));
-  box.append(head, ...players.filter(p => positions.includes(p.pos)).map(p => row(p, cols, tap, deals)));
+  box.append(head, ...players.filter(p => positions.includes(p.pos)).map(p => row(p, cols, deals)));
   return box;
 }
 
-/* One club's ratings, offense or defense, under the color key. Also part of the franchise's MY TEAM page. */
-export function ratingsList(club, def, tap, deals = !!tap) {
+/* One club's ratings, offense or defense, under the color key. */
+function ratingsList(club, def, deals) {
   const key = el('div', 'rkey'),
     players = everyone(club);
   key.append(...KEY.map((text, i) => el('span', 'tier' + (i + 1), text)));
-  return [key, ...(def ? DEFENSE : OFFENSE).map(g => group(g, players, tap, deals))];
+  return [key, ...(def ? DEFENSE : OFFENSE).map(g => group(g, players, deals))];
 }
 
 function build() {
   const host = $('rbody');
   host.textContent = '';
-  host.append(...ratingsList(clubs[team], defense, null, clubs !== TEAMS));
+  host.append(...ratingsList(clubs[team], defense, clubs !== TEAMS));
   host.scrollTop = 0;
   $('rteam').value = team;
   $('rname').textContent = TEAMS[team].name;

@@ -5,6 +5,9 @@ import { $, el } from './constants.js';
 import { overall } from './overall.js';
 import { TEAMS, everyone } from './roster.js';
 import { FINAL, inPlayoffs, isDone, opponent, played, plays, roundOf } from './season.js';
+import { clubs } from './franchise.js';
+import { top } from './office-ui.js';
+import { box, short } from './parts-ui.js';
 import { button, go, name, render, view } from './season-ui.js';
 import { row } from './stats.js';
 import { IDS } from './teams-ui.js';
@@ -153,8 +156,8 @@ const WIDTH = {
   YDS: 8.6,
   CAR: 8.2,
   AVG: 8.2,
-  TD: 6.2,
-  INT: 6.2,
+  TD: 8,
+  INT: 8,
   LNG: 6.2,
   BRK: 6.2,
   FUM: 6.2,
@@ -172,10 +175,11 @@ function playerRow(p, cls, grid, cells) {
 }
 
 /* One team's players, with the other teams a tap away. */
-export function statTables(host, book, clubs) {
-  const b = open(book),
+export function statTables(host, f) {
+  const b = open(f.season),
     team = view.team || b.team,
     games = b.games(team);
+  top(host, f, 'ALL STATS', { also: amounts() });
   halves(host, b);
   host.appendChild(
     choices(
@@ -191,9 +195,7 @@ export function statTables(host, book, clubs) {
       TABLES.map((t, i) => [i, t.tab]),
       statTab,
       i => (statTab = i)
-    ),
-    amounts(),
-    el('p', 'small', name(team) + ', ' + games + (games === 1 ? ' GAME' : ' GAMES') + '. TAP A PLAYER FOR HIS GAMES.')
+    )
   );
 
   if (b.post && !games) {
@@ -205,7 +207,7 @@ export function statTables(host, book, clubs) {
     grid = '1fr 6.2cqh ' + gridOf(cols),
     box = el('div', 'sbox stat');
   box.appendChild(row('h', grid, ['PLAYER', 'OVR', ...cols.map(c => c[0])]));
-  const listed = everyone(clubs[team])
+  const listed = everyone(clubs(f)[team])
     .filter(p => t.who(p))
     .map(p => ({ p, s: b.stats[p.id] || {} }))
     .sort((x, y) => t.sort(y.s) - t.sort(x.s));
@@ -238,14 +240,12 @@ const LEADERS = [
 const SHOWN = 5;
 
 /* The best five in the league at each thing. Per game divides by the games his team has played. */
-export function leaders(host, book, clubs) {
-  const b = open(book);
+export function leaders(host, f) {
+  const b = open(f.season),
+    lists = box('two');
+  top(host, f, 'LEADERS', { also: amounts() });
   halves(host, b);
-  host.append(
-    amounts(),
-    el('p', 'small', (b.post ? 'PLAYOFFS ONLY.' : 'REGULAR SEASON ONLY.') + ' TAP A PLAYER FOR HIS GAMES.')
-  );
-  const all = IDS.flatMap(team => everyone(clubs[team]).map(p => ({ p, team, s: b.stats[p.id] || {} }))),
+  const all = IDS.flatMap(team => everyone(clubs(f)[team]).map(p => ({ p, team, s: b.stats[p.id] || {} }))),
     grid = '5cqh 1fr 18cqh 14cqh';
   for (const [title, key, who] of LEADERS) {
     const box = el('div', 'sbox stat lead5'),
@@ -257,18 +257,19 @@ export function leaders(host, book, clubs) {
     box.dataset.key = key;
     box.appendChild(el('h3', '', title));
     if (!best.length) box.appendChild(el('p', 'small', 'NONE YET.'));
-    best.forEach((x, i) =>
-      box.appendChild(
-        playerRow(x.p, 'o' + (x.team === b.team ? ' mine' : ''), grid, [
-          i + 1,
-          x.p.first[0] + '. ' + x.p.name + ' ' + x.p.pos,
-          name(x.team),
-          perGame ? worth(x).toFixed(1) : worth(x)
-        ])
-      )
-    );
-    host.appendChild(box);
+    best.forEach((x, i) => {
+      const line = playerRow(x.p, 'o' + (x.team === b.team ? ' mine' : ''), grid, [
+        i + 1,
+        short(x.p),
+        name(x.team),
+        perGame ? worth(x).toFixed(1) : worth(x)
+      ]);
+      line.children[1].appendChild(el('small', '', x.p.pos));
+      box.appendChild(line);
+    });
+    lists.appendChild(box);
   }
+  host.appendChild(lists);
 }
 
 /* A table of one player's stats: a line for each entry of `list`, { cells, stats, games, each, mine }. */

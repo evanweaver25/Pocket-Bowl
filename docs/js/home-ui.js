@@ -1,0 +1,179 @@
+/* The franchise between games: its home screen, the league and the menu. */
+import { el } from './constants.js';
+import { clubs } from './franchise.js';
+import { savedWhere } from './franchise-store.js';
+import { banner, navRow, pop, top } from './office-ui.js';
+import { box, cells, kit, rated } from './parts-ui.js';
+import {
+  finish,
+  gamesIn,
+  inPlayoffs,
+  isDone,
+  lastGame,
+  myGame,
+  opponent,
+  plays,
+  roundOf,
+  scoreFor,
+  standings,
+  winner
+} from './season.js';
+import { act, button, go, name } from './season-ui.js';
+import { summary } from './teams-ui.js';
+import { showTitle } from './ui.js';
+
+const stage = (s, week) => ['WEEK ' + week + ' OF ' + s.weeks, 'SEMIFINAL', 'TITLE GAME'][roundOf(s, week)];
+function lastLine(s) {
+  const g = lastGame(s);
+  if (!g) return el('p', '', 'NONE YET');
+  const [a, b] = scoreFor(g, s.team);
+  return box(
+    'lastg',
+    el('b', a > b ? 'tier4' : 'tier1', a > b ? 'WON' : 'LOST'),
+    el('span', '', a + '-' + b + (a > b ? ' OVER THE ' : ' TO THE ') + name(opponent(g, s.team)))
+  );
+}
+function matchup(f, id) {
+  const mine = summary(clubs(f)[f.team]),
+    cols = '1fr repeat(4,minmax(0,1fr))',
+    line = (label, t) => cells('', cols, [label, ...Object.values(t).map(rated)]);
+  return box(
+    'list match',
+    cells('h', cols, ['', ...Object.keys(mine)]),
+    line('YOU', mine),
+    line('THEM', summary(clubs(f)[id]))
+  );
+}
+function gameCard(f) {
+  const s = f.season,
+    g = myGame(s);
+  if (act.busy()) return box('card do', el('h1', '', 'SIMMING'), el('p', '', act.busy()));
+  if (s.champion)
+    return kit(
+      box(
+        'card do kit',
+        el('small', '', 'YEAR ' + s.number + ' CHAMPIONS'),
+        el('h1', '', name(s.champion)),
+        el('p', '', 'YOU: ' + finish(s)),
+        box('acts', button('gold big', 'ON TO YEAR ' + (s.number + 1), act.nextYear))
+      ),
+      s.champion
+    );
+  if (!g)
+    return box(
+      'card do',
+      el('h1', '', 'YOUR SEASON IS OVER'),
+      act.problem() ? el('p', 'tier1', act.problem()) : null,
+      box('acts', button('gold big', 'SIM THE REST', act.rest))
+    );
+  const id = opponent(g, s.team),
+    r = standings(s).find(x => x.team === id);
+  return kit(
+    box(
+      'card do kit',
+      el('small', '', stage(s, g.week)),
+      el('h1', '', 'VS ' + name(id) + ' ' + r.w + '-' + r.l),
+      matchup(f, id),
+      act.problem() ? el('p', 'tier1', act.problem()) : null,
+      box(
+        'acts',
+        button('gold big', act.paused(g) ? 'RESUME GAME' : 'PLAY GAME', () => act.play(g)),
+        button('gold2', 'SIM GAME', () => act.sim(g))
+      )
+    ),
+    id
+  );
+}
+/* The standings, with a line under the four who make the playoffs. */
+function table(f, brief) {
+  const s = f.season,
+    cols = brief ? '5cqh minmax(0,1fr) 13cqh 10cqh' : '4cqh minmax(0,1fr) 5cqh 5cqh 9cqh 10cqh',
+    t = box('list stand', cells('h', cols, ['#', 'TEAM', ...(brief ? ['W-L', '+/-'] : ['W', 'L', 'PTS', '+/-'])]));
+  standings(s).forEach((r, i) => {
+    const d = (r.pf > r.pa ? '+' : '') + (r.pf - r.pa);
+    t.appendChild(
+      cells((r.team === s.team ? 'mine' : '') + (i === 3 ? ' line' : ''), cols, [
+        i + 1,
+        name(r.team),
+        ...(brief ? [r.w + '-' + r.l, d] : [r.w, r.l, r.pf, d])
+      ])
+    );
+  });
+  return t;
+}
+export function seasonHome(host, f) {
+  host.append(
+    banner(f, 'YEAR ' + f.season.number),
+    box(
+      'two grow',
+      box('col', gameCard(f), box('card slim', el('h3', '', 'LAST GAME'), lastLine(f.season))),
+      box('card', table(f, true))
+    ),
+    navRow()
+  );
+}
+
+/* ---------- league and menu ---------- */
+
+export function leaguePage(host, f) {
+  const s = f.season;
+  if (!s) {
+    top(host, f, 'LEAGUE');
+    host.append(box('card', el('h3', '', 'PAST YEARS'), years(f)));
+    return;
+  }
+  top(host, f, 'LEAGUE', {
+    also: box(
+      'pick',
+      button('', 'LEADERS', () => go('leaders')),
+      button('', 'ALL STATS', () => go('stats')),
+      s.seeds ? button('', 'AWARDS', () => go('awards')) : null
+    )
+  });
+  const done = Math.max(0, ...s.games.filter(x => isDone(x) && !inPlayoffs(s, x)).map(x => x.week)),
+    line = g => {
+      const mine = plays(g, s.team) ? 'gold' : '';
+      if (!isDone(g)) return el('p', mine, name(g.a) + ' VS ' + name(g.b));
+      const w = winner(g),
+        [a, b] = scoreFor(g, w);
+      return el('p', mine, name(w) + ' ' + a + ', ' + name(opponent(g, w)) + ' ' + b);
+    },
+    post = s.games.filter(x => inPlayoffs(s, x)),
+    ahead = !post.length && done && done < s.week;
+  host.append(
+    box(
+      'two',
+      box('card', table(f)),
+      box(
+        'card games',
+        el('h3', '', post.length ? 'PLAYOFFS' : 'WEEK ' + (done || 1)),
+        ...(post.length ? post : gamesIn(s, done || 1)).map(line),
+        ...(ahead ? [el('h3', '', 'WEEK ' + s.week), ...gamesIn(s, s.week).map(line)] : [])
+      )
+    )
+  );
+}
+function years(f) {
+  const cols = '12cqh 1fr 16cqh 1fr',
+    past = box('list', cells('h', cols, ['YEAR', 'CHAMPIONS', 'YOU', '']));
+  for (const y of [...(f.years || [])].reverse())
+    past.appendChild(cells('', cols, [y.year, name(y.champion), y.w + '-' + y.l, y.finish]));
+  return f.years?.length ? past : el('p', '', 'THIS IS YOUR FIRST YEAR.');
+}
+const KEPT = {
+  account: 'SAVED TO YOUR ACCOUNT.',
+  device: 'SAVED ON THIS DEVICE.',
+  none: 'THIS BROWSER CANNOT SAVE: THE FRANCHISE LASTS UNTIL YOU CLOSE THE GAME.'
+};
+export function morePage(host, f) {
+  top(host, f, 'MENU');
+  host.append(
+    box(
+      'two',
+      button('', 'MAIN MENU', () => showTitle('home')),
+      button('danger', 'ERASE AND START OVER', () => pop({ kind: 'erase' }))
+    ),
+    box('card', el('h3', '', 'PAST YEARS'), years(f)),
+    el('p', 'small', KEPT[savedWhere] || '')
+  );
+}

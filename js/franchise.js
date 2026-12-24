@@ -83,7 +83,6 @@ export const gaps = (f, team) => NAMES.reduce((n, g) => n + Math.max(0, GROUPS[g
 export const payroll = (f, team) =>
   signed(f, team).reduce((n, p) => n + p.deal.pay[0], 0) + f.bills[team] + gaps(f, team) * LOWEST;
 export const room = (f, team) => CAP - payroll(f, team);
-export const nextYear = (f, team) => signed(f, team).reduce((n, p) => n + (p.deal.pay[1] || 0), 0);
 export const pool = f =>
   Object.values(f.players)
     .filter(p => !p.team && !p.held)
@@ -229,7 +228,7 @@ export function newFranchise(team, rng = Math.random) {
     missed: {}, // team -> years in a row without the playoffs
     market: null,
     draft: null, // from the second year: { order, pick, news }
-    news: null, // and what the winter did: { retired, changes, coaches, seen, asked }
+    news: null, // and what the winter did: { retired, changes, coaches, seen }
     years: [], // how each past one ended
     season: null
   };
@@ -438,6 +437,7 @@ function take(f, id) {
   const { team, round, number } = onClock(f);
   join(f, team, id, deal(ROUNDS[round], TERM, false));
   f.draft.news.push({ team, id, number });
+  (f.draft.log ||= []).push({ team, id, number });
   f.draft.pick++;
 }
 /* The computer's pick: who helps most, now and later, and between equals whoever has the most to him. */
@@ -514,7 +514,7 @@ export function nextOffseason(f, rng = Math.random) {
         .filter(id => f.players[id]?.team === team)
         .sort((a, b) => overall(f.players[b]) - overall(f.players[a]));
   }
-  f.news = { retired: retired.sort((a, b) => b.ovr - a.ovr), changes, seen: false, asked: false };
+  f.news = { retired: retired.sort((a, b) => b.ovr - a.ovr), changes, seen: false };
   f.news.coaches = coachMoves(f, f.draft.order, seeds);
   draftClass(f, rng);
 }

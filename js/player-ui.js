@@ -1,17 +1,18 @@
-/* One player of the franchise: who he is, his ratings, contract, years, awards and stats, and the place to sign or cut him. */
+/* One player of the franchise: who he is, his ratings, contract, years, awards and stats, with the buttons to sign, draft or cut him. */
 import { archetype } from './archetypes.js';
 import { badge } from './badges.js';
 import { el } from './constants.js';
-import { ROUNDS, deal, draftHim, longest, onClock, refusal, sign, takeTurn, worth } from './franchise.js';
+import { onClock } from './franchise.js';
 import { lockPct } from './awards.js';
 import { overall } from './overall.js';
 import { grade } from './people.js';
 import { ratingsOf } from './roster-ui.js';
-import { back, button, changed, go, name, view } from './season-ui.js';
+import { button, go, name, view } from './season-ui.js';
 import { playerStats } from './season-stats.js';
 import { played } from './season.js';
 import { LONGEST } from './stats.js';
-import { cells, money, owed, rated, tabs } from './office-ui.js';
+import { pop, quick, top } from './office-ui.js';
+import { box, cells, money, payYears, rated, tabs } from './parts-ui.js';
 import { traitOf } from './traits.js';
 
 function panel(title, ...inside) {
@@ -19,81 +20,17 @@ function panel(title, ...inside) {
   box.append(el('h3', '', title), ...inside);
   return box;
 }
-/* What a deal pays, year by year. */
-function payTable(f, pay) {
-  const cols = 'repeat(' + pay.length + ',1fr)',
-    box = el('div', 'list pays');
-  box.append(
-    cells(
-      'h',
-      cols,
-      pay.map((_, i) => 'YEAR ' + (f.year + i))
-    ),
-    cells('', cols, pay.map(money))
-  );
-  return box;
-}
-
 function contract(f, p) {
   const d = p.deal,
     left = d.pay.length;
   return panel(
     'CONTRACT: ' + (d.rising ? 'RISING' : 'FLAT') + ', ' + left + (left > 1 ? ' YEARS' : ' YEAR'),
-    payTable(f, d.pay),
-    ...(p.team === f.team && f.phase !== 'season'
-      ? [el('p', 'small', 'CUT NOW: SAVES ' + money(d.pay[0]) + ' THIS YEAR. ' + owed(p))]
-      : [])
+    payYears(f, d.pay)
   );
 }
 
 /* Whether you may sign him now: your turn in free agency, or his deal with you ran out. */
 const mayOffer = (f, p) => (p.held ? p.held === f.team : f.phase === 'market');
-/* The terms to sign him on. */
-function offer(f, p) {
-  const most = longest(p),
-    years = Math.min(view.years || Math.min(3, most), most),
-    rising = !!view.rising && years > 1,
-    no = refusal(f, p, years, rising),
-    go = button('big', no || 'SIGN HIM', () => {
-      if (p.held) sign(f, f.team, p.id, years, rising);
-      else takeTurn(f, { id: p.id, years, rising });
-      back();
-      changed();
-    });
-  go.disabled ||= !!no;
-  return panel(
-    'OFFER',
-    tabs(
-      Array.from({ length: most }, (_, i) => [i + 1, i + 1 + 'YR']),
-      years,
-      years => ({ years })
-    ),
-    tabs(
-      [
-        [false, 'FLAT'],
-        [true, 'RISING +10%']
-      ],
-      rising,
-      rising => (years > 1 ? { rising } : {})
-    ),
-    payTable(f, deal(worth(p), years, rising).pay),
-    go
-  );
-}
-
-function pick(f, p) {
-  const { round, number } = onClock(f);
-  return panel(
-    'ROUND ' + (round + 1) + ', PICK ' + number,
-    payTable(f, deal(ROUNDS[round], 3, false).pay),
-    button('big', 'DRAFT HIM', () => {
-      draftHim(f, p.id);
-      back();
-      changed();
-    })
-  );
-}
-
 /* ---------- his seasons ---------- */
 
 const defender = p => ['DL', 'LB', 'CB', 'S'].includes(p.pos);
@@ -325,23 +262,30 @@ const TABS = [
 
 export function playerPage(host, f) {
   const p = f.players[view.id],
-    head = el('div', 'bar phead'),
     who = el('h2', '', '#' + p.no + ' ' + p.first + ' ' + p.name),
-    chip = (label, value) => {
-      const box = el('div', 'chip', label);
-      box.appendChild(value);
-      return box;
-    };
+    chip = (label, value) => box('chip', label, value),
+    ask = kind => () => pop({ kind, id: p.id }),
+    does =
+      p.team === f.team && f.phase !== 'season'
+        ? [button('cut', 'CUT', ask('cut'))]
+        : !p.team && mayOffer(f, p)
+          ? [quick(f, p), button('', 'CONTRACT', ask('deal'))]
+          : p.held === 'draft' && f.phase === 'draft' && onClock(f)
+            ? [button('go', 'DRAFT', ask('draft'))]
+            : [];
   who.append(badge(traitOf(p)), el('small', '', p.pos + ' - ' + status(p)));
-  head.append(who, chip('OVR', rated(overall(p))), chip('POT', el('b', '', grade(p))), chip('AGE', el('b', '', p.age)));
-  if (p.team === f.team && f.phase !== 'season') head.appendChild(button('cut', 'CUT', () => go('cut', { id: p.id })));
-  host.appendChild(head);
+  top(
+    host,
+    f,
+    [who, chip('OVR', rated(overall(p))), chip('POT', el('b', '', grade(p))), chip('AGE', el('b', '', p.age))],
+    { also: does.length ? box('pass', ...does) : null }
+  );
   if (view.tab === 'log') {
     playerStats(host, p, f.season);
     return;
   }
-  const tab = TABS.some(([t]) => t === view.tab) ? view.tab : 'summary',
-    list = seasons(f, p);
+  const list = seasons(f, p),
+    tab = TABS.some(([t]) => t === view.tab) ? view.tab : list.length ? 'summary' : 'ratings'; // a rookie has no games yet
   const bar = tabs(TABS, tab, tab => ({ tab }));
   bar.classList.add('sections');
   host.appendChild(bar);
@@ -351,9 +295,6 @@ export function playerPage(host, f) {
     host.appendChild(ratings(p));
     if (p.team) host.appendChild(contract(f, p));
   } else {
-    // what you can do about him comes first
-    if (!p.team && mayOffer(f, p)) host.appendChild(offer(f, p));
-    else if (p.held === 'draft' && f.phase === 'draft') host.appendChild(pick(f, p));
     host.append(...tiles(f, p, list));
     if (p.team) host.appendChild(deal1(f, p));
   }

@@ -64,8 +64,10 @@ The defensive alignment shown on the left, and the test scenarios behind the TES
 | `js/coachfit.js`, `js/coach-ui.js` | How a coach suits a roster; the pages to change coaches |
 | `js/traits.js`, `js/badges.js` | Traits (greedy, loyal, ice veins, workhorse, clutch, streaky): who has one and what it does; the pixel badge of each |
 | `js/people.js` | Ages, potential, growing and fading, and made-up new players |
-| `js/season-ui.js`, `js/franchise-store.js` | The franchise's season screen and moving between its screens; saving it |
-| `js/office-ui.js`, `js/player-ui.js` | The offseason, re-signing, payroll, cuts, free agents, draft and depth chart; a player's page |
+| `js/season-ui.js`, `js/franchise-store.js` | Moving between the franchise's screens, playing and simulating its games; saving it |
+| `js/home-ui.js` | The franchise between games: its home screen, the league and the menu |
+| `js/office-ui.js`, `js/player-ui.js` | The offseason's steps, ratings with the depth chart, contracts, free agents and the draft, and the pop-up that settles them; a player's page |
+| `js/parts-ui.js` | What those pages are built from: boxes, table rows, tabs, money |
 | `js/simdrive.js` | SIM DEFENSE: playing out their drive without controlling it |
 | `js/coverage.js` | Lockdown coverage: who was on each receiver, and whether he was seen as covered |
 | `js/awards.js`, `js/awards-ui.js` | MVP, DMVP and All-Pro: the scoring, and the screen |

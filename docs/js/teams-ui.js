@@ -15,7 +15,7 @@ let mode = 'both', // what is being set up: the game, or one of the test scenari
 
 const avg = list => Math.round(list.reduce((a, b) => a + b, 0) / list.length);
 /* Four numbers that show what a team is good at, worked out from its ratings as they stand (your changes included). */
-function summary(t) {
+export function summary(t) {
   const at = (list, pos) => list.filter(p => p.pos === pos),
     wr = at(t.skill, 'WR'),
     back = at(t.skill, 'RB')[0];
@@ -31,7 +31,7 @@ function summary(t) {
   };
 }
 
-export function strengths(t) {
+function strengths(t) {
   const box = el('span', 'tr');
   for (const [k, v] of Object.entries(summary(t))) {
     const n = el('span', '', k + ' ');
