@@ -194,8 +194,9 @@ function playStep(i, t) {
   if (s % 2 === 0) hit(t, 0.03, 0.022, 7000); // hat
 }
 
+// a season game being simulated runs through every mode behind the menus: the menu's music goes on
 const musicLevel = () =>
-  G.mode === 'title' ? 1 : ['huddle', 'call', 'dcall', 'pat', 'half', 'final'].includes(G.mode) ? 0.55 : 0;
+  G.sim || G.mode === 'title' ? 1 : ['huddle', 'call', 'dcall', 'pat', 'half', 'final'].includes(G.mode) ? 0.55 : 0;
 
 /* Called every frame. */
 export function tickAmbience(dt) {
@@ -210,7 +211,8 @@ export function tickAmbience(dt) {
       bus.step -= bus.step % 16;
       bus.next = now + 0.05;
     }
-    while (bus.next < now + 0.2) {
+    while (bus.next < now + (G.sim ? 0.6 : 0.2)) {
+      // further ahead while a simulation keeps the phone busy
       playStep(bus.step, bus.next);
       bus.step = (bus.step + 1) % (LEAD.length * 16);
       bus.next += STEP;

@@ -114,7 +114,7 @@ function loop(ts) {
     // a season game being simulated has the field to itself
     update(Math.min(0.05, dt * pace()));
     draw();
-  }
+  } else tickAmbience(dt); // only the menu's music
 }
 
 function boot(d) {
