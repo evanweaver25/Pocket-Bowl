@@ -28,28 +28,6 @@ import { drawPops, drawTypes, fakedOut } from './popups.js';
 import { ROSTER, other } from './roster.js';
 import { G, ball, userDef, userOff, world } from './state.js';
 
-const DIG = {
-  0: ['111', '101', '101', '101', '111'],
-  1: ['110', '010', '010', '010', '111'],
-  2: ['111', '001', '111', '100', '111'],
-  3: ['111', '001', '111', '001', '111'],
-  4: ['101', '101', '111', '001', '001'],
-  5: ['111', '100', '111', '001', '111'],
-  6: ['111', '100', '111', '101', '111'],
-  7: ['111', '001', '001', '010', '010'],
-  8: ['111', '101', '111', '101', '111'],
-  9: ['111', '101', '111', '001', '111']
-};
-
-/* A number in small digits, each `step` px after the one before, with its top left at (left, top). */
-export function drawNumber(c, n, left, top, step) {
-  [...String(n)].forEach((ch, i) => {
-    const g = DIG[ch];
-    for (let r = 0; r < 5; r++)
-      for (let k = 0; k < 3; k++) if (g[r][k] === '1') c.fillRect(left + i * step + k, top + r, 1, 1);
-  });
-}
-
 /* While the picture is mirrored (the player is on defense) sprites and text are flipped back upright about their own anchor. */
 export function upright(y, fn) {
   if (!G.flip) {
@@ -97,8 +75,32 @@ const TIER_COLOR = { tier1: '#ff5a4d', tier2: '#ff9d2e', tier3: '#f4f4f4', tier4
 const BADGE = 7, // px on the field
   LETTER = 4; // from one initial to the next
 
+/* His initials with their top left at (left, top), outlined in black so they read against the grass. */
+function drawInitials(c, p, left, top, color) {
+  const paint = (color, dx, dy) => {
+    c.fillStyle = color;
+    [(p.first || p.name)[0], p.name[0]].forEach((ch, i) => {
+      for (let k = 0; k < 15; k++)
+        if (ABC[ch]?.[k] === '1') c.fillRect(left + i * LETTER + (k % 3) + dx, top + Math.floor(k / 3) + dy, 1, 1);
+    });
+  };
+  // above, below and either side only: the corners stay open, so the outline follows the letters and does not become a box
+  for (const [dx, dy] of [
+    [-1, 0],
+    [1, 0],
+    [0, -1],
+    [0, 1]
+  ])
+    paint('#000000', dx, dy);
+  paint(color, 0, 0);
+}
+/* The same initials in the color of an OVR, centred on x: the play diagrams use them (art.js). */
+export const INITIALS_WIDE = LETTER * 2 - 1;
+export const drawTiered = (c, p, ovr, x, top) =>
+  drawInitials(c, p, x - (INITIALS_WIDE >> 1), top, TIER_COLOR[tier(ovr)]);
+
 /* A receiver's or back's label just over his head, centred on x: his trait badge, if one counts right now, then his
-   initials in the color of his OVR, outlined in black so they read against the grass. `dim` when he cannot be thrown to.
+   initials in the color of his OVR. `dim` when he cannot be thrown to.
    Returns how wide it is. */
 function labelWidth(p) {
   return LETTER * 2 - 1 + (p.badge ? BADGE + 1 : 0);
@@ -110,24 +112,7 @@ function drawLabel(p, x, y, dim) {
       drawBadge(ctx, p.badge, left + BADGE / 2, y - 3.5, BADGE);
       left += BADGE + 1;
     }
-    const initials = [(p.first || p.name)[0], p.name[0]];
-    const paint = (color, dx, dy) => {
-      ctx.fillStyle = color;
-      initials.forEach((ch, i) => {
-        for (let k = 0; k < 15; k++)
-          if (ABC[ch]?.[k] === '1')
-            ctx.fillRect(left + i * LETTER + (k % 3) + dx, y - 2 + Math.floor(k / 3) + dy, 1, 1);
-      });
-    };
-    // above, below and either side only: the corners stay open, so the outline follows the letters and does not become a box
-    for (const [dx, dy] of [
-      [-1, 0],
-      [1, 0],
-      [0, -1],
-      [0, 1]
-    ])
-      paint('#000000', dx, dy);
-    paint(dim ? '#b0b6c0' : TIER_COLOR[tier(p.ovr)], 0, 0);
+    drawInitials(ctx, p, left, y - 2, dim ? '#b0b6c0' : TIER_COLOR[tier(p.ovr)]);
   });
 }
 

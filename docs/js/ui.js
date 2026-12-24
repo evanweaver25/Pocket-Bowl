@@ -77,11 +77,7 @@ function showForm(id) {
   document.querySelectorAll('.fbtn').forEach(b => b.classList.toggle('on', b.dataset.form === f.id));
   document.querySelectorAll('.card').forEach(c => {
     const pl = lineUp(PLAYS[+c.dataset.i], f);
-    drawPlayArt(
-      c.querySelector('canvas'),
-      pl,
-      personnel('home', f.pos).map(p => p.no)
-    );
+    drawPlayArt(c.querySelector('canvas'), pl, personnel('home', f.pos));
     let desc = pl.desc; // no back or no tight end: the descriptions name whoever is in that spot instead
     if (f.pos[1] !== 'RB') desc = desc.replace(/\bRB\b/g, 'slot man');
     if (f.pos[2] !== 'TE') desc = desc.replace(/\bTE\b/g, 'tight slot');
@@ -125,11 +121,7 @@ export function buildCards() {
     name.append(el('b'), pl.name); // the b is its number in the tab
     b.append(cvs, name, el('span', 't', pl.tag), el('span', 'd', pl.desc));
     host.appendChild(b);
-    drawPlayArt(
-      cvs,
-      pl,
-      personnel('home', formationOf(G.form).pos).map(p => p.no)
-    );
+    drawPlayArt(cvs, pl, personnel('home', formationOf(G.form).pos));
   });
   FORMATIONS.forEach(f => {
     const b = btn('fbtn', undefined, () => showForm(f.id));

@@ -3,7 +3,9 @@ import { ROSTER } from './roster.js';
 import { CX, PPY, W, clamp, ctx } from './constants.js';
 import { defLayout } from './calls.js';
 import { LINE, isKick } from './playbook.js';
-import { drawNumber } from './render.js';
+import { overall } from './overall.js';
+import { INITIALS_WIDE, drawTiered } from './render.js';
+import { tonight } from './traits.js';
 import { G, world } from './state.js';
 
 function strokeRoute(c, pts, o) {
@@ -119,8 +121,8 @@ export function drawFieldRoutes(cy) {
   }
 }
 
-/* `numbers` are the jersey numbers of the five skill players, in the play's order. */
-export function drawPlayArt(cvs, pl, numbers) {
+/* `five` are your receivers and backs in the play's order: each is marked with his initials, in the color of his OVR. */
+export function drawPlayArt(cvs, pl, five) {
   const c = cvs.getContext('2d'),
     S = 0.4,
     Y = 3.6,
@@ -176,10 +178,6 @@ export function drawPlayArt(cvs, pl, numbers) {
     c.fillRect(p.x - 3, p.y - 3, 7, 7);
     c.fillStyle = ROSTER.home.kit.main;
     c.fillRect(p.x - 2, p.y - 2, 5, 5);
-    if (pl.kind === 'pass') {
-      c.fillStyle = '#ffd23f';
-      drawNumber(c, numbers[i], Math.round(p.x) - (String(numbers[i]).length * 2 - 1), Math.round(p.y) + 5, 4);
-    }
   });
   LINE.forEach(dx => {
     const o = cp(CX + dx, -0.3);
@@ -197,4 +195,16 @@ export function drawPlayArt(cvs, pl, numbers) {
   c.beginPath();
   c.arc(q.x, q.y, 3.2, 0, 7);
   c.fill();
+  if (isKick(pl)) return;
+  pl.players.forEach((d, i) => {
+    const p = cp(d.x, -d.back),
+      edge = INITIALS_WIDE / 2 + 1; // the letters and their outline stay inside the picture
+    drawTiered(
+      c,
+      five[i],
+      overall(tonight('home', five[i])),
+      Math.round(clamp(p.x, edge, cvs.width - edge)),
+      Math.min(Math.round(p.y) + 5, cvs.height - 6)
+    );
+  });
 }
