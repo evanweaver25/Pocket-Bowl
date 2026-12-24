@@ -20,6 +20,7 @@ import {
   hire,
   illegal,
   longest,
+  means,
   move,
   myPicks,
   onClock,
@@ -41,7 +42,7 @@ import { LINEMEN, grade, groupOf } from './people.js';
 import { ratingsOf } from './roster-ui.js';
 import { TEAMS } from './roster.js';
 import { standings } from './season.js';
-import { back, button, changed, go, jump, name, path, view } from './season-ui.js';
+import { back, button, changed, go, jump, name, path, refresh, view } from './season-ui.js';
 import { traitOf } from './traits.js';
 import { chooseTeams } from './teams-ui.js';
 
@@ -303,7 +304,7 @@ export function teamPage(host, f) {
     pick.setAttribute('aria-label', 'Team');
     pick.addEventListener('change', () => {
       view.team = pick.value;
-      changed();
+      refresh();
     });
   }
   top(
@@ -403,7 +404,7 @@ export function teamPage(host, f) {
 
 export function pop(ask) {
   view.ask = ask;
-  changed();
+  refresh();
 }
 export const TERM = p => Math.min(3, longest(p)); // the years he asks for
 /* It is done: from his own page, back to the list he came from. */
@@ -418,9 +419,9 @@ function signHim(f, p, years, rising) {
   settled();
 }
 /* Sign him at once for what he asks. */
-export function quick(f, p) {
+export function quick(f, p, means) {
   const b = button('go', 'SIGN', () => signHim(f, p, TERM(p), false));
-  b.disabled ||= !!refusal(f, p, TERM(p), false);
+  b.disabled ||= !!refusal(f, p, TERM(p), false, means);
   return b;
 }
 export function drawPop(f) {
@@ -623,7 +624,7 @@ function pickPage(host, f, drafting) {
     found = (drafting ? held(f, 'draft') : pool(f)).filter(p => pos === 'ALL' || groupOf(p.pos) === pos),
     set = g => {
       view.pos = g;
-      changed();
+      refresh();
     },
     turn = done => () => {
       takeTurn(f, { done });
@@ -643,7 +644,8 @@ function pickPage(host, f, drafting) {
   });
   const line = drafting || f.market ? news(f, drafting) : null;
   if (line) host.appendChild(line);
-  const list = box('list tt plist' + (drafting ? ' rookies' : '')),
+  const mine = means(f),
+    list = box('list tt plist' + (drafting ? ' rookies' : '')),
     heads = ['OVR', 'AGE', 'POT', ...(drafting ? ['FOR YOU', ''] : ['ASKS', 'FOR YOU', '', ''])];
   list.appendChild(tableRow('h', slot('POS'), el('span', 'nm', LONG[pos] || 'ALL PLAYERS'), heads));
   for (const p of found)
@@ -660,7 +662,7 @@ function pickPage(host, f, drafting) {
             : ['', '']
           : drafting
             ? [button('go', 'DRAFT', () => pop({ kind: 'draft', id: p.id }))]
-            : [quick(f, p), button('', 'CONTRACT', () => pop({ kind: 'deal', id: p.id }))])
+            : [quick(f, p, mine), button('', 'CONTRACT', () => pop({ kind: 'deal', id: p.id }))])
       ])
     );
   if (!found.length) list.appendChild(el('p', 'small', 'NOBODY LEFT.'));
@@ -702,7 +704,10 @@ export function changesPage(host, f) {
       .map(id => f.players[id])
       .filter(p => p && (p.team === f.team || p.held === f.team))
       .sort((a, b) => changes[b.id] - changes[a.id]);
-  f.news.seen = true;
+  if (!f.news.seen) {
+    f.news.seen = true;
+    saveFranchise(f);
+  }
   top(host, f, 'PLAYER CHANGES');
   host.append(
     box(

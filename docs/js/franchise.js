@@ -117,10 +117,12 @@ function join(f, team, id, terms) {
   p.deal = terms;
   order.splice(ahead < 0 ? order.length : ahead, 0, id);
 }
+/* What you have to sign players with: how many you have, and the room under the cap. */
+export const means = f => ({ count: signed(f, f.team).length, left: room(f, f.team) });
 /* Why your team cannot sign him on these terms, or ''. */
-export function refusal(f, p, years, rising) {
-  if (signed(f, f.team).length >= FULL) return 'ROSTER FULL: CUT A PLAYER FIRST';
-  return room(f, f.team) < deal(worth(p), years, rising).pay[0] ? 'NOT ENOUGH CAP ROOM' : '';
+export function refusal(f, p, years, rising, { count, left } = means(f)) {
+  if (count >= FULL) return 'ROSTER FULL: CUT A PLAYER FIRST';
+  return left < deal(worth(p), years, rising).pay[0] ? 'NOT ENOUGH CAP ROOM' : '';
 }
 /* Swap a man with the one above or below him. */
 export function move(f, team, group, i, by) {
@@ -529,6 +531,15 @@ export function seasonAwards(s, clubs) {
   return { records, won: awards(players, s.stats, records) };
 }
 
+/* What is kept of a player's season. */
+export const yearOf = (s, p, won = []) => ({
+  year: s.number,
+  team: p.team,
+  ovr: overall(p),
+  games: played(s, p),
+  stats: s.stats[p.id] || {},
+  won
+});
 /* The season is over: each player's year goes into his history. */
 export function closeYear(f) {
   const s = f.season,
@@ -536,12 +547,11 @@ export function closeYear(f) {
     prizes = { MVP: won.mvp.slice(0, 1), DMVP: won.dmvp.slice(0, 1), 'ALL-PRO': won.allPro };
   for (const p of Object.values(f.players))
     if (p.team)
-      p.past.push({
-        year: f.year,
-        team: p.team,
-        ovr: overall(p),
-        games: played(s, p),
-        stats: s.stats[p.id] || {},
-        won: Object.keys(prizes).filter(k => prizes[k].some(x => x.p.id === p.id))
-      });
+      p.past.push(
+        yearOf(
+          s,
+          p,
+          Object.keys(prizes).filter(k => prizes[k].some(x => x.p.id === p.id))
+        )
+      );
 }

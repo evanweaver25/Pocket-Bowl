@@ -1,7 +1,7 @@
 /* Entry point: the frame loop, boot and hot reload. */
 import { ROSTER, TEAMS, setTeams } from './roster.js';
 import { initTeams } from './teams-ui.js';
-import { $, DEAD_AUTO, aimEl, el } from './constants.js';
+import { $, DEAD_AUTO, aimEl, el, screenEl } from './constants.js';
 import { QUARTER, keepsTime, nextPlay, showBanner, snap, startTwo } from './game.js';
 import { updateDownBall } from './passing.js';
 import { initInput } from './input.js';
@@ -107,6 +107,14 @@ function update(dt) {
 
 let last = 0;
 
+/* A page that covers the whole screen is up, so there is no field to see. */
+const COVERS = ['season', 'teams'], // views of the title screen that have a solid background; the others let the field through
+  hidden = () =>
+    ['roster', 'guide', 'stats'].some(c => screenEl.classList.contains(c)) ||
+    G.mode === 'half' ||
+    G.mode === 'final' ||
+    ($('title').style.display !== 'none' && COVERS.includes($('title').dataset.view));
+
 function loop(ts) {
   requestAnimationFrame(loop); // asked for first: a mistake in one frame must not stop the ones after it
   const dt = Math.min(0.05, (ts - last) / 1000 || 0.016);
@@ -114,7 +122,7 @@ function loop(ts) {
   if (!G.sim) {
     // a season game being simulated has the field to itself
     update(Math.min(0.05, dt * pace()));
-    draw();
+    if (!hidden()) draw();
   } else tickAmbience(dt); // only the menu's music
 }
 

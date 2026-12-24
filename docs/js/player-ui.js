@@ -2,14 +2,13 @@
 import { archetype } from './archetypes.js';
 import { badge } from './badges.js';
 import { el } from './constants.js';
-import { onClock } from './franchise.js';
+import { onClock, yearOf } from './franchise.js';
 import { lockPct } from './awards.js';
 import { overall } from './overall.js';
-import { grade, groupOf } from './people.js';
+import { defends, grade, groupOf } from './people.js';
 import { ratingsOf } from './roster-ui.js';
 import { button, go, name, view } from './season-ui.js';
 import { playerStats } from './season-stats.js';
-import { played } from './season.js';
 import { LONGEST } from './stats.js';
 import { pop, quick, top } from './office-ui.js';
 import { box, cells, payYears, rated, tabs } from './parts-ui.js';
@@ -33,7 +32,6 @@ function contract(f, p) {
 const mayOffer = (f, p) => (p.held ? p.held === f.team : f.phase === 'market');
 /* ---------- his seasons ---------- */
 
-const defender = p => ['DL', 'LB', 'CB', 'S'].includes(p.pos);
 const back4 = p => p.pos === 'CB' || p.pos === 'S';
 
 /* A row of the STATS table: [label, value from a season's totals, false when PER GAME means nothing]. */
@@ -96,7 +94,7 @@ function sheet(p) {
       ]
     };
   }
-  if (defender(p)) {
+  if (defends(p)) {
     const tkl = sum('TACKLES', 'tkl'),
       sck = sum('SACKS', 'sck'),
       ints = sum('INTERCEPTIONS', 'int'),
@@ -135,15 +133,7 @@ function sheet(p) {
 function seasons(f, p) {
   const list = p.past.map(y => ({ ...y })),
     s = f.season;
-  if (s && p.team && !list.some(y => y.year === s.number))
-    list.push({
-      year: s.number,
-      team: p.team,
-      ovr: overall(p),
-      games: played(s, p),
-      stats: s.stats[p.id] || {},
-      won: []
-    });
+  if (s && p.team && !list.some(y => y.year === s.number)) list.push(yearOf(s, p));
   return list.sort((a, b) => b.year - a.year);
 }
 function career(list) {

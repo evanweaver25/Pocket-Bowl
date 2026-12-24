@@ -3,6 +3,7 @@ import { COACHES, describe } from './coaches.js';
 import { fit } from './coachfit.js';
 import { el } from './constants.js';
 import { clubs, coachOfClub, freeCoaches, mayHire } from './franchise.js';
+import { saveFranchise } from './franchise-store.js';
 import { pop, top } from './office-ui.js';
 import { cells, rated } from './parts-ui.js';
 import { button, go, view } from './season-ui.js';
@@ -21,7 +22,10 @@ export function coachesPage(host, f) {
         id === mine ? 'YOURS' : button('go', 'LOOK', () => go('coach', { id }))
       ]);
     };
-  f.looked = f.year;
+  if (f.looked !== f.year) {
+    f.looked = f.year;
+    saveFranchise(f);
+  }
   top(host, f, 'COACH');
   list.append(entry(mine), ...freeCoaches(f).map(entry));
   host.append(list);

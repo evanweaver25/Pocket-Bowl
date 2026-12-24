@@ -265,7 +265,7 @@ function touchdown(p) {
   const { c, off, mine } = p,
     title = 'TOUCHDOWN!',
     cls = mine || G.auto ? 'td' : 'bad';
-  let tag = '';
+  let tag;
   addScore(off, 6);
   if (ball.rcv) {
     stat(world.qb).ptd++;
@@ -530,7 +530,7 @@ export function nextPlay() {
     );
   }
   $('banner').className = '';
-  if (G.mode === 'dead') {
+  if (G.mode === 'dead' && (!G.sim || G.simDrive)) {
     // ease in to the next spot: a short fade instead of a hard cut
     const cv = $('cv');
     cv.classList.remove('cut');

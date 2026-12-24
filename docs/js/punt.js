@@ -4,7 +4,7 @@
 import { driveOver } from './rules.js';
 import { seen } from './camera.js';
 import { $, CX, OB, OWN_GOAL, PAD, PPY, START_Y, TOP_GOAL, W, WORLD_H, clamp, nearest, screenEl } from './constants.js';
-import { engage, keepBlock } from './blocking.js';
+import { engage, keepBlock, stepTo } from './blocking.js';
 import { getInput } from './input.js';
 import { K } from './kicking.js';
 import { showResult } from './game.js';
@@ -343,9 +343,8 @@ export function updateReturnBlocks(dt) {
       l = Math.hypot(dx, dy);
     if (tgt && l < REACH) engage(b, tgt, HOLD);
     else if (l > 0.5) {
-      const sp = Math.min(l, b.speed * 1.15 * dt);
-      b.x = clamp(b.x + (dx / l) * sp, 0, W);
-      b.y += (dy / l) * sp;
+      stepTo(b, dx, dy, l, 1.15, dt);
+      b.x = clamp(b.x, 0, W);
     }
     b.anim += Math.hypot(b.x - bx, b.y - by) * 0.18;
   }

@@ -3,7 +3,7 @@ import { badge } from './badges.js';
 import { el } from './constants.js';
 import { tier } from './overall.js';
 import { TEAMS } from './roster.js';
-import { button, changed, go, view } from './season-ui.js';
+import { button, go, refresh, view } from './season-ui.js';
 import { traitOf } from './traits.js';
 
 export const money = v => '$' + v / 10 + 'M';
@@ -45,7 +45,7 @@ export function tabs(list, on, set) {
     host.appendChild(
       button(value === on ? 'on' : '', label, () => {
         Object.assign(view, set(value));
-        changed();
+        refresh();
       })
     );
   return host;

@@ -4,8 +4,8 @@ import { LONGEST } from './stats.js';
 
 export const WEEKS = 16; // regular season games in a new season
 /* How far into the playoffs a week is: 0 in the regular season, then the semifinals and the title game. */
-export const SEMIS = 1,
-  FINAL = 2;
+const SEMIS = 1;
+export const FINAL = 2;
 export const roundOf = (s, week = s.week) => Math.max(0, week - s.weeks);
 export const inPlayoffs = (s, g) => roundOf(s, g.week) > 0;
 

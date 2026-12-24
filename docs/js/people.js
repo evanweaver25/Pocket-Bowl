@@ -6,6 +6,7 @@ import { TRAITS } from './traits.js';
 
 export const LINEMEN = ['LT', 'LG', 'C', 'RG', 'RT'];
 export const groupOf = pos => (LINEMEN.includes(pos) ? 'OL' : pos);
+export const defends = p => ['DL', 'LB', 'CB', 'S'].includes(p.pos);
 
 /* A number from 0 to 1 that is always the same for the same words, so that today's players start every franchise alike. */
 export function fixed(words) {

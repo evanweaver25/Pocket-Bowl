@@ -49,6 +49,14 @@ export function engage(b, d, scale = 1) {
     (G.play.kind === 'pass' ? PASS_LONGER : 1);
 }
 
+/* He runs toward a spot (dx, dy) away, l px in all, without going past it. Returns how far he got. */
+export function stepTo(b, dx, dy, l, pace, dt) {
+  const st = Math.min(l, b.speed * pace * dt);
+  b.x += (dx / l) * st;
+  b.y += (dy / l) * st;
+  return st;
+}
+
 /* While the block holds, the blocker stays planted between his man and (tx, ty), sliding there at `pace` times his speed instead of jumping. */
 function stayInFront(b, tx, ty, pace, dt) {
   const d = b.eng,
@@ -58,11 +66,7 @@ function stayInFront(b, tx, ty, pace, dt) {
   const lx = d.x + (dx / l) * 7 - b.x,
     ly = d.y + (dy / l) * 7 - b.y,
     ll = Math.hypot(lx, ly);
-  if (ll > 0.01) {
-    const st = Math.min(ll, b.speed * pace * dt);
-    b.x += (lx / ll) * st;
-    b.y += (ly / ll) * st;
-  }
+  if (ll > 0.01) stepTo(b, lx, ly, ll, pace, dt);
   b.anim += 0.12;
 }
 
@@ -108,12 +112,7 @@ function helpOut(center, d, dt) {
     gx = d.x + (dx / l) * 6 + side * 7 - center.x,
     gy = d.y + (dy / l) * 6 - center.y,
     far = Math.hypot(gx, gy);
-  if (far > 0.01) {
-    const st = Math.min(far, center.speed * dt);
-    center.x += (gx / far) * st;
-    center.y += (gy / far) * st;
-    center.anim += st * 0.18;
-  }
+  if (far > 0.01) center.anim += stepTo(center, gx, gy, far, 1, dt) * 0.18;
   center.help = d;
   d.helper = Math.hypot(center.x - d.x, center.y - d.y) < HELP_REACH ? center : null;
 }
@@ -194,11 +193,7 @@ export function updateBlocking(dt) {
     const dx = gx - o.x,
       dy = gy - o.y,
       l = Math.hypot(dx, dy);
-    if (l > 0.5) {
-      const sp = Math.min(l, o.speed * dt);
-      o.x += (dx / l) * sp;
-      o.y += (dy / l) * sp;
-    }
+    if (l > 0.5) stepTo(o, dx, dy, l, 1, dt);
     o.anim += Math.hypot(o.x - ox, o.y - oy) * 0.18;
   }
 }
@@ -237,9 +232,9 @@ export function updateCatchBlockers(dt) {
         b.bt = (0.4 + 0.8 * -Math.log(1 - Math.random())) * Math.pow(b.blk / 50, 1.5) * (70 / (tgt.prs || 60));
       } else b.miss = 0.7; // whiffed: he has to gather himself before trying again
     } else if (l > 0.5) {
-      const sp = Math.min(l, b.speed * dt);
-      b.x = clamp(b.x + (dx / l) * sp, 0, W);
-      b.y = Math.max(2, b.y + (dy / l) * sp);
+      stepTo(b, dx, dy, l, 1, dt);
+      b.x = clamp(b.x, 0, W);
+      b.y = Math.max(2, b.y);
     }
     b.anim += Math.hypot(b.x - bx, b.y - by) * 0.18;
   }
@@ -262,9 +257,8 @@ export function updateRunBlockers(dt) {
       l = Math.hypot(dx, dy);
     if (tgt && l < 10) engage(b, tgt, 0.8);
     else if (l > 0.5) {
-      const sp = Math.min(l, b.speed * dt);
-      b.x += (dx / l) * sp;
-      b.y = Math.max(2, b.y + (dy / l) * sp);
+      stepTo(b, dx, dy, l, 1, dt);
+      b.y = Math.max(2, b.y);
     }
     b.anim += Math.hypot(b.x - bx, b.y - by) * 0.18;
   }

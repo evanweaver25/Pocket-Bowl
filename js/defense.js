@@ -251,8 +251,9 @@ export function updateDefense(dt) {
       const a = world.defs[i],
         b = world.defs[j],
         dx = b.x - a.x,
-        dy = b.y - a.y,
-        l = Math.hypot(dx, dy);
+        dy = b.y - a.y;
+      if (Math.abs(dx) >= 6 || Math.abs(dy) >= 6) continue; // most pairs are nowhere near each other
+      const l = Math.hypot(dx, dy);
       if (l < 6 && l > 0.01) {
         const k = (6 - l) / 2 / l;
         a.x -= dx * k;

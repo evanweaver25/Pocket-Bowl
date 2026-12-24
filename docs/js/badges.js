@@ -51,7 +51,8 @@ const N = 21, // pixels across, the 13 of the picture in the middle
   EDGE = 10.4, // where the ring ends
   DISC = 8.55; // and where it begins
 
-const made = {};
+const made = {},
+  urls = {};
 /* The badge on a canvas of its own, a pixel for a pixel. */
 function picture(key) {
   if (made[key]) return made[key];
@@ -83,7 +84,7 @@ function picture(key) {
 export function badge(key) {
   if (!key) return '';
   const i = el('img', 'badge');
-  i.src = picture(key).toDataURL();
+  i.src = urls[key] ||= picture(key).toDataURL();
   i.dataset.trait = key;
   i.onclick = () => {}; // tips.js answers; this makes a touch land on it and not on the button beside it
   i.alt = TRAITS[key]?.name || '';

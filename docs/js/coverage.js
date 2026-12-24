@@ -7,7 +7,7 @@ import { stat } from './stats.js';
 import { G, ball, userOff, world } from './state.js';
 
 export const BACK_LINE = 8; // px: no throw is meant to land closer than this to the back of the end zone
-export const COVERED = 14; // px (about a yard and a half): closer than this and the receiver looks covered
+const COVERED = 14; // px (about a yard and a half): closer than this and the receiver looks covered
 const CROWD_FEAR = 14, // how much less open a man looks for each extra defender near him, px
   MISREAD = 0.2, // how far off the judgement of a receiver can be, px for each point of AWR short of 100
   LOOK_FROM = 0.8, // s after the snap your quarterback's looks start to count

@@ -54,12 +54,16 @@ export function back() {
   render();
   $('title').scrollTop = view.y || 0;
 }
-/* Keep what a tap changed, and show it where the screen stands. */
-export function changed() {
-  saveFranchise(franchise);
+/* Show the page again where it stands, after a tap that changed only what is on it. */
+export function refresh() {
   const y = $('title').scrollTop;
   render();
   $('title').scrollTop = y;
+}
+/* The same after a tap that changed the franchise, which is saved. */
+export function changed() {
+  saveFranchise(franchise);
+  refresh();
 }
 /* ---------- playing and simulating ---------- */
 

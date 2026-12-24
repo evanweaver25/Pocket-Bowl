@@ -8,6 +8,7 @@ import { FINAL, inPlayoffs, isDone, opponent, played, plays, roundOf } from './s
 import { clubs } from './franchise.js';
 import { top } from './office-ui.js';
 import { box, short } from './parts-ui.js';
+import { defends } from './people.js';
 import { button, go, name, render, view } from './season-ui.js';
 import { row } from './stats.js';
 import { IDS } from './teams-ui.js';
@@ -30,7 +31,6 @@ function open(book) {
 }
 
 const n = (s, k) => s[k] || 0;
-const defends = p => ['DL', 'LB', 'CB', 'S'].includes(p.pos); // `int` is thrown by a quarterback and caught by a defender
 /* Each table: who is listed, and its columns as [heading, value, is it a count that PER GAME divides]. */
 const TABLES = [
   {
