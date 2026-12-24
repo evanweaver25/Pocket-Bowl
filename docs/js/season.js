@@ -1,6 +1,5 @@
 /* The rules of a season: the schedule, results, standings, playoffs and every player's totals. No screen and no storage here,
-   and nothing that reads the live roster: a season is a plain object that can be saved as it is, so a franchise mode can
-   keep a list of them, move players between teams or add rounds without touching the game engine. */
+   and nothing that reads the live roster: a season is a plain object, kept inside its franchise (franchise.js). */
 import { LONGEST } from './stats.js';
 
 export const WEEKS = 16; // regular season games in a new season
@@ -52,7 +51,7 @@ export function newSeason(team, teams, number, rng = Math.random) {
     champion: null,
     stats: {}, // player id -> regular season totals, all teams. What awards should be judged on
     post: {}, // the same for the playoffs, never mixed with the regular season
-    logs: {} // game id -> player id -> his line in it, zeros left out. Not kept once the season is history
+    logs: {} // game id -> player id -> his line in it, zeros left out
   };
 }
 
@@ -167,21 +166,4 @@ export function finish(s) {
   if (s.seeds && !s.seeds.includes(s.team)) return 'MISSED THE PLAYOFFS';
   const lost = s.games.find(g => inPlayoffs(s, g) && isDone(g) && plays(g, s.team) && winner(g) !== s.team);
   return lost ? (roundOf(s, lost.week) === FINAL ? 'LOST THE TITLE GAME' : 'LOST IN THE SEMIFINAL') : '';
-}
-
-/* What is kept of a finished season: everything but the game logs. */
-export function summaryOf(s) {
-  return {
-    id: s.id,
-    number: s.number,
-    team: s.team,
-    champion: s.champion,
-    finish: finish(s),
-    seeds: s.seeds,
-    standings: standings(s),
-    playoffs: s.games.filter(g => inPlayoffs(s, g)),
-    weeks: s.weeks,
-    stats: s.stats,
-    post: s.post
-  };
 }

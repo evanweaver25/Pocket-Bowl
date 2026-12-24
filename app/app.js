@@ -118,7 +118,7 @@ function show(on) {
   panel.hidden = !on;
   if (!on) return;
   about.textContent =
-    'ON THIS PHONE: ' + describe(collect()) + '.\nSAVED AFTER EACH SEASON GAME AND EACH ROSTER CHANGE.';
+    'ON THIS PHONE: ' + describe(collect()) + '.\nSAVED AFTER EACH FRANCHISE GAME AND EACH ROSTER MOVE.';
   ask(null);
   done.focus({ preventScroll: true });
 }

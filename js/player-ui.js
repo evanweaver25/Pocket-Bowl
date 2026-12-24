@@ -1,0 +1,133 @@
+/* One player of the franchise: who he is, his ratings, contract, years, awards and stats, and the place to sign or cut him. */
+import { archetype } from './archetypes.js';
+import { el } from './constants.js';
+import { deal, longest, refusal, takeTurn, worth } from './franchise.js';
+import { overall } from './overall.js';
+import { grade } from './people.js';
+import { ratingsOf } from './roster-ui.js';
+import { back, button, changed, go, name, view } from './season-ui.js';
+import { playerStats } from './season-stats.js';
+import { cells, money, owed, rated, tabs } from './office-ui.js';
+
+function panel(title, ...inside) {
+  const box = el('div', 'panel');
+  box.append(el('h3', '', title), ...inside);
+  return box;
+}
+/* What a deal pays, year by year. */
+function payTable(f, pay) {
+  const cols = 'repeat(' + pay.length + ',1fr)',
+    box = el('div', 'list pays');
+  box.append(
+    cells(
+      'h',
+      cols,
+      pay.map((_, i) => 'YEAR ' + (f.year + i))
+    ),
+    cells('', cols, pay.map(money))
+  );
+  return box;
+}
+
+function contract(f, p) {
+  const d = p.deal,
+    left = d.pay.length;
+  return panel(
+    'CONTRACT: ' + (d.rising ? 'RISING' : 'FLAT') + ', ' + left + (left > 1 ? ' YEARS' : ' YEAR'),
+    payTable(f, d.pay),
+    ...(p.team === f.team && f.phase !== 'season'
+      ? [el('p', 'small', 'CUT NOW: SAVES ' + money(d.pay[0]) + ' THIS YEAR. ' + owed(p))]
+      : [])
+  );
+}
+
+/* The terms to sign him on, while it is your turn in free agency. */
+function offer(f, p) {
+  const most = longest(p),
+    years = Math.min(view.years || Math.min(3, most), most),
+    rising = !!view.rising && years > 1,
+    no = refusal(f, p, years, rising),
+    go = button('big', no || 'SIGN HIM', () => {
+      takeTurn(f, { id: p.id, years, rising });
+      back();
+      changed();
+    });
+  go.disabled ||= !!no;
+  return panel(
+    'OFFER',
+    tabs(
+      Array.from({ length: most }, (_, i) => [i + 1, i + 1 + 'YR']),
+      years,
+      years => ({ years })
+    ),
+    tabs(
+      [
+        [false, 'FLAT'],
+        [true, 'RISING +10%']
+      ],
+      rising,
+      rising => (years > 1 ? { rising } : {})
+    ),
+    payTable(f, deal(worth(p), years, rising).pay),
+    go
+  );
+}
+
+function years(f, p) {
+  const cols = '10cqh 12cqh 1fr',
+    box = el('div', 'list');
+  box.appendChild(cells('h', cols, ['YEAR', 'OVR', 'AWARDS']));
+  if (!p.past.some(y => y.year === f.year)) box.appendChild(cells('', cols, [f.year, rated(overall(p)), '-']));
+  for (const y of [...p.past].reverse())
+    box.appendChild(cells('', cols, [y.year, rated(y.ovr), y.won.join(', ') || '-']));
+  return panel('HISTORY', box);
+}
+
+export function playerPage(host, f) {
+  const p = f.players[view.id],
+    type = archetype(p),
+    head = el('div', 'bar'),
+    who = el('h2', '', '#' + p.no + ' ' + p.first + ' ' + p.name);
+  who.appendChild(
+    el(
+      'small',
+      '',
+      p.pos + ', AGE ' + p.age + ', ' + (p.team ? name(p.team) : 'FREE AGENT') + (type ? ', ' + type.name : '')
+    )
+  );
+  head.append(
+    who,
+    tabs(
+      [
+        ['profile', 'PROFILE'],
+        ['stats', 'STATS']
+      ],
+      view.tab || 'profile',
+      tab => ({ tab })
+    )
+  );
+  if (p.team === f.team && f.phase !== 'season') head.appendChild(button('cut', 'CUT', () => go('cut', { id: p.id })));
+  host.appendChild(head);
+  if (view.tab === 'stats') {
+    playerStats(host, p, f.season);
+    return;
+  }
+  const top = el('div', 'bar top'),
+    big = (title, value) => {
+      const box = panel(title, value);
+      box.classList.add('one');
+      return box;
+    },
+    all = el('div', 'rates');
+  for (const k of ratingsOf(p.pos)) {
+    const one = el('span', '', k.toUpperCase() + ' ');
+    one.appendChild(rated(p[k]));
+    all.appendChild(one);
+  }
+  top.append(big('OVERALL', rated(overall(p))), big('POTENTIAL', el('b', '', grade(p))), panel('RATINGS', all));
+  const low = el('div', 'halves');
+  if (p.team) low.appendChild(contract(f, p));
+  else if (f.phase === 'market') low.appendChild(offer(f, p));
+  low.appendChild(years(f, p));
+  host.append(top, low);
+}

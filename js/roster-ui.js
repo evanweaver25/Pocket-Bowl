@@ -3,7 +3,7 @@ import { archetype } from './archetypes.js';
 import { COACHES, describe } from './coaches.js';
 import { $, btn, el, screenEl } from './constants.js';
 import { overall, tier } from './overall.js';
-import { ROSTER, TEAMS, everyone } from './roster.js';
+import { CLUBS, ROSTER, TEAMS, everyone } from './roster.js';
 import { IDS } from './teams-ui.js';
 
 /* The ratings that do something for each group of positions, in the order shown. */
@@ -23,20 +23,34 @@ const OFFENSE = [
     ['CORNERBACKS', ['CB'], DEFENDER],
     ['SAFETIES', ['S'], DEFENDER]
   ];
+export const ratingsOf = pos => [...OFFENSE, ...DEFENSE].find(g => g[1].includes(pos))[2];
 /* The colors the ratings are shown in (style.css). */
 const KEY = ['UNDER 50', '50-65', '66-79', '80-89', '90+'];
 
-let team = 'dragons',
-  defense = false;
+let clubs = TEAMS, // the league being looked at
+  team = 'dragons',
+  defense = false,
+  onPlayer = null; // told which player was tapped, where there is more to see of him
 
 const rating = (v, cls = '') => el('span', cls + tier(v), v);
 
+const leaveFor = p => {
+  screenEl.classList.remove('roster');
+  onPlayer(p, team);
+};
 function row(p, cols) {
   const r = el('div', 'rrow'),
     name = el('span', 'nm', p.first + ' ' + p.name),
     type = archetype(p);
   r.dataset.name = p.name;
   name.appendChild(el('small', '', p.pos + (type ? ' · ' + type.name : '')));
+  if (onPlayer && !p.standIn) {
+    r.classList.add('more');
+    r.tabIndex = 0;
+    r.setAttribute('role', 'button');
+    r.addEventListener('click', () => leaveFor(p));
+    r.addEventListener('keydown', e => e.code === 'Enter' && leaveFor(p));
+  }
   r.append(el('span', 'no', p.no), name, rating(overall(p), 'ovr '), ...cols.map(k => rating(p[k])));
   return r;
 }
@@ -53,7 +67,7 @@ function group([title, positions, cols], players) {
 function build() {
   const host = $('rbody'),
     key = el('div', 'rkey'),
-    players = everyone(team);
+    players = everyone(clubs[team]);
   key.append(...KEY.map((text, i) => el('span', 'tier' + (i + 1), text)));
   host.textContent = '';
   host.append(key, ...(defense ? DEFENSE : OFFENSE).map(g => group(g, players)));
@@ -85,8 +99,11 @@ function showCoach(open) {
   pop.appendChild(box);
 }
 
-export function openRoster() {
-  team = ROSTER.home.id; // start on the team you are playing
+/* Today's teams, or those of a franchise, starting on one of them. */
+export function openRoster(id = ROSTER.home.id, league = TEAMS, tapped = null) {
+  clubs = league;
+  team = id;
+  onPlayer = tapped;
   screenEl.classList.add('roster');
   showCoach(false);
   build();
@@ -126,5 +143,6 @@ export function initRoster() {
     if (e.target === $('rpop')) showCoach(false); // a tap outside the box closes it
   });
   $('rback').addEventListener('click', () => screenEl.classList.remove('roster'));
-  for (const id of ['rosterBtn', 'rosterBtn2', 'droster']) $(id).addEventListener('click', openRoster);
+  $('rosterBtn2').addEventListener('click', () => openRoster());
+  for (const id of ['rosterBtn', 'droster']) $(id).addEventListener('click', () => openRoster(ROSTER.home.id, CLUBS)); // in a game, those playing it
 }

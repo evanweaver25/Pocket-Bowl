@@ -23,7 +23,7 @@ const some = (n, word) => (n ? ', ' + n + ' ' + word : '');
 /* [heading, player, line] for a side ('home' or 'away'). The quarterback is always there; the others once they have done something. */
 export function leaders(side) {
   const team = ROSTER[side],
-    all = everyone(team.id),
+    all = everyone(team),
     q = ST[team.qb.id] || { cmp: 0, att: 0, pyd: 0, ptd: 0, int: 0 },
     offense = all.filter(p => !team.def.includes(p)),
     run = best(

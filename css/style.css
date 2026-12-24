@@ -80,7 +80,7 @@ body{font-family:var(--pixel)}
 #title :is(#testBtn,#guideBtn2,#rosterBtn2){font-size:3.6cqh;padding:3.4cqh}
 #title .row button{font-size:2.6cqh;padding:2.8cqh 1cqh}
 #home .row.three{grid-template-columns:repeat(3,minmax(0,1fr));gap:2.6cqh}
-#title #seasonBtn{font-size:7cqh;padding:4.4cqh}
+#title #seasonBtn{font-size:5.2cqh;padding:4.4cqh 1cqh}
 #title[data-view="home"] #tests,#title[data-view="tests"] #home,#title[data-view="tests"] header,#title:not([data-view="teams"]) #teams,#title[data-view="teams"] :is(header,#home,#tests),#title:not([data-view="season"]) #season,#title[data-view="season"] :is(header,#home,#tests){display:none}
 #tests [data-only="kickoff"]{grid-column:1/-1}
 /* the team picker: two rows of four. It scrolls if the screen is too short for them. */
@@ -116,13 +116,13 @@ body{font-family:var(--pixel)}
 #title #season button.big{font-size:4.8cqh;padding:3.8cqh;color:var(--ink);background:var(--gold)}
 #title #season button.back{align-self:flex-end;font-size:2.4cqh;padding:1.8cqh 2.2cqh;color:var(--chalk);border-color:#3a4658}
 #title #season button.danger{color:#ff7a6b;border-color:#ff7a6b}
-.you,.champ,.next,#title #season button.past{border:.6cqh solid #3a4658;border-left:2.4cqh solid var(--kit,#3a4658);padding:2.4cqh;text-align:left}
+.you,.champ,.next{border:.6cqh solid #3a4658;border-left:2.4cqh solid var(--kit,#3a4658);padding:2.4cqh;text-align:left}
 .you{font-size:4cqh;color:var(--gold)}
 .champ{display:grid;gap:1.8cqh;font-size:2.6cqh;line-height:1.6;color:var(--chalk)}
 .champ b{font-weight:400;font-size:3.6cqh;color:var(--gold)}
 .last{font-size:2.2cqh;line-height:1.6;color:var(--chalk);text-align:left}
 .busy{font-size:2.6cqh;line-height:1.8;color:var(--gold);padding:3cqh 0}
-.next,#title #season button.past{display:grid;gap:1.8cqh;color:var(--chalk)}
+.next{display:grid;gap:1.8cqh;color:var(--chalk)}
 .sbox{display:grid;gap:.4cqh;text-align:left}
 .gline{font-size:2.3cqh;line-height:1.9;color:var(--chalk);opacity:.85}
 .gline.mine{color:var(--gold);opacity:1}
@@ -151,6 +151,52 @@ body{font-family:var(--pixel)}
 #season .award span{font-size:2cqh;opacity:.8}
 #season .award.mine b{color:var(--gold)}
 #season .foot{display:grid;grid-template-columns:1fr 1fr;gap:2cqh}
+#season.wide .foot{grid-template-columns:repeat(4,1fr)}
+/* the franchise's own pages use the whole width */
+#season.wide{position:relative;width:100%;gap:2cqh}
+#title #season.wide>.back{position:absolute;top:0;right:0}
+#season.wide>.back+*{min-height:7cqh;padding-right:22cqh}
+#season.wide>.back+h2{padding-left:22cqh;line-height:7cqh}
+#season small{display:block}
+#season .bar{display:flex;align-items:center;gap:2cqh}
+#season .bar h2{flex:1;text-align:left;font-size:3.2cqh}
+#season .bar h2 small{font-size:2cqh;color:#7fc4ff}
+#season .cap{flex:1;display:grid;gap:1cqh;font-size:2.2cqh;text-align:left;color:var(--chalk);white-space:pre-wrap}
+#season .cap b,.trow b,.panel b{font-weight:400}
+#season .cap>i{display:block;height:2.4cqh;background:#1d2735;border:.5cqh solid #3a4658}
+#season .cap>i i{display:block;height:100%;background:#4ade6a}
+#season .cap.over>i i{background:#ff5a4d}
+#season.wide .stat .srow{column-gap:1.6cqh}
+#season .steps{display:grid;grid-template-columns:repeat(4,1fr);gap:2cqh}
+#title #season .steps button{font-size:2.5cqh;line-height:1.5;padding:3cqh 1cqh;color:var(--chalk);border-color:#3a4658}
+#season .steps small{font-size:1.8cqh;margin-top:1.4cqh;color:#7fc4ff}
+#title #season .steps button.on{background:var(--gold);border-color:var(--gold);color:var(--ink)}
+#season .steps .on small{color:var(--ink)}
+.panel{flex:1;border:.6cqh solid #3a4658;background:#0e141f;padding:2cqh;font-size:2.4cqh;line-height:1.7;text-align:left;color:var(--chalk);display:flow-root}
+.panel>*+*{margin-top:1.2cqh}
+.panel.one{flex:none;text-align:center}
+.panel.one b{display:block;font-size:6cqh;line-height:1.3;margin-top:0}
+#season .bar.top{align-items:stretch}
+.rates{display:grid;grid-template-columns:repeat(4,1fr);gap:1cqh}
+.halves{display:grid;grid-template-columns:1fr 1fr;gap:2cqh;align-items:start}
+.trow{display:grid;gap:1cqh;align-items:center;font-size:2.3cqh;color:var(--chalk);padding:.9cqh 1cqh;text-align:center}
+.trow:nth-child(odd){background:#111826}
+.trow.h{font-size:1.8cqh;color:#8d9bb0;background:none;border-bottom:.5cqh solid #3a4658;padding-bottom:1.4cqh}
+.list:not(.pays) .trow>span:has(>.link),.list:not(.pays) .trow.h>span:first-child{text-align:left}
+.trow.first>span:first-child{color:#4ade6a}
+.trow.out{opacity:.55}
+#season .pick{display:flex;gap:1cqh}
+#season .trow .pick{justify-content:center}
+#title #season :is(.pick,.bar,.trow) button{font-size:2.1cqh;padding:1.8cqh 2cqh;color:var(--chalk);border-color:#3a4658;white-space:nowrap}
+#title #season .pick button.on{background:var(--chalk);border-color:var(--chalk);color:var(--ink)}
+#title #season .panel .pick button{flex:1}
+#title #season .arrows button{font-size:4cqh;line-height:1;padding:1cqh 3cqh}
+#title #season .trow button.link{font-size:2.3cqh;background:none;border:0;padding:1.4cqh 0;text-align:left;text-decoration:underline;text-decoration-color:#5b6b82;text-underline-offset:.8cqh}
+#title #season :is(.bar,.trow) button.cut{color:#ff7a6b;border-color:#ff7a6b}
+#title #season .trow button.go{background:var(--gold);border-color:var(--gold);color:var(--ink)}
+#title #season .panel button.big{width:100%;font-size:2.8cqh;padding:2.2cqh 1cqh}
+.rrow.more{cursor:pointer}
+.rrow.more .nm{text-decoration:underline;text-decoration-color:#5b6b82;text-underline-offset:calc(var(--u)*.8)}
 #title #season .foot button{font-size:2.4cqh;padding:2.6cqh 1cqh;border-color:#3a4658;color:var(--chalk)}
 #tests h2{font-weight:400;font-size:4.4cqh;color:var(--chalk);margin-bottom:1cqh}
 #tests .testRow{font-size:2.3cqh;color:var(--chalk);text-align:center;line-height:2}

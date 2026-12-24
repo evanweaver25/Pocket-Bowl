@@ -14,6 +14,11 @@ export function remember(key, text) {
     return false;
   }
 }
+export function forget(key) {
+  try {
+    localStorage.removeItem(key);
+  } catch (_) {}
+}
 /* The same for what was kept as JSON; null if it cannot be read. */
 export function recallJson(key) {
   try {
@@ -23,8 +28,8 @@ export function recallJson(key) {
   }
 }
 
-/* The viewer's private space in the page's database, where there is one (on claude.ai). Saved ratings and saved seasons
-   both live under it. Elsewhere this answers null, and the browser's own storage is all there is. */
+/* The viewer's private space in the page's database, where there is one (on claude.ai). The franchise
+   lives under it. Elsewhere this answers null, and the browser's own storage is all there is. */
 let opened;
 export function openStore() {
   return (

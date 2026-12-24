@@ -1,10 +1,16 @@
-/* The season screens, a view of the title screen: the week, standings and next opponent, and the record of finished
-   seasons. The stats are in season-stats.js, the rules in season.js and the keeping of it in season-store.js. */
+/* The franchise screens, a view of the title screen: which one is up, the season's own page and the playing and simulating
+   of its games. The offseason and the team are in office-ui.js, a player in player-ui.js, the stats in season-stats.js; the
+   rules are in franchise.js and season.js, and the keeping of it in franchise-store.js. */
 import { awardsPage } from './awards-ui.js';
-import { $, btn, el } from './constants.js';
+import { $, btn, el, screenEl } from './constants.js';
+import { closeYear, clubs, newFranchise } from './franchise.js';
+import { franchise, loadFranchise, loading, saveFranchise, savedWhere } from './franchise-store.js';
 import { resumeGame, startGame } from './game.js';
+import { cutPage, depthPage, marketPage, office, payPage } from './office-ui.js';
+import { playerPage } from './player-ui.js';
 import { quickGame } from './quicksim.js';
 import { ROSTER, TEAMS, setTeams } from './roster.js';
+import { openRoster } from './roster-ui.js';
 import {
   FINAL,
   SEMIS,
@@ -16,7 +22,6 @@ import {
   isOut,
   lastGame,
   myGame,
-  newSeason,
   opponent,
   otherGames,
   plays,
@@ -24,28 +29,17 @@ import {
   roundOf,
   scoreFor,
   standings,
-  summaryOf,
   winner
 } from './season.js';
-import {
-  fileSeason,
-  history,
-  loadSeason,
-  loading,
-  nextNumber,
-  saveSeason,
-  savedWhere,
-  season
-} from './season-store.js';
-import { gameLog, leaders, statTables } from './season-stats.js';
+import { leaders, statTables } from './season-stats.js';
 import { unlockAudio } from './sound.js';
 import { G } from './state.js';
 import { row } from './stats.js';
-import { IDS, chooseTeams, setSeasonPick, strengths } from './teams-ui.js';
+import { IDS, chooseTeams, setClubPick, strengths } from './teams-ui.js';
 import { showTitle } from './ui.js';
 
-/* What is showing: `page` is 'hub', 'stats', 'leaders', 'log', 'history', 'past' or 'confirm'. With it go the finished season being
-   looked at (past), the team whose stats are up (team) and, for a game log, the player. */
+/* What is showing: `page` is 'hub', 'pay', 'cut', 'market', 'depth', 'player', 'stats', 'leaders', 'awards' or 'confirm'.
+   With it goes what that page needs: the player (id), the tab, the position, the team whose stats are up. */
 export let view = { page: 'hub' };
 let trail = [], // the screens BACK leads through, each with how far down it was scrolled
   busy = '', // what is being simulated, while it is
@@ -60,23 +54,38 @@ export const button = (cls, text, onClick) => {
 };
 export const name = id => TEAMS[id].name;
 export function go(page, extra) {
-  trail.push({ ...view, y: $('title').scrollTop });
+  trail.push({ ...view, y: $('title').scrollTop, roster: null });
   view = { page, ...extra };
   render();
   $('title').scrollTop = 0;
 }
-function back() {
+export function back() {
   view = trail.pop() || { page: 'hub' };
   render();
   $('title').scrollTop = view.y || 0;
+  if (view.roster) showRoster(view.roster);
+}
+/* Keep what a tap changed, and show it where the screen stands. */
+export function changed() {
+  saveFranchise(franchise);
+  const y = $('title').scrollTop;
+  render();
+  $('title').scrollTop = y;
+}
+/* Everyone's players, over the screens; from a player's page BACK leads to it again. */
+export function showRoster(team) {
+  openRoster(team, clubs(franchise), (p, from) => {
+    go('player', { id: p.id });
+    trail[trail.length - 1].roster = from;
+  });
 }
 
 /* ---------- playing and simulating ---------- */
 
 function enter(s, g, result) {
-  const changed = recordGame(s, g.id, result);
-  if (changed) saveSeason(s);
-  if (s.champion) fileSeason(summaryOf(s));
+  if (!recordGame(s, g.id, result)) return;
+  if (s.champion) closeYear(franchise);
+  saveFranchise(franchise);
 }
 /* The engine's "home" is `home`; the schedule's two sides are a and b. */
 const resultFor = (g, home, box) => ({
@@ -91,7 +100,7 @@ async function simulate(s, g) {
     away = opponent(g, home);
   busy = 'SIMMING ' + name(home) + ' VS ' + name(away) + '...';
   render();
-  enter(s, g, resultFor(g, home, await quickGame(home, away)));
+  enter(s, g, resultFor(g, home, await quickGame(home, away, clubs(franchise))));
 }
 
 /* Everything left in week `week` that is not yours and, once you are out of the playoffs, everything after it too. */
@@ -110,20 +119,24 @@ async function run(work) {
     problem = 'THE SIMULATION FAILED. NOTHING ALREADY PLAYED IS LOST.';
   }
   busy = '';
-  const s = season;
-  if (s) lineUpNext(s);
+  lineUpNext(franchise.season);
   render();
 }
 
 // the roster screen and the field behind the menu show your club and your next opponent
 function lineUpNext(s) {
   const g = myGame(s);
-  setTeams(s.team, g ? opponent(g, s.team) : ROSTER.away.id === s.team ? IDS.find(t => t !== s.team) : ROSTER.away.id);
+  setTeams(
+    s.team,
+    g ? opponent(g, s.team) : ROSTER.away.id === s.team ? IDS.find(t => t !== s.team) : ROSTER.away.id,
+    clubs(franchise)
+  );
 }
 
 const playMine = (s, g) => {
   unlockAudio();
-  startGame('both', s.team, opponent(g, s.team), { season: s.id, game: g.id });
+  lineUpNext(s);
+  startGame('both', null, null, { season: s.id, game: g.id });
 };
 const simMine = (s, g) =>
   run(async () => {
@@ -134,25 +147,25 @@ const simMine = (s, g) =>
 /* Your season game has just ended on the field: the result is kept now, and the rest of the week is played once the final
    screen is closed. */
 function record(fixture, box) {
-  const s = season,
-    g = s && s.id === fixture.season ? s.games.find(x => x.id === fixture.game) : null;
+  const s = franchise?.season,
+    g = s?.id === fixture.season ? s.games.find(x => x.id === fixture.game) : null;
   if (g && !isDone(g)) enter(s, g, resultFor(g, s.team, box));
 }
 function backFromGame() {
-  const s = season,
+  const s = franchise?.season,
     last = s && lastGame(s);
-  openSeason();
+  openFranchise();
   if (last && otherGames(s).length) run(() => simRest(s, last.week));
 }
 
 function begin(team) {
-  const s = newSeason(team, IDS, nextNumber());
   G.resume = null; // a game set aside belongs to what is being replaced
   G.fixture = null;
-  saveSeason(s);
-  lineUpNext(s);
-  openSeason();
+  saveFranchise(newFranchise(team));
+  openFranchise();
 }
+/* The two teams of a franchise game that was on when the page was replaced (main.js). */
+export const franchiseTeams = (mine, theirs) => franchise && setTeams(mine, theirs, clubs(franchise));
 
 /* ---------- the screens ---------- */
 
@@ -211,7 +224,7 @@ function table(host, rows, team, seeds) {
 
 function nextGame(host, s, g) {
   const id = opponent(g, s.team),
-    t = TEAMS[id],
+    t = clubs(franchise)[id],
     them = standings(s).find(r => r.team === id),
     card = el('div', 'next');
   card.style.setProperty('--kit', t.kit.main);
@@ -227,7 +240,7 @@ function nextGame(host, s, g) {
 function hub(host, s) {
   const rows = standings(s),
     me = rows.find(r => r.team === s.team);
-  host.appendChild(el('h2', '', 'SEASON ' + s.number + ' - ' + weekName(s)));
+  host.appendChild(el('h2', '', 'YEAR ' + s.number + ' - ' + weekName(s)));
   const you = el('div', 'you', name(s.team) + '  ' + me.w + '-' + me.l);
   you.style.setProperty('--kit', TEAMS[s.team].kit.main);
   host.appendChild(you);
@@ -260,7 +273,8 @@ function hub(host, s) {
   const g = myGame(s);
   if (busy) host.appendChild(el('div', 'busy', busy));
   else if (g) nextGame(host, s, g);
-  else if (s.champion) host.appendChild(button('big', 'NEW SEASON', () => chooseTeams('season')));
+  else if (s.champion)
+    host.appendChild(el('p', 'small', 'YEAR ' + s.number + ' IS OVER. THE NEXT OFFSEASON ARRIVES IN A COMING UPDATE.'));
   else
     host.appendChild(
       button('big', roundOf(s) ? 'SIM THE PLAYOFFS' : 'SIM THE REST OF THE WEEK', () => run(() => simRest(s, s.week)))
@@ -281,103 +295,103 @@ function hub(host, s) {
     gameList(host, 'WEEK ' + s.week + ' GAMES', gamesIn(s, s.week), s.team);
   table(host, rows, s.team, s.seeds);
 
+  footer(host, [
+    ['MY TEAM', () => go('pay')],
+    ['DEPTH CHART', () => go('depth')],
+    ['ROSTERS', () => showRoster(s.team)],
+    ['STATS', () => go('stats')],
+    ['LEAGUE LEADERS', () => go('leaders')],
+    ...(s.seeds ? [['AWARDS', () => go('awards')]] : []) // once the regular season is over
+  ]);
+}
+
+/* The way to the other screens, and where the franchise is kept. */
+export function footer(host, links) {
   const foot = el('div', 'foot');
   foot.append(
-    button('', 'STATS', () => go('stats')),
-    button('', 'LEAGUE LEADERS', () => go('leaders')),
-    ...(s.seeds ? [button('', 'AWARDS', () => go('awards'))] : []), // once the regular season is over
-    button('', 'HISTORY', () => go('history')),
-    ...(s.champion ? [] : [button('', 'NEW SEASON', () => go('confirm'))]), // a finished season has its own big one above
-    button('', 'MAIN MENU', () => showTitle('home'))
+    ...[...links, ['NEW FRANCHISE', () => go('confirm')], ['MAIN MENU', () => showTitle('home')]].map(([text, open]) =>
+      button('', text, open)
+    )
   );
-  host.appendChild(foot);
-  host.appendChild(
+  host.append(
+    foot,
     el(
       'p',
       'small',
-      savedWhere === 'account'
-        ? 'SAVED TO YOUR ACCOUNT.'
-        : savedWhere === 'device'
-          ? 'SAVED ON THIS DEVICE.'
-          : savedWhere === 'none'
-            ? 'THIS BROWSER CANNOT SAVE: THE SEASON LASTS UNTIL YOU CLOSE THE GAME.'
-            : ''
+      {
+        account: 'SAVED TO YOUR ACCOUNT.',
+        device: 'SAVED ON THIS DEVICE.',
+        none: 'THIS BROWSER CANNOT SAVE: THE FRANCHISE LASTS UNTIL YOU CLOSE THE GAME.'
+      }[savedWhere] || ''
     )
   );
 }
 
-function historyList(host) {
-  host.appendChild(el('h2', '', 'PAST SEASONS'));
-  if (!history.length) host.appendChild(el('p', 'small', 'NONE FINISHED YET.'));
-  for (const h of [...history].reverse()) {
-    const r = h.standings.find(x => x.team === h.team),
-      card = button('past', undefined, () => go('past', { past: h }));
-    card.style.setProperty('--kit', TEAMS[h.champion].kit.main);
-    card.append(
-      el('span', 'tn', 'SEASON ' + h.number),
-      el('span', 'ta', 'CHAMPION: ' + name(h.champion)),
-      el('span', 'tc', 'YOU: ' + name(h.team) + ' ' + r.w + '-' + r.l + ', ' + h.finish)
+function welcome(host) {
+  host.appendChild(el('h2', '', 'FRANCHISE'));
+  if (loading) host.appendChild(el('div', 'busy', 'LOOKING FOR YOUR FRANCHISE...'));
+  else
+    host.append(
+      el(
+        'p',
+        'small',
+        'RUN ONE TEAM. GET UNDER THE SALARY CAP, SIGN FREE AGENTS, SET YOUR DEPTH CHART, THEN PLAY ' +
+          WEEKS +
+          ' GAMES. THE TOP FOUR MEET IN THE PLAYOFFS.'
+      ),
+      button('big', 'START A FRANCHISE', () => chooseTeams('franchise'))
     );
-    host.appendChild(card);
-  }
+  host.appendChild(button('', 'MAIN MENU', () => showTitle('home')));
+}
+function confirmNew(host, f) {
+  host.append(
+    el('h2', '', 'ERASE THIS FRANCHISE?'),
+    el('div', 'champ', name(f.team) + ', YEAR ' + f.year),
+    el('p', 'small', 'THERE IS ROOM FOR ONE. ITS PLAYERS, GAMES AND STATS ARE LOST.'),
+    button('danger', 'ERASE AND START NEW', () => chooseTeams('franchise')),
+    button('big', 'KEEP MY FRANCHISE', back)
+  );
 }
 
-function historyOne(host, h) {
-  host.append(
-    el('h2', '', 'SEASON ' + h.number),
-    el('div', 'champ', name(h.champion) + ' WERE CHAMPIONS. YOU: ' + h.finish)
-  );
-  gameList(host, 'PLAYOFFS', h.playoffs, h.team);
-  table(host, h.standings, h.team, h.seeds);
-  host.appendChild(button('', 'AWARDS', () => go('awards', { past: h })));
-  host.appendChild(button('', 'LEAGUE LEADERS', () => go('leaders', { past: h })));
-  statTables(host, h);
-}
+/* Each page but the hub: how it is drawn, and whether it takes the whole width. */
+const PAGES = {
+  pay: { draw: payPage, wide: true },
+  cut: { draw: cutPage },
+  market: { draw: marketPage, wide: true },
+  depth: { draw: depthPage, wide: true },
+  player: { draw: playerPage, wide: true },
+  confirm: { draw: confirmNew },
+  stats: {
+    title: 'STATS',
+    draw(host, f) {
+      statTables(host, f.season, clubs(f));
+    }
+  },
+  leaders: {
+    title: 'LEADERS',
+    draw(host, f) {
+      leaders(host, f.season, clubs(f));
+    }
+  },
+  awards: { draw: (host, f) => awardsPage(host, f.season, clubs(f)) }
+};
 
 export function render() {
   const host = $('season'),
-    s = season;
+    f = franchise,
+    page = f && PAGES[view.page];
   host.textContent = '';
-  const { page, past } = view;
-  if (page !== 'hub') host.appendChild(button('back', '< BACK', back));
-  if (page === 'history') historyList(host);
-  else if (page === 'past') historyOne(host, past);
-  else if (page === 'leaders' && past) {
-    host.appendChild(el('h2', '', 'SEASON ' + past.number + ' LEADERS'));
-    leaders(host, past);
-  } else if (page === 'awards' && past) awardsPage(host, past, past.standings);
-  else if (!s) {
-    host.appendChild(el('h2', '', 'SEASON'));
-    if (loading) host.appendChild(el('div', 'busy', 'LOOKING FOR YOUR SAVED SEASON...'));
-    else {
-      host.appendChild(
-        el('p', 'small', 'PICK A TEAM AND PLAY ' + WEEKS + ' GAMES. THE TOP FOUR MEET IN THE PLAYOFFS.')
-      );
-      host.appendChild(button('big', 'START A SEASON', () => chooseTeams('season')));
-      if (history.length) host.appendChild(button('', 'HISTORY', () => go('history')));
-    }
-    host.appendChild(button('', 'MAIN MENU', () => showTitle('home')));
-  } else if (page === 'stats') {
-    host.appendChild(el('h2', '', 'SEASON ' + s.number + ' STATS'));
-    statTables(host, s);
-  } else if (page === 'leaders') {
-    host.appendChild(el('h2', '', 'SEASON ' + s.number + ' LEADERS'));
-    leaders(host, s);
-  } else if (page === 'log') gameLog(host, s);
-  else if (page === 'awards') awardsPage(host, s, standings(s));
-  else if (page === 'confirm') {
-    const r = standings(s).find(x => x.team === s.team);
-    host.append(
-      el('h2', '', 'ERASE THIS SEASON?'),
-      el('div', 'champ', name(s.team) + ', ' + weekName(s) + ', ' + r.w + '-' + r.l),
-      el('p', 'small', 'ITS GAMES AND STATS ARE LOST. FINISHED SEASONS STAY IN YOUR HISTORY.'),
-      button('danger', 'ERASE AND START NEW', () => chooseTeams('season')),
-      button('big', 'KEEP MY SEASON', back)
-    );
-  } else hub(host, s);
+  host.classList.toggle('wide', page ? !!page.wide : !!f && !f.season);
+  if (page) {
+    host.appendChild(button('back', '< BACK', back));
+    if (page.title) host.appendChild(el('h2', '', 'YEAR ' + f.year + ' ' + page.title));
+    page.draw(host, f);
+  } else if (!f) welcome(host);
+  else if (f.season) hub(host, f.season);
+  else office(host, f);
 }
 
-function openSeason() {
+function openFranchise() {
   showTitle('season');
   if (!busy) {
     view = { page: 'hub' };
@@ -388,17 +402,17 @@ function openSeason() {
 }
 
 export function seasonBack() {
-  if (busy) return;
+  if (busy || screenEl.classList.contains('roster')) return;
   if ($('title').dataset.view !== 'season') return;
   if (view.page === 'hub') showTitle('home');
   else back();
 }
 
 export function initSeason() {
-  setSeasonPick(begin);
+  setClubPick(begin);
   G.season = { record, open: backFromGame };
-  $('seasonBtn').addEventListener('click', openSeason);
-  loadSeason(() => {
+  $('seasonBtn').addEventListener('click', openFranchise);
+  loadFranchise(() => {
     if ($('title').dataset.view === 'season' && !busy) render();
   });
 }

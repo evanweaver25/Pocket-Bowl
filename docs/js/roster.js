@@ -214,9 +214,11 @@ for (const id in TEAMS) TEAMS[id].id = id;
 
 /* The two teams in the current game. 'home' is the one the player runs and 'away' the computer's, whichever clubs they are. */
 export const ROSTER = { home: TEAMS.bears, away: TEAMS.wolves };
-export function setTeams(mine, theirs) {
-  ROSTER.home = TEAMS[mine];
-  ROSTER.away = TEAMS[theirs];
+export let CLUBS = TEAMS; // the league they come from: today's teams, or a franchise's (franchise.js)
+export function setTeams(mine, theirs, clubs = TEAMS) {
+  CLUBS = clubs;
+  ROSTER.home = clubs[mine];
+  ROSTER.away = clubs[theirs];
 }
 
 /* The five skill players for a formation (pos lists the position at each spot). A starter keeps his own spot when it still calls for his position; any other spot takes the next man at that position. */
@@ -231,10 +233,7 @@ export function personnel(team, pos) {
 }
 
 // every player on a team's books, backups too
-export const everyone = team => {
-  const t = TEAMS[team];
-  return [t.qb, ...t.skill, ...t.bench, ...t.ol, t.k, ...t.def];
-};
+export const everyone = t => [t.qb, ...t.skill, ...t.bench, ...t.ol, t.k, ...t.def];
 
 // the coach of the team playing on a side
 export const coachOf = side => COACHES[ROSTER[side].coach];

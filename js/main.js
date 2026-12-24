@@ -14,7 +14,7 @@ import { rollPlay, setupPlay, initTeBlock } from './setup.js';
 import { updateLive, updateRoam } from './sim.js';
 import { updateCamera } from './camera.js';
 import { ST } from './stats.js';
-import { initSeason } from './season-ui.js';
+import { franchiseTeams, initSeason } from './season-ui.js';
 import { initReport } from './report.js';
 import { initRoster } from './roster-ui.js';
 import { initAmbience, tickAmbience } from './ambience.js';
@@ -129,7 +129,10 @@ function boot(d) {
   initSeason();
   initReport();
   newRules();
-  if (d && d.teams && d.teams.every(id => TEAMS[id])) setTeams(...d.teams);
+  if (d && d.teams && d.teams.every(id => TEAMS[id])) {
+    if (d.fixture) franchiseTeams(...d.teams);
+    else setTeams(...d.teams);
+  }
   if (d && d.started) {
     G.home = d.home | 0;
     G.away = d.away | 0;

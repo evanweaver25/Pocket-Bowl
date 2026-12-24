@@ -1,9 +1,9 @@
-/* The season's stats screens: every team's players, the league leaders and one player's game log. They read a `book`, which
-   is a season in progress or a finished one from the history. */
+/* The season's stats screens: every team's players, the league leaders and one player's games and years. They read a `book`,
+   which is a season (season.js), and the franchise's clubs. */
 import { lockPct } from './awards.js';
 import { $, el } from './constants.js';
 import { overall } from './overall.js';
-import { everyone, TEAMS } from './roster.js';
+import { TEAMS, everyone } from './roster.js';
 import { FINAL, inPlayoffs, isDone, opponent, plays, roundOf } from './season.js';
 import { button, go, name, render, view } from './season-ui.js';
 import { row } from './stats.js';
@@ -13,32 +13,21 @@ let statTab = 0,
   perGame = false,
   playoffs = false; // showing the playoffs' stats, not the regular season's
 
-/* What the screens need to know, the same for a season in progress and a finished one. The regular season and the playoffs
-   are two sets of totals, and `post` says which is showing. */
+/* What the screens need to know. The regular season and the playoffs are two sets of totals, and `post` says which is showing. */
 function open(book) {
-  const past = !!book.standings, // a finished season is kept as a summary
-    choose = past || !!book.seeds, // have the playoffs begun?
+  const choose = !!book.seeds, // have the playoffs begun?
     post = choose && playoffs;
-  const count = (games, team) => games.filter(g => isDone(g) && plays(g, team)).length;
   return {
     team: book.team,
     stats: post ? book.post : book.stats,
     choose,
     post,
-    logs: (!past && book.logs) || null,
-    // a summary keeps its playoff games, and plays the regular season out in full
-    games(team) {
-      if (past) return post ? count(book.playoffs, team) : book.weeks;
-      return count(
-        book.games.filter(g => inPlayoffs(book, g) === post),
-        team
-      );
-    }
+    games: team => book.games.filter(g => isDone(g) && plays(g, team) && inPlayoffs(book, g) === post).length
   };
 }
 
 const n = (s, k) => s[k] || 0;
-const defends = (p, team) => TEAMS[team].def.includes(p); // `int` is thrown by a quarterback and caught by a defender
+const defends = p => ['DL', 'LB', 'CB', 'S'].includes(p.pos); // `int` is thrown by a quarterback and caught by a defender
 /* Each table: who is listed, and its columns as [heading, value, is it a count that PER GAME divides]. */
 const TABLES = [
   {
@@ -173,17 +162,17 @@ const WIDTH = {
 }; // or 9.4
 const gridOf = cols => cols.map(c => (WIDTH[c[0]] || 9.4) + 'cqh').join(' ');
 
-/* A row that opens a player's game log, where there are logs. */
-function playerRow(b, p, team, cls, grid, cells) {
-  if (!b.logs) return row(cls, grid, cells);
-  const r = button('srow ' + cls, undefined, () => go('log', { player: p, team, past: view.past }));
+/* A row that opens a player's page, at his games. */
+function playerRow(p, cls, grid, cells) {
+  if (p.standIn) return row(cls, grid, cells);
+  const r = button('srow ' + cls, undefined, () => go('player', { id: p.id, tab: 'stats' }));
   r.style.gridTemplateColumns = grid;
   for (const c of cells) r.appendChild(el('span', '', c));
   return r;
 }
 
 /* One team's players, with the other teams a tap away. */
-export function statTables(host, book) {
+export function statTables(host, book, clubs) {
   const b = open(book),
     team = view.team || b.team,
     games = b.games(team);
@@ -204,11 +193,7 @@ export function statTables(host, book) {
       i => (statTab = i)
     ),
     amounts(),
-    el(
-      'p',
-      'small',
-      name(team) + ', ' + games + (games === 1 ? ' GAME' : ' GAMES') + (b.logs ? '. TAP A PLAYER FOR HIS GAMES.' : '')
-    )
+    el('p', 'small', name(team) + ', ' + games + (games === 1 ? ' GAME' : ' GAMES') + '. TAP A PLAYER FOR HIS GAMES.')
   );
 
   if (b.post && !games) {
@@ -220,15 +205,15 @@ export function statTables(host, book) {
     grid = '1fr 6.2cqh ' + gridOf(cols),
     box = el('div', 'sbox stat');
   box.appendChild(row('h', grid, ['PLAYER', 'OVR', ...cols.map(c => c[0])]));
-  const listed = everyone(team)
-    .filter(p => t.who(p, team))
+  const listed = everyone(clubs[team])
+    .filter(p => t.who(p))
     .map(p => ({ p, s: b.stats[p.id] || {} }))
     .sort((x, y) => t.sort(y.s) - t.sort(x.s));
   for (const { p, s } of listed) {
     const cells = cols.map(([, value, count]) =>
       perGame && count === true ? per(value(s, games), games) : value(s, games, perGame, p)
     );
-    const line = playerRow(b, p, team, 'o', grid, [p.name, overall(p), ...cells]);
+    const line = playerRow(p, 'o', grid, [p.name, overall(p), ...cells]);
     line.dataset.id = p.id;
     box.appendChild(line);
   }
@@ -253,24 +238,20 @@ const LEADERS = [
 const SHOWN = 5;
 
 /* The best five in the league at each thing. Per game divides by the games his team has played. */
-export function leaders(host, book) {
+export function leaders(host, book, clubs) {
   const b = open(book);
   halves(host, b);
   host.append(
     amounts(),
-    el(
-      'p',
-      'small',
-      (b.post ? 'PLAYOFFS ONLY.' : 'REGULAR SEASON ONLY.') + (b.logs ? ' TAP A PLAYER FOR HIS GAMES.' : '')
-    )
+    el('p', 'small', (b.post ? 'PLAYOFFS ONLY.' : 'REGULAR SEASON ONLY.') + ' TAP A PLAYER FOR HIS GAMES.')
   );
-  const all = IDS.flatMap(team => everyone(team).map(p => ({ p, team, s: b.stats[p.id] || {} }))),
+  const all = IDS.flatMap(team => everyone(clubs[team]).map(p => ({ p, team, s: b.stats[p.id] || {} }))),
     grid = '5cqh 1fr 18cqh 14cqh';
   for (const [title, key, who] of LEADERS) {
     const box = el('div', 'sbox stat lead5'),
       worth = x => (perGame ? n(x.s, key) / (b.games(x.team) || 1) : n(x.s, key)),
       best = all
-        .filter(x => n(x.s, key) > 0 && (!who || who(x.p, x.team)))
+        .filter(x => n(x.s, key) > 0 && (!who || who(x.p)))
         .sort((x, y) => worth(y) - worth(x))
         .slice(0, SHOWN);
     box.dataset.key = key;
@@ -278,7 +259,7 @@ export function leaders(host, book) {
     if (!best.length) box.appendChild(el('p', 'small', 'NONE YET.'));
     best.forEach((x, i) =>
       box.appendChild(
-        playerRow(b, x.p, x.team, 'o' + (x.team === b.team ? ' mine' : ''), grid, [
+        playerRow(x.p, 'o' + (x.team === b.team ? ' mine' : ''), grid, [
           i + 1,
           x.p.first[0] + '. ' + x.p.name,
           name(x.team),
@@ -290,47 +271,66 @@ export function leaders(host, book) {
   }
 }
 
-/* One player, game by game: the regular season, then the playoffs, each with its own totals. */
-export function gameLog(host, book) {
-  const { player: p, team } = view,
-    fits = TABLES.map((t, i) => [i, t.tab]).filter(([i]) => TABLES[i].who(p, team)),
-    tab = fits.some(([i]) => i === statTab) ? statTab : fits[0][0],
-    cols = TABLES[tab].cols.filter(c => c[2] !== 'total'),
-    grid = '6cqh 1fr ' + gridOf(cols);
-  host.append(
-    el('h2', '', '#' + p.no + ' ' + p.first + ' ' + p.name),
-    el('p', 'small', name(team) + ' ' + p.pos + ', OVR ' + overall(p)),
-    choices('', fits, tab, i => (statTab = i))
-  );
-  for (const [title, post, totals] of [
-    ['REGULAR SEASON', false, book.stats],
-    ['PLAYOFFS', true, book.post]
-  ]) {
-    const games = book.games.filter(g => isDone(g) && plays(g, team) && inPlayoffs(book, g) === post),
-      total = totals[p.id] || {},
-      box = el('div', 'sbox stat log');
-    if (post && !games.length) continue;
-    box.appendChild(el('h3', '', title));
-    if (!games.length) box.appendChild(el('p', 'small', 'NO GAMES YET.'));
-    else {
-      box.appendChild(row('h', grid, ['WK', 'VS', ...cols.map(c => c[0])]));
-      for (const g of games) {
-        const s = book.logs[g.id][p.id] || {};
-        box.appendChild(
-          row('o', grid, [
-            post ? (roundOf(book, g.week) === FINAL ? 'F' : 'SF') : g.week,
-            name(opponent(g, team)),
-            ...cols.map(([, value]) => value(s, 1, false, p))
-          ])
-        );
-      }
-      const each = ([, value, count]) =>
-        count === true ? per(value(total, games.length), games.length) : value(total, games.length, true, p);
-      box.append(
-        row('o mine', grid, ['', 'TOTAL', ...cols.map(([, value]) => value(total, games.length, false, p))]),
-        row('o', grid, ['', 'PER GAME', ...cols.map(each)])
+/* A table of one player's stats: a line for each entry of `list`, { cells, stats, games, each, mine }. */
+function lines(title, heads, widths, cols, list) {
+  const box = el('div', 'sbox stat log'),
+    grid = widths + ' ' + gridOf(cols);
+  box.append(el('h3', '', title), row('h', grid, [...heads, ...cols.map(c => c[0])]));
+  for (const { cells, p, stats, games, each, mine } of list)
+    box.appendChild(
+      row('o' + (mine ? ' mine' : ''), grid, [
+        ...cells,
+        ...cols.map(([, value, count]) =>
+          each && count === true ? per(value(stats, games), games) : value(stats, games, each, p)
+        )
+      ])
+    );
+  return box;
+}
+
+/* One player: this year game by game with totals, and each year before it as totals and per game. */
+export function playerStats(host, p, book) {
+  const fits = TABLES.map((t, i) => [i, t.tab]).filter(([i]) => TABLES[i].who(p));
+  if (!fits.length) {
+    host.appendChild(el('p', 'small', 'NO STATS ARE KEPT FOR OFFENSIVE LINEMEN.'));
+    return;
+  }
+  const tab = fits.some(([i]) => i === statTab) ? statTab : fits[0][0],
+    cols = TABLES[tab].cols.filter(c => c[2] !== 'total');
+  if (fits.length > 1) host.appendChild(choices('', fits, tab, i => (statTab = i)));
+  const both = (name, stats, games, mine) => [
+    { cells: [name, 'TOTAL'], p, stats, games, mine },
+    { cells: ['', 'PER GAME'], p, stats, games, each: true }
+  ];
+  if (book && p.team)
+    for (const [title, post, totals] of [
+      ['YEAR ' + book.number + ' REGULAR SEASON', false, book.stats],
+      ['YEAR ' + book.number + ' PLAYOFFS', true, book.post]
+    ]) {
+      const games = book.games.filter(g => isDone(g) && plays(g, p.team) && inPlayoffs(book, g) === post);
+      if (!games.length) continue;
+      host.appendChild(
+        lines(title, ['WK', 'VS'], '6cqh 1fr', cols, [
+          ...games.map(g => ({
+            cells: [post ? (roundOf(book, g.week) === FINAL ? 'F' : 'SF') : g.week, TEAMS[opponent(g, p.team)].name],
+            p,
+            stats: book.logs[g.id][p.id] || {},
+            games: 1
+          })),
+          ...both('', totals[p.id] || {}, games.length, true)
+        ])
       );
     }
-    host.appendChild(box);
-  }
+  const past = p.past.filter(y => !book || y.year !== book.number);
+  if (past.length)
+    host.appendChild(
+      lines(
+        'PAST YEARS',
+        ['YR', ''],
+        '6cqh 1fr',
+        cols,
+        [...past].reverse().flatMap(y => both(y.year, y.stats, y.games))
+      )
+    );
+  if (host.lastElementChild.className !== 'sbox stat log') host.appendChild(el('p', 'small', 'NO GAMES YET.'));
 }

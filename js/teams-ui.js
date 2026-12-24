@@ -63,10 +63,10 @@ function build() {
   });
 }
 
-let onSeasonPick = () => {}; // told which club was picked for a new season
-export const setSeasonPick = f => (onSeasonPick = f);
+let onClubPick = () => {}; // told which club was picked for a new franchise
+export const setClubPick = f => (onClubPick = f);
 
-/* Open the picker for a game, a test scenario or a new season. */
+/* Open the picker for a game, a test scenario or a new franchise. */
 export function chooseTeams(only) {
   mode = only;
   mine = null;
@@ -76,8 +76,8 @@ export function chooseTeams(only) {
 
 export function pickTeam(id) {
   if (!TEAMS[id] || id === mine) return;
-  if (mode === 'season') {
-    onSeasonPick(id); // a season needs only your own club
+  if (mode === 'franchise') {
+    onClubPick(id); // it needs only your own club
     return;
   }
   if (!mine) {
@@ -94,7 +94,7 @@ export function teamsBack() {
   if (mine) {
     mine = null;
     build();
-  } else showTitle(mode === 'season' || mode === 'both' ? 'home' : 'tests');
+  } else showTitle(mode === 'franchise' || mode === 'both' ? 'home' : 'tests');
 }
 
 export function initTeams() {

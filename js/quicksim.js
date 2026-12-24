@@ -3,6 +3,7 @@
 import { nextPlay, snap, startGame } from './game.js';
 import { updateKick } from './kicking.js';
 import { updateDownBall } from './passing.js';
+import { setTeams } from './roster.js';
 import { updateLive } from './sim.js';
 import { G } from './state.js';
 import { setMode } from './ui.js';
@@ -33,13 +34,14 @@ const breathe = () =>
     c.port2.postMessage(0);
   });
 
-/* Resolves to { home, away, ot, stats }. */
-export async function quickGame(home, away) {
+/* Two clubs by id, of today's league or of `clubs`. Resolves to { home, away, ot, stats }. */
+export async function quickGame(home, away, clubs) {
   G.sim = true;
   G.auto = true;
   G.resume = null; // a paused game cannot survive: the simulation uses the same field
   try {
-    startGame('both', home, away);
+    setTeams(home, away, clubs);
+    startGame('both');
     let frames = 0,
       since = performance.now();
     while (!G.ended) {

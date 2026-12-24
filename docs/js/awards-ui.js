@@ -1,9 +1,8 @@
 /* The season's awards screen (awards.js decides them). */
-import { everyone } from './roster.js';
-import { awards, lockPct, LOCK_MIN, LOCK_POINTS } from './awards.js';
+import { lockPct, LOCK_MIN, LOCK_POINTS } from './awards.js';
 import { el } from './constants.js';
+import { seasonAwards } from './franchise.js';
 import { name } from './season-ui.js';
-import { IDS } from './teams-ui.js';
 
 /* The numbers behind a score, short. */
 function line({ p, s }) {
@@ -15,10 +14,8 @@ function line({ p, s }) {
   return v('tkl') + ' TKL, ' + v('sck') + ' SK, ' + v('int') + ' INT, ' + v('brk') + ' PBU' + lock;
 }
 
-export function awardsPage(host, book, rows) {
-  const players = IDS.flatMap(team => everyone(team).map(p => ({ ...p, team }))),
-    records = Object.fromEntries(rows.map(r => [r.team, r])),
-    won = awards(players, book.stats, records);
+export function awardsPage(host, book, clubs) {
+  const { records, won } = seasonAwards(book, clubs);
   const list = (title, entries, label) => {
     const box = el('div', 'sbox stat lead5');
     box.appendChild(el('h3', '', title));
@@ -33,7 +30,7 @@ export function awardsPage(host, book, rows) {
     });
     host.appendChild(box);
   };
-  host.appendChild(el('h2', '', 'SEASON ' + book.number + ' AWARDS'));
+  host.appendChild(el('h2', '', 'YEAR ' + book.number + ' AWARDS'));
   list('MOST VALUABLE PLAYER', won.mvp, (x, i) => (i ? i + 1 + '.' : 'MVP'));
   list('DEFENSIVE MVP', won.dmvp, (x, i) => (i ? i + 1 + '.' : 'DMVP'));
   list('ALL-PRO TEAM', won.allPro, x => x.p.pos);

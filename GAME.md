@@ -13,8 +13,10 @@ Five formations, handoffs, quarterback runs and scrambles, passes, play action, 
 quarters, three timeouts a half and overtime; fumbles, interceptions and stamina; a chip-tune crowd and music. There are eight
 teams, each with its own coach: pick yours and the computer's, then play both offense and defense, calling your own defense.
 
-Season mode: pick a team and play sixteen weeks, then the top four meet in the playoffs. Every other game is simulated with the
-real game engine. The season is saved after each game, with every team's stats (regular season and playoffs apart), league leaders, game logs and a record of finished seasons.
+Franchise mode: pick a team, cut it down to a $200M salary cap, take turns signing free agents, set the depth chart, then play
+sixteen weeks and the playoffs. Every other game is simulated with the real game engine. Everyone has an age, a potential and a
+contract, and a page with his ratings, awards, game log and past years. One franchise is saved, after every move and every game.
+Later years (aging, development, retirements and a draft) are still to come.
 
 The defensive alignment shown on the left, and the test scenarios behind the TEST button on the title screen, are for testing.
 
@@ -52,11 +54,14 @@ The defensive alignment shown on the left, and the test scenarios behind the TES
 | `js/popfx.js` | Each pop-up word's motion and effect, in gold or red |
 | `js/report.js` | The halftime and final screens: score by quarter and the top players |
 | `js/season.js` | Season rules: schedule, standings and tie-breaks, playoffs, adding up stats. No drawing or saving |
-| `js/season-ui.js`, `js/season-store.js` | The season screens; saving the season and the record of past ones |
+| `js/franchise.js` | Franchise rules: contracts, the cap, cuts, free agency, the computer's teams, the depth chart. No drawing or saving |
+| `js/people.js` | Ages, potential and made-up new players |
+| `js/season-ui.js`, `js/franchise-store.js` | The franchise's season screen and moving between its screens; saving it |
+| `js/office-ui.js`, `js/player-ui.js` | The offseason, payroll, cuts, free agents and depth chart; a player's page |
 | `js/simdrive.js` | SIM DEFENSE: playing out their drive without controlling it |
 | `js/coverage.js` | Lockdown coverage: who was on each receiver, and whether he was seen as covered |
 | `js/awards.js`, `js/awards-ui.js` | MVP, DMVP and All-Pro: the scoring, and the screen |
-| `js/season-stats.js` | The season's stats screens: any team's players, league leaders, a player's game log |
+| `js/season-stats.js` | The season's stats screens: any team's players, league leaders, a player's games and years |
 | `js/camera.js` | What part of the field is in the picture: closing in after the snap, backing off to show what the player needs |
 | `js/quicksim.js` | Plays a whole game between two computers without drawing it |
 | `js/store.js` | Keeping things between visits: the browser's own storage, and the viewer's private saved data where there is some |
