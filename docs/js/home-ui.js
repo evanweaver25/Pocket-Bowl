@@ -2,7 +2,8 @@
 import { el } from './constants.js';
 import { clubs } from './franchise.js';
 import { savedWhere } from './franchise-store.js';
-import { banner, navRow, pop, top } from './office-ui.js';
+import { pop } from './deal-ui.js';
+import { banner, navRow, top } from './office-ui.js';
 import { box, cells, kit, rated } from './parts-ui.js';
 import {
   finish,

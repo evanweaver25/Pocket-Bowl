@@ -11,7 +11,7 @@ import { ROSTER, other } from './roster.js';
 import { kicked } from './stats.js';
 import { beep, sfx } from './sound.js';
 import { setupPunt, startPuntPlay, updatePuntRush } from './punt.js';
-import { afterKickTag, showResult } from './game.js';
+import { afterKickTag, showResult } from './play-end.js';
 import { lineOf } from './setup.js';
 import { G, ball, userOff, world } from './state.js';
 import { tonight } from './traits.js';

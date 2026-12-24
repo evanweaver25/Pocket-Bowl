@@ -1,5 +1,6 @@
 /* The franchise screens, a view of the title screen: which one is up, the season's own page and the playing and simulating
-   of its games. Home, league and menu are in home-ui.js, the offseason and the team in office-ui.js, a player in player-ui.js,
+   of its games. Home, league and menu are in home-ui.js, the offseason in office-ui.js, the team in squad-ui.js,
+   signings and the draft in signing-ui.js, the pop-up in deal-ui.js, a player in player-ui.js,
    the stats in season-stats.js; the rules are in franchise.js and season.js, and the keeping of it in franchise-store.js. */
 import { awardsPage } from './awards-ui.js';
 import { $, btn, el, screenEl } from './constants.js';
@@ -8,7 +9,10 @@ import { closeYear, clubs, newFranchise, nextOffseason } from './franchise.js';
 import { franchise, loadFranchise, loading, saveFranchise } from './franchise-store.js';
 import { resumeGame, startGame } from './game.js';
 import { leaguePage, morePage, seasonHome } from './home-ui.js';
-import { changesPage, draftPage, drawPop, marketPage, offHome, picksPage, teamPage } from './office-ui.js';
+import { drawPop } from './deal-ui.js';
+import { offHome } from './office-ui.js';
+import { changesPage, draftPage, marketPage, picksPage } from './signing-ui.js';
+import { teamPage } from './squad-ui.js';
 import { playerPage } from './player-ui.js';
 import { quickGame } from './quicksim.js';
 import { ROSTER, TEAMS, setTeams } from './roster.js';

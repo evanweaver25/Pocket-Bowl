@@ -1,6 +1,6 @@
 /* The computer's offense: it calls the plays, reads the field as the quarterback and runs with the ball. */
 import { $, CX, PPY, START_Y, TOP_GOAL, W, airTime, clamp, gauss } from './constants.js';
-import { afterKickTag, showResult } from './game.js';
+import { afterKickTag, showResult } from './play-end.js';
 import { doDive, doSidestep, mvg, doStiffArm } from './moves.js';
 import { hurried, launch, scatter } from './passing.js';
 import { offCall, playAction } from './coaches.js';

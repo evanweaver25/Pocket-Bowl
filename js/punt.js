@@ -7,7 +7,7 @@ import { $, CX, OB, OWN_GOAL, PAD, PPY, START_Y, TOP_GOAL, W, WORLD_H, clamp, ne
 import { engage, keepBlock, stepTo } from './blocking.js';
 import { getInput } from './input.js';
 import { K } from './kicking.js';
-import { showResult } from './game.js';
+import { showResult } from './play-end.js';
 import { resetMoves } from './moves.js';
 import { stat } from './stats.js';
 import { flyBall } from './passing.js';

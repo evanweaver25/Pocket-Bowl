@@ -64,3 +64,26 @@ export function payYears(f, pay) {
     cells('', cols, pay.map(money))
   );
 }
+
+/* A line of the one table for players: his position on the left, his name, then the columns. */
+export const slot = (text, cls = '') => el('span', 'slot ' + cls, text),
+  tableRow = (cls, place, nm, vals) => box('tr2 ' + cls, place, nm, ...vals.map(v => box('c', v))),
+  nameOf = (p, no) =>
+    box(
+      'nm',
+      button('link', short(p), () => go('player', { id: p.id })),
+      badge(traitOf(p)) || '',
+      no ? el('em', 'num', no) : ''
+    );
+export const LONG = {
+  QB: 'QUARTERBACK',
+  RB: 'RUNNING BACKS',
+  WR: 'WIDE RECEIVERS',
+  TE: 'TIGHT ENDS',
+  OL: 'OFFENSIVE LINE',
+  K: 'KICKER',
+  DL: 'DEFENSIVE LINE',
+  LB: 'LINEBACKERS',
+  CB: 'CORNERBACKS',
+  S: 'SAFETIES'
+};

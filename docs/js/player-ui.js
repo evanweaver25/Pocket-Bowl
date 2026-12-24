@@ -10,7 +10,8 @@ import { ratingsOf } from './roster-ui.js';
 import { button, go, name, view } from './season-ui.js';
 import { playerStats } from './season-stats.js';
 import { LONGEST } from './stats.js';
-import { pop, quick, top } from './office-ui.js';
+import { pop, quick } from './deal-ui.js';
+import { top } from './office-ui.js';
 import { box, cells, payYears, rated, tabs } from './parts-ui.js';
 import { traitOf } from './traits.js';
 

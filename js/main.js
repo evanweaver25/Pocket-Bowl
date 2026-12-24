@@ -2,7 +2,8 @@
 import { ROSTER, TEAMS, setTeams } from './roster.js';
 import { initTeams } from './teams-ui.js';
 import { $, DEAD_AUTO, aimEl, el, screenEl } from './constants.js';
-import { QUARTER, keepsTime, nextPlay, showBanner, snap, startTwo } from './game.js';
+import { QUARTER, keepsTime, nextPlay, snap, startTwo } from './game.js';
+import { showBanner } from './play-end.js';
 import { updateDownBall } from './passing.js';
 import { initInput } from './input.js';
 import { K, updateKick } from './kicking.js';

@@ -39,7 +39,7 @@ export const GROUPS = {
   CB: { places: 4, start: 2, pay: [140, 70, 20] },
   S: { places: 2, start: 2, pay: [100, 50, 15] }
 };
-const NAMES = Object.keys(GROUPS);
+export const NAMES = Object.keys(GROUPS);
 
 /* ---------- contracts ---------- */
 
@@ -554,4 +554,20 @@ export function closeYear(f) {
           Object.keys(prizes).filter(k => prizes[k].some(x => x.p.id === p.id))
         )
       );
+}
+
+/* Your team by position: its players, the average of the starters (an empty spot counts as its stand-in, 50), and whether
+   that is among the three worst of the eight teams or a starter is missing. */
+export function needs(f) {
+  const mean = (team, g) => {
+    const v = at(f, team, g).slice(0, GROUPS[g].start).map(overall);
+    while (v.length < GROUPS[g].start) v.push(50);
+    return v.reduce((a, b) => a + b) / v.length;
+  };
+  return NAMES.map(g => {
+    const avg = mean(f.team, g),
+      men = at(f, f.team, g).slice(0, GROUPS[g].places),
+      better = Object.keys(TEAMS).filter(t => t !== f.team && mean(t, g) > avg).length;
+    return { g, avg: Math.round(avg), men, need: better >= 5 || men.length < GROUPS[g].start };
+  });
 }

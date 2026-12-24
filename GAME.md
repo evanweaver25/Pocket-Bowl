@@ -32,7 +32,8 @@ The defensive alignment shown on the left, and the test scenarios behind the TES
 | `js/main.js` | Frame loop, boot, reload while open |
 | `js/state.js` | Shared state: `G` (score, down, mode), `world` (qb, receivers, line, defense), `ball`, live input |
 | `js/constants.js` | Field size, helpers (`clamp`, `nearest`, `$`, `el`), canvas and DOM handles |
-| `js/game.js` | Rules of play flow: snap, end of play, downs, quarters, the try after a touchdown, next play |
+| `js/game.js` | Rules of play flow: starting a game, snap, quarters and the clock, the try after a touchdown, next play |
+| `js/play-end.js` | How a play can end: touchdowns, turnovers, tackles, downs, the stats they earn and the banner |
 | `js/rules.js` | Timeouts and the running clock, when to go for two, how overtime is decided |
 | `js/overall.js` | A player's overall rating (OVR) by position, and a team's: the average of its starters |
 | `js/roster.js` | Players, their permanent IDs and ratings (SPD STR ACC CTH BLK TKL COV BSK JUK AWR PRS STA) |
@@ -67,7 +68,8 @@ The defensive alignment shown on the left, and the test scenarios behind the TES
 | `js/people.js` | Ages, potential, growing and fading, and made-up new players |
 | `js/season-ui.js`, `js/franchise-store.js` | Moving between the franchise's screens, playing and simulating its games; saving it |
 | `js/home-ui.js` | The franchise between games: its home screen, the league and the menu |
-| `js/office-ui.js`, `js/player-ui.js` | The offseason's steps, ratings with the depth chart, contracts, free agents and the draft, and the pop-up that settles them; a player's page |
+| `js/office-ui.js`, `js/squad-ui.js` | The top of every franchise page and the offseason's steps; ratings with the depth chart, and contracts |
+| `js/signing-ui.js`, `js/deal-ui.js`, `js/player-ui.js` | Free agents and the draft; the pop-up that settles contracts, picks, cuts and hires; a player's page |
 | `js/parts-ui.js` | What those pages are built from: boxes, table rows, tabs, money |
 | `js/simdrive.js` | SIM DEFENSE: playing out their drive without controlling it |
 | `js/coverage.js` | Lockdown coverage: who was on each receiver, and whether he was seen as covered |

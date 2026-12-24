@@ -4,7 +4,7 @@ import { runBlocking, updateBlocking, updateCatchBlockers, updateRunBlockers } f
 import { updateLoose, updatePuntBall, updateReturnBlocks } from './punt.js';
 import { OB, PPY, TEMPO, TOP_GOAL, W, WORLD_H, clamp } from './constants.js';
 import { fakeHandoff, takeOff, updateDefense, seeHandoff } from './defense.js';
-import { endPlay } from './game.js';
+import { endPlay } from './play-end.js';
 import { aiOffense } from './ai.js';
 import { getInput } from './input.js';
 import { applyMove, processMoves } from './moves.js';

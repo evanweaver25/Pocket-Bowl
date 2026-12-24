@@ -2,7 +2,7 @@
 import { MEANT } from './coverage.js';
 import { KNOWS_WIND, LAB, RAIN, TOUGH, catchChance, drift, reachFor, traffic } from './lab.js';
 import { OB, W, WORLD_H, airTime, clamp, gauss, nearest, peakFor } from './constants.js';
-import { endPlay } from './game.js';
+import { endPlay } from './play-end.js';
 import { movesMode } from './moves.js';
 import {
   BAT,

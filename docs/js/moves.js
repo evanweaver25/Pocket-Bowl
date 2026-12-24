@@ -1,6 +1,6 @@
 /* Ball carrier moves: side step, stiff arm and dive. */
 import { PPY, TOP_GOAL, W, aimEl, clamp, nearest } from './constants.js';
-import { endPlay } from './game.js';
+import { endPlay } from './play-end.js';
 import { JUKE_COST, STIFF_COOL, STIFF_TIME, canStiff, missed, stiffCost } from './players.js';
 import { sfx } from './sound.js';
 import { say } from './ui.js';

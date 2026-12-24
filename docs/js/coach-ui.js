@@ -4,7 +4,8 @@ import { fit } from './coachfit.js';
 import { el } from './constants.js';
 import { clubs, coachOfClub, freeCoaches, mayHire } from './franchise.js';
 import { saveFranchise } from './franchise-store.js';
-import { pop, top } from './office-ui.js';
+import { pop } from './deal-ui.js';
+import { top } from './office-ui.js';
 import { cells, rated } from './parts-ui.js';
 import { button, go, view } from './season-ui.js';
 
