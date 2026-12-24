@@ -10,7 +10,7 @@ function line({ p, s }) {
   if (p.pos === 'QB') return v('pyd') + ' YD, ' + v('ptd') + ' TD, ' + v('int') + ' INT';
   if (p.pos === 'K') return v('fgm') + '/' + v('fga') + ' FG, ' + v('xpm') + ' XP';
   if (['RB', 'WR', 'TE'].includes(p.pos)) return v('rsyd') + v('ryd') + ' YD, ' + (v('rtd') + v('ctd')) + ' TD';
-  const lock = p.pos === 'CB' && s.cvr ? ', ' + lockPct(s) + '% LOCK' : '';
+  const lock = p.pos in LOCK_MIN && s.cvr ? ', ' + lockPct(s) + '% LOCK' : '';
   return v('tkl') + ' TKL, ' + v('sck') + ' SK, ' + v('int') + ' INT, ' + v('brk') + ' PBU' + lock;
 }
 
@@ -38,12 +38,14 @@ export function awardsPage(host, book, clubs) {
     el(
       'p',
       'small',
-      'REGULAR SEASON ONLY. MVP AND DMVP WEIGH TEAM WINS. LOCK IS THE SHARE OF COVERAGE SNAPS A CORNERBACK WAS SEEN AS ' +
-        'COVERED AND NOT THROWN AT; ABOVE AVERAGE EARNS ' +
+      'REGULAR SEASON ONLY. MVP AND DMVP WEIGH TEAM WINS. LOCK IS THE SHARE OF COVERAGE SNAPS A CORNERBACK OR SAFETY WAS ' +
+        'SEEN AS COVERED AND NOT THROWN AT; ABOVE AVERAGE FOR HIS POSITION EARNS ' +
         LOCK_POINTS +
         ' POINTS A SNAP, FROM ' +
-        LOCK_MIN +
-        ' SNAPS UP.'
+        LOCK_MIN.CB +
+        ' SNAPS UP FOR CORNERBACKS AND ' +
+        LOCK_MIN.S +
+        ' FOR SAFETIES.'
     )
   );
 }

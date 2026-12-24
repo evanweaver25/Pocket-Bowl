@@ -13,8 +13,8 @@ const tackleScore = s =>
   (s.tkl || 0) + (s.sck || 0) * 6 + (s.int || 0) * 8 + (s.brk || 0) * 3 + (s.ff || 0) * 5 + (s.fr || 0) * 3;
 const kickScore = s => (s.fgm || 0) * 4 - (s.fga || 0) + (s.xpm || 0) * 2 - (s.xpa || 0);
 
-export const LOCK_POINTS = 1.5, // for each locked snap above the average cornerback's share
-  LOCK_MIN = 150; // coverage snaps to qualify
+export const LOCK_POINTS = 1.5, // for each locked snap above the average share at his position
+  LOCK_MIN = { CB: 150, S: 65 }; // coverage snaps to qualify; a safety is in far fewer
 const QB_BOOST = 1.75; // quarterbacks' MVP scores, so that a great year can beat a great runner's
 const OFFENSE = ['QB', 'RB', 'WR', 'TE'],
   DEFENSE = ['DL', 'LB', 'CB', 'S'],
@@ -26,11 +26,17 @@ export const lockPct = s => (s.cvr ? Math.round((100 * (s.lck || 0)) / s.cvr) : 
 /* `players` are { id, pos, team, ... }, `stats` their totals by id, `records` { team: { w, l } }. */
 export function awards(players, stats, records) {
   const list = players.filter(p => stats[p.id]).map(p => ({ p, s: stats[p.id] }));
-  const corners = list.filter(x => x.p.pos === 'CB' && x.s.cvr >= LOCK_MIN),
-    share = corners.reduce((n, x) => n + (x.s.lck || 0), 0) / (corners.reduce((n, x) => n + x.s.cvr, 0) || 1);
+  // cornerbacks and safeties are each measured against their own, safeties being counted as locked far more often
+  const locked = {};
+  for (const [pos, min] of Object.entries(LOCK_MIN)) {
+    const men = list.filter(x => x.p.pos === pos && x.s.cvr >= min),
+      share = men.reduce((n, x) => n + (x.s.lck || 0), 0) / (men.reduce((n, x) => n + x.s.cvr, 0) || 1);
+    locked[pos] = { men, share };
+  }
   for (const x of list) {
     const pos = x.p.pos;
-    x.bonus = corners.includes(x) ? Math.max(0, (x.s.lck || 0) - share * x.s.cvr) * LOCK_POINTS : 0;
+    const l = locked[pos];
+    x.bonus = l?.men.includes(x) ? Math.max(0, (x.s.lck || 0) - l.share * x.s.cvr) * LOCK_POINTS : 0;
     x.points = OFFENSE.includes(pos) ? offenseScore(x.s) : pos === 'K' ? kickScore(x.s) : tackleScore(x.s) + x.bonus;
   }
   // how far above the other starters in his role, in standard deviations, then what his team won

@@ -8,6 +8,7 @@ import {
   GROUPS,
   ROUNDS,
   at,
+  clubs,
   coachOfClub,
   cut,
   cutBill,
@@ -28,8 +29,9 @@ import {
   worth
 } from './franchise.js';
 import { overall, tier } from './overall.js';
+import { ratingsList } from './roster-ui.js';
 import { LINEMEN, grade, groupOf } from './people.js';
-import { back, button, changed, footer, go, name, showRoster, view } from './season-ui.js';
+import { back, button, changed, footer, go, name, view } from './season-ui.js';
 
 export const money = v => '$' + v / 10 + 'M';
 export const owed = p => (cutBill(p) ? 'YOU OWE ' + money(cutBill(p)) + '.' : 'YOU OWE NOTHING.');
@@ -220,10 +222,7 @@ export function office(host, f) {
       past.appendChild(cells('', cols, [y.year, name(y.champion), y.w + '-' + y.l, y.finish]));
     host.appendChild(past);
   }
-  footer(host, [
-    ['MY TEAM', () => go('pay')],
-    ['ROSTERS', () => showRoster(f.team)]
-  ]);
+  footer(host, [['MY TEAM', () => go('pay')]]);
 }
 
 /* ---------- what the winter changed, and deals that ran out ---------- */
@@ -355,7 +354,50 @@ export function releasePage(host, f) {
 const emptyAt = (f, groups) =>
   groups.flatMap(g => Array(Math.max(0, GROUPS[g].places - f.depth[f.team][g].length)).fill(g));
 
+/* Your team as its contracts or its ratings; the ratings can be turned to any other team's. */
 export function payPage(host, f) {
+  const views = tabs(
+      [
+        [false, 'CONTRACTS'],
+        [true, 'RATINGS']
+      ],
+      !!view.ratings,
+      ratings => ({ ratings })
+    ),
+    sides = tabs(
+      [
+        [false, 'OFF'],
+        [true, 'DEF']
+      ],
+      !!view.def,
+      def => ({ def })
+    );
+  if (view.ratings) ratingsView(host, f, views, sides);
+  else payView(host, f, views, sides);
+}
+
+function ratingsView(host, f, views, sides) {
+  const head = el('div', 'bar'),
+    pick = el('select'),
+    team = view.team || f.team,
+    list = el('div', 'rview');
+  for (const id of Object.keys(clubs(f))) {
+    const o = el('option', '', name(id));
+    o.value = id;
+    pick.appendChild(o);
+  }
+  pick.value = team;
+  pick.setAttribute('aria-label', 'Team');
+  pick.addEventListener('change', () => {
+    view.team = pick.value;
+    changed();
+  });
+  list.append(...ratingsList(clubs(f)[team], !!view.def, p => go('player', { id: p.id })));
+  head.append(views, sides, pick);
+  host.append(head, list);
+}
+
+function payView(host, f, views, sides) {
   const groups = Object.keys(GROUPS).filter(g => OFFENSE.includes(g) !== !!view.def),
     open = f.phase !== 'season',
     cols = '1fr 9cqh 9cqh 10cqh 18cqh 13cqh 18cqh' + (open ? ' 20cqh 17cqh' : ''),
@@ -387,17 +429,7 @@ export function payPage(host, f) {
       ])
     );
   const head = el('div', 'bar');
-  head.append(
-    tabs(
-      [
-        [false, 'OFF'],
-        [true, 'DEF']
-      ],
-      !!view.def,
-      def => ({ def })
-    ),
-    capBar(f)
-  );
+  head.append(views, sides, capBar(f));
   host.append(head, list);
   if (empty.length)
     host.appendChild(el('p', 'small', 'EMPTY: ' + empty.join(', ') + '. A STAND-IN PLAYS THERE FOR $1M.'));

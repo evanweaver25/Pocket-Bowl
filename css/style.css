@@ -362,6 +362,8 @@ body{font-family:var(--pixel)}
 #rside{display:flex;margin-left:auto}
 #roster #rside button{min-width:calc(var(--u)*16)}
 #rbody{flex:1;min-height:0;overflow:auto;touch-action:pan-y;padding-bottom:calc(var(--u)*3)}
+.rview{--u:min(1cqh,.46cqw);text-align:center}
+#title #season select{font-family:var(--pixel);font-size:2.1cqh;padding:1.6cqh 2cqh;color:var(--chalk);background:#1d2735;border:.6cqh solid #3a4658;border-radius:0;margin-left:auto}
 .rkey{display:flex;justify-content:flex-end;gap:calc(var(--u)*3.6);font-size:calc(var(--u)*1.8);padding:calc(var(--u)*2) 0 calc(var(--u)*.6)}
 .rrow{display:grid;grid-template-columns:calc(var(--u)*10.8) minmax(0,1fr) calc(var(--u)*13.3) repeat(var(--n),calc(var(--u)*12.8));align-items:center;text-align:center;font-size:calc(var(--u)*3.1);padding:calc(var(--u)*2) 0}
 .rrow:nth-child(odd){background:#111826}

@@ -29,48 +29,49 @@ const KEY = ['UNDER 50', '50-65', '66-79', '80-89', '90+'];
 
 let clubs = TEAMS, // the league being looked at
   team = 'dragons',
-  defense = false,
-  onPlayer = null; // told which player was tapped, where there is more to see of him
+  defense = false;
 
 const rating = (v, cls = '') => el('span', cls + tier(v), v);
 
-const leaveFor = p => {
-  screenEl.classList.remove('roster');
-  onPlayer(p, team);
-};
-function row(p, cols) {
+/* A player's line; `tap` is told of a tap on him, where there is more to see of him. */
+function row(p, cols, tap) {
   const r = el('div', 'rrow'),
     name = el('span', 'nm', p.first + ' ' + p.name),
     type = archetype(p);
   r.dataset.name = p.name;
   name.appendChild(el('small', '', p.pos + (type ? ' · ' + type.name : '')));
-  if (onPlayer && !p.standIn) {
+  if (tap && !p.standIn) {
     r.classList.add('more');
     r.tabIndex = 0;
     r.setAttribute('role', 'button');
-    r.addEventListener('click', () => leaveFor(p));
-    r.addEventListener('keydown', e => e.code === 'Enter' && leaveFor(p));
+    r.addEventListener('click', () => tap(p));
+    r.addEventListener('keydown', e => e.code === 'Enter' && tap(p));
   }
   r.append(el('span', 'no', p.no), name, rating(overall(p), 'ovr '), ...cols.map(k => rating(p[k])));
   return r;
 }
 
-function group([title, positions, cols], players) {
+function group([title, positions, cols], players, tap) {
   const box = el('section'),
     head = el('div', 'rrow h');
   box.style.setProperty('--n', cols.length);
   head.append(...['NO', title, 'OVR', ...cols.map(k => k.toUpperCase())].map(t => el('span', '', t)));
-  box.append(head, ...players.filter(p => positions.includes(p.pos)).map(p => row(p, cols)));
+  box.append(head, ...players.filter(p => positions.includes(p.pos)).map(p => row(p, cols, tap)));
   return box;
 }
 
-function build() {
-  const host = $('rbody'),
-    key = el('div', 'rkey'),
-    players = everyone(clubs[team]);
+/* One club's ratings, offense or defense, under the color key. Also part of the franchise's MY TEAM page. */
+export function ratingsList(club, def, tap) {
+  const key = el('div', 'rkey'),
+    players = everyone(club);
   key.append(...KEY.map((text, i) => el('span', 'tier' + (i + 1), text)));
+  return [key, ...(def ? DEFENSE : OFFENSE).map(g => group(g, players, tap))];
+}
+
+function build() {
+  const host = $('rbody');
   host.textContent = '';
-  host.append(key, ...(defense ? DEFENSE : OFFENSE).map(g => group(g, players)));
+  host.append(...ratingsList(clubs[team], defense));
   host.scrollTop = 0;
   $('rteam').value = team;
   $('rname').textContent = TEAMS[team].name;
@@ -100,10 +101,9 @@ function showCoach(open) {
 }
 
 /* Today's teams, or those of a franchise, starting on one of them. */
-export function openRoster(id = ROSTER.home.id, league = TEAMS, tapped = null) {
+export function openRoster(id = ROSTER.home.id, league = TEAMS) {
   clubs = league;
   team = id;
-  onPlayer = tapped;
   screenEl.classList.add('roster');
   showCoach(false);
   build();

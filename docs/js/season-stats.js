@@ -80,7 +80,7 @@ const TABLES = [
       ['INT', s => n(s, 'int'), true],
       ['PBU', s => n(s, 'brk'), true],
       ['FF', s => n(s, 'ff'), true],
-      ['LOCK', (s, games, each, p) => (p.pos === 'CB' && s.cvr ? lockPct(s) + '%' : '-')] // cornerbacks only: it is not reliable for the rest
+      ['LOCK', (s, games, each, p) => (['CB', 'S'].includes(p.pos) && s.cvr ? lockPct(s) + '%' : '-')] // defensive backs only
     ],
     sort: s => n(s, 'tkl') + n(s, 'sck') + n(s, 'int') * 2 + n(s, 'brk')
   },
@@ -222,7 +222,7 @@ export function statTables(host, book, clubs) {
     el(
       'p',
       'small',
-      'PBU: PASSES BROKEN UP. BRK: TACKLES BROKEN ON RUNS. FF: FUMBLES FORCED. LOCK: SHARE OF COVERAGE SNAPS A CORNERBACK LOCKED HIS MAN DOWN.'
+      'PBU: PASSES BROKEN UP. BRK: TACKLES BROKEN ON RUNS. FF: FUMBLES FORCED. LOCK: SHARE OF COVERAGE SNAPS A CORNERBACK OR SAFETY LOCKED HIS MAN DOWN.'
     )
   );
 }
@@ -261,7 +261,7 @@ export function leaders(host, book, clubs) {
       box.appendChild(
         playerRow(x.p, 'o' + (x.team === b.team ? ' mine' : ''), grid, [
           i + 1,
-          x.p.first[0] + '. ' + x.p.name,
+          x.p.first[0] + '. ' + x.p.name + ' ' + x.p.pos,
           name(x.team),
           perGame ? worth(x).toFixed(1) : worth(x)
         ])

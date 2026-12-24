@@ -21,7 +21,6 @@ import {
 import { playerPage } from './player-ui.js';
 import { quickGame } from './quicksim.js';
 import { ROSTER, TEAMS, setTeams } from './roster.js';
-import { openRoster } from './roster-ui.js';
 import {
   FINAL,
   SEMIS,
@@ -65,7 +64,7 @@ export const button = (cls, text, onClick) => {
 };
 export const name = id => TEAMS[id].name;
 export function go(page, extra) {
-  trail.push({ ...view, y: $('title').scrollTop, roster: null });
+  trail.push({ ...view, y: $('title').scrollTop });
   view = { page, ...extra };
   render();
   $('title').scrollTop = 0;
@@ -74,7 +73,6 @@ export function back() {
   view = trail.pop() || { page: 'hub' };
   render();
   $('title').scrollTop = view.y || 0;
-  if (view.roster) showRoster(view.roster);
 }
 /* Keep what a tap changed, and show it where the screen stands. */
 export function changed() {
@@ -83,14 +81,6 @@ export function changed() {
   render();
   $('title').scrollTop = y;
 }
-/* Everyone's players, over the screens; from a player's page BACK leads to it again. */
-export function showRoster(team) {
-  openRoster(team, clubs(franchise), (p, from) => {
-    go('player', { id: p.id });
-    trail[trail.length - 1].roster = from;
-  });
-}
-
 /* ---------- playing and simulating ---------- */
 
 function enter(s, g, result) {
@@ -317,7 +307,6 @@ function hub(host, s) {
     ['MY TEAM', () => go('pay')],
     ['DEPTH CHART', () => go('depth')],
     ['COACH', () => go('coaches')],
-    ['ROSTERS', () => showRoster(s.team)],
     ['STATS', () => go('stats')],
     ['LEAGUE LEADERS', () => go('leaders')],
     ...(s.seeds ? [['AWARDS', () => go('awards')]] : []) // once the regular season is over
