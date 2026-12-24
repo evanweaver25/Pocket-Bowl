@@ -11,8 +11,7 @@ import { mk, setRoute } from './players.js';
 import { ROSTER, coachOf, other, personnel, pickDef, safety } from './roster.js';
 import { G, ball, userDef, userOff, world, yardsToGo } from './state.js';
 
-const HOT = 2, // completions in a row that make a quarterback hot
-  PRESS = 0.5, // share of his usual cushion a man leaves in press coverage
+const PRESS = 0.5, // share of his usual cushion a man leaves in press coverage
   EDGE_WAIT = 0.9; // s later the ends of a goal line front come on a pass: there are more of them than blockers
 
 /* The five linemen of the team with the ball, on a line of scrimmage at y0. */
@@ -41,11 +40,7 @@ export function setupPlay() {
     return;
   }
   callDefense(DT, form);
-  // a hot quarterback (HOT completions in a row) plays with 100 in these ratings until a pass of his is not caught
-  const hot = G.streak[OT] >= HOT,
-    qb = hot ? { ...ROSTER[OT].qb, acc: 100, spd: 100, awr: 100 } : ROSTER[OT].qb;
-  world.qb = mk(OT, 'QB', CX, y0 + pl.qbBack * PPY, qb);
-  world.qb.hot = hot;
+  world.qb = mk(OT, 'QB', CX, y0 + pl.qbBack * PPY, ROSTER[OT].qb);
   const five = personnel(OT, form.pos);
   world.recv = pl.players.map((def, i) => {
     const p = mk(OT, 'WR', def.x, y0 + def.back * PPY, five[i]);

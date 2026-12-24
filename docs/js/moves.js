@@ -1,7 +1,7 @@
 /* Ball carrier moves: side step, stiff arm and dive. */
 import { PPY, TOP_GOAL, W, aimEl, clamp, nearest } from './constants.js';
 import { endPlay } from './game.js';
-import { JUKE_COST, STIFF_COOL, STIFF_COST, STIFF_TIME, canStiff, missed } from './players.js';
+import { JUKE_COST, STIFF_COOL, STIFF_TIME, canStiff, missed, stiffCost } from './players.js';
 import { sfx } from './sound.js';
 import { say } from './ui.js';
 import { G, ball, ptr, userDef, userOff, world } from './state.js';
@@ -39,11 +39,11 @@ export function doSidestep(dir) {
 export function doStiffArm() {
   const c = ball.carrier;
   if (!c || mvg.cool > 0 || c.spent > 0 || !movesMode()) return;
-  if (c.stam < STIFF_COST) {
+  if (c.stam < stiffCost(c)) {
     if (userOff() && c === world.ctrl) say('TOO TIRED TO STIFF ARM');
     return;
   }
-  c.stam -= STIFF_COST;
+  c.stam -= stiffCost(c);
   c.stiff = STIFF_TIME;
   c.stiffUsed = false;
   c.spent = STIFF_COOL;

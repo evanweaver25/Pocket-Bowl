@@ -30,6 +30,7 @@ import { favoriteSet } from './coaches.js';
 import { sfx } from './sound.js';
 import { G, ball, ptr, userDef, userOff, world } from './state.js';
 import { ST, kicked, resetStats, stat } from './stats.js';
+import { countPass, tonight } from './traits.js';
 import { openCall, say, setMode, showTitle, updateHud } from './ui.js';
 
 /* Offense or defense only: every series starts at the yard line picked on the title screen (yards from the offense's own goal line). */
@@ -48,7 +49,7 @@ export function startGame(only = 'both', mine, theirs, fixture = null) {
   G.only = only;
   resetStats();
   newRules();
-  G.streak = { home: 0, away: 0 }; // completions in a row, for the hot quarterback
+  G.streak = { home: 0, away: 0 }; // passes caught in a row, or below 0 missed in a row (traits.js)
   G.defPick = null;
   G.testLast = null;
   G.playIdx = 1;
@@ -276,7 +277,7 @@ function touchdown(p) {
     G.twoNext = true;
     tag = teamName(off) + ' GO FOR TWO';
   } else {
-    const ok = computerKick(ROSTER[off].k, XP_DIST) === 'good';
+    const ok = computerKick(tonight(off, ROSTER[off].k), XP_DIST) === 'good';
     kicked(ROSTER[off].k, 'xp', ok, XP_DIST);
     if (ok) addScore(off, 1);
     tag = ok ? 'EXTRA POINT GOOD' : 'EXTRA POINT NO GOOD';
@@ -393,7 +394,7 @@ function creditPlay({ c, off, tk, sacked }, kind) {
 
 export function endPlay(kind, why) {
   if (G.mode !== 'live') return;
-  if (kind === 'incomplete' || kind === 'int') G.streak[G.off] = 0; // a two-point try too
+  if (kind === 'incomplete' || kind === 'int') countPass(G.off, false); // a two-point try too
   const c = ball.carrier,
     off = G.off,
     tk = G.tackler;

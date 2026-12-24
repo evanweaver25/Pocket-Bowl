@@ -21,6 +21,7 @@ import { pop } from './popups.js';
 import { sfx } from './sound.js';
 import { G, ball, ptr, userOff, world } from './state.js';
 import { stat } from './stats.js';
+import { countPass } from './traits.js';
 import { say } from './ui.js';
 import { span } from './view.js';
 
@@ -67,14 +68,14 @@ function tryThrow(tx, ty, bullet) {
 
 /* How far a throw strays, in px, the same for your quarterback and the computer's: more the further his ACC is below 100 and the
    longer the throw, and nothing at 100. A defender this close hurries the throw, blocked or not: it strays half as far again,
-   and HURRY_FLAT on top whatever his ACC. */
+   and HURRY_FLAT on top whatever his ACC; but not a man with ice in his veins. */
 const RUSHED = 24, // px
   RUSH_STRAY = 1.5,
   HURRY_FLAT = 2.3; // px: moves a typical throw 0.3 yd further off
 export const hurried = q => world.defs.some(d => Math.hypot(d.x - q.x, d.y - q.y) < RUSHED);
 export function scatter(q, d) {
   const clean = (100 - q.acc) * (0.0525 + d * 0.001225);
-  return hurried(q) ? clean * RUSH_STRAY + HURRY_FLAT : clean;
+  return hurried(q) && q.trait !== 'ice' ? clean * RUSH_STRAY + HURRY_FLAT : clean;
 }
 
 export function launch(tx, ty, bullet) {
@@ -288,5 +289,5 @@ export function updateBall(dt) {
   ball.rcv = best;
   stat(best).rec++;
   stat(world.qb).cmp++;
-  G.streak[G.off]++;
+  countPass(G.off, true);
 }

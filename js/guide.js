@@ -4,6 +4,7 @@ import {
   CARRY_DRAIN,
   JUKE_COST,
   jukeChance,
+  stiffCost,
   JUKE_PAR,
   STIFF_COOL,
   STIFF_COST,
@@ -435,6 +436,30 @@ const RATINGS = [
         'The coach',
         'He still makes the calls. How far he bends them to his players is ADAPTS on his card, and it never moves a call by more than 10 points: a Blitzer brings more blitzes, a Gunslinger more deep calls, a Scrambler more quarterback runs.'
       ]
+    ]
+  ],
+  [
+    'TRAIT',
+    'TRAITS',
+    'What sets some players apart, one at most each, and more often the better ones. The badge is beside his name, and at his feet during a game while it counts. A rookie’s shows once he is drafted.',
+    [
+      ['Ice Veins (QB)', 'A defender close to him does not make his throws stray any further.'],
+      [
+        'Streaky (QB)',
+        'Three completions in a row turn the badge orange: +8 to all his ratings until a pass is not caught. Three misses in a row turn it blue: -8 until one is. An interception is a miss; runs and sacks do not count. It changes from one snap to the next.'
+      ],
+      [
+        'Workhorse (RB)',
+        'Running with the ball tires him half as fast, and a stiff arm costs him ' +
+          stiffCost({ trait: 'workhorse' }) +
+          ' stamina.'
+      ],
+      [
+        'Clutch',
+        '+8 to all his ratings but STA in the fourth quarter and overtime while the teams are within 8 points. The badge shows while it lasts. No offensive lineman has it.'
+      ],
+      ['Greedy', 'Franchise: every new deal costs 10% more. What a rookie is paid is fixed.'],
+      ['Loyal', 'Franchise: he signs again for 15% less while his old team is the only one that can have him.']
     ]
   ]
 ];

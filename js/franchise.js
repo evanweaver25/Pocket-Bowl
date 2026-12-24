@@ -5,7 +5,19 @@ import { awards } from './awards.js';
 import { COACHES } from './coaches.js';
 import { bestFit } from './coachfit.js';
 import { overall } from './overall.js';
-import { LINEMEN, aged, fixed, freeNumber, groupOf, grow, invent, promise, retires, scoutMiss } from './people.js';
+import {
+  LINEMEN,
+  aged,
+  fixed,
+  freeNumber,
+  giveTraits,
+  groupOf,
+  grow,
+  invent,
+  promise,
+  retires,
+  scoutMiss
+} from './people.js';
 import { TEAMS, everyone } from './roster.js';
 import { finish, newSeason, standings } from './season.js';
 
@@ -31,13 +43,18 @@ const NAMES = Object.keys(GROUPS);
 
 /* ---------- contracts ---------- */
 
-/* What he is worth a year on a flat deal, to the nearest $500,000. */
+/* What he asks a year on a flat deal, to the nearest $500,000. A greedy man wants more; a loyal one takes less from the club
+   he was with, which is the only one that can sign him while he is `held`. */
+const GREED = 1.1,
+  LOYALTY = 0.85;
 export function worth(p) {
   const [elite, decent, bad] = GROUPS[groupOf(p.pos)].pay,
     v = overall(p),
     between = (lo, hi, from) => lo + ((hi - lo) * (v - from)) / 15,
     pay = v >= 90 ? elite : v >= 75 ? between(decent, elite, 75) : between(bad, decent, 60);
-  return Math.max(LOWEST, Math.round(pay / 5) * 5);
+  const flat = Math.max(LOWEST, Math.round(pay / 5) * 5),
+    share = p.trait === 'greedy' ? GREED : p.trait === 'loyal' && p.held ? LOYALTY : 1;
+  return Math.max(LOWEST, Math.round(flat * share));
 }
 /* A rising deal starts below the flat price and ends above it, and costs PREMIUM more in all. */
 const PREMIUM = 1.1,
@@ -230,8 +247,16 @@ export function newFranchise(team, rng = Math.random) {
     for (const p of dear) if (payroll(f, id) > OPENING) p.deal = deal(p.deal.rate, p.deal.pay.length, true);
   }
   arrive(f, 'f', FREE, () => (rng() < GOOD ? 78 + rng() * 9 : 56 + rng() * 18), rng);
+  traits(f);
   return f;
 }
+/* Whoever has not been given his trait yet gets it, those of a franchise begun before there were any too. */
+const KNOWN = Object.fromEntries(
+  Object.values(TEAMS)
+    .flatMap(everyone)
+    .map(p => [p.id, p.trait || null])
+);
+export const traits = f => giveTraits(f, KNOWN);
 /* New players without a team, `counts` at each position; `ovr` rolls how good each is. */
 function arrive(f, prefix, counts, ovr, rng) {
   const surnames = Object.values(f.players).map(p => p.name),
@@ -399,6 +424,7 @@ function draftClass(f, rng) {
     p.miss = scoutMiss(rng);
     p.held = 'draft';
   }
+  traits(f);
 }
 /* Whose pick it is, and which: { team, round, number }; null once it is over. */
 export function onClock(f) {

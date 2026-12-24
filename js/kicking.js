@@ -13,6 +13,7 @@ import { setupPunt, startPuntPlay, updatePuntRush } from './punt.js';
 import { afterKickTag, showResult } from './game.js';
 import { lineOf } from './setup.js';
 import { G, ball, userOff, world } from './state.js';
+import { tonight } from './traits.js';
 import { setMode, updateHud } from './ui.js';
 
 /* The kick being lined up or in the air. */
@@ -50,7 +51,7 @@ export function setupKick(kind) {
   const y0 = G.losY,
     OT = G.off,
     DT = other(OT),
-    kr = ROSTER[OT].k;
+    kr = tonight(OT, ROSTER[OT].k);
   K.active = true;
   K.kind = kind;
   K.phase = 'pre';
@@ -70,7 +71,7 @@ export function setupKick(kind) {
     [44, 4]
   ];
   world.recv = wings.map(([dx, i]) => mk(OT, 'WR', CX + dx, y0 + 0.3 * PPY, ROSTER[OT].skill[i]));
-  world.recv.push(mk(OT, 'K', CX - 9, K.spotY + 1.2 * PPY, kr));
+  world.recv.push(mk(OT, 'K', CX - 9, K.spotY + 1.2 * PPY, ROSTER[OT].k));
   world.offAll = [world.qb, ...world.recv];
   world.oline = lineOf(OT, y0);
   const lay = [
@@ -176,7 +177,7 @@ function launchKick() {
 /* The computer's punter aims for the receiving team's 10 yard line, to a random side of the field. ACC decides how
    close his aim and power come to that. Returns the aim angle and power he will tap. */
 function puntPlan() {
-  const kicker = ROSTER[G.off].k;
+  const kicker = tonight(G.off, ROSTER[G.off].k);
   const dist = Math.max(25, (K.spotY - (TOP_GOAL + (K.kind === 'kickoff' ? 5 : 10) * PPY)) / PPY); // yards to the 10 (the 5 on a kickoff)
   const side = Math.random() < 0.5 ? -1 : 1,
     off = (45 + Math.random() * 40) * side; // pixels from the middle of the field
@@ -204,7 +205,7 @@ export function updateKick(dt) {
       K.bh = 0;
     }
   } else if (K.phase === 'aim') {
-    const per = 1.1 + ROSTER[G.off].k.acc * 0.011; // accurate kickers sway slower
+    const per = 1.1 + tonight(G.off, ROSTER[G.off].k).acc * 0.011; // accurate kickers sway slower
     K.ang = AMP * Math.sin((K.t / per + K.ph0) * Math.PI * 2);
   } else if (K.phase === 'aimlock') {
     K.ang = K.err;

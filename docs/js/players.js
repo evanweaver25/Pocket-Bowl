@@ -2,6 +2,7 @@
 import { archetype, habits } from './archetypes.js';
 import { PPY, W, WORLD_H, airTime, clamp, gauss } from './constants.js';
 import { STR_POS } from './roster.js';
+import { badgeOf, tonight } from './traits.js';
 
 /* Every player carries his own skills (1-99). Each one does what its name says:
    SPD speed         STR strength: breaking tackles and fumbles; a QB's longest throw, a kicker's distance
@@ -12,7 +13,8 @@ import { STR_POS } from './roster.js';
    BSK ball skills: a defender's break-ups and interceptions
    JUK juking: side step size and how fast it recharges
    AWR awareness: how soon a receiver breaks toward the ball after a throw */
-export function mk(team, role, x, y, r) {
+export function mk(team, role, x, y, him) {
+  const r = tonight(team, him); // what his trait makes of his ratings right now
   return {
     team,
     role,
@@ -61,8 +63,10 @@ export function mk(team, role, x, y, r) {
     cov: r.cov,
     bsk: r.bsk || 0,
     juk: r.juk,
-    habit: habits(r), // what he tends to choose (archetypes.js)
-    type: archetype(r)?.tag, // its short name, shown over his head while scouting; nothing for a balanced man
+    trait: r.trait,
+    badge: badgeOf(team, him), // shown at his feet, if any
+    habit: habits(him), // what he tends to choose (archetypes.js)
+    type: archetype(him)?.tag, // its short name, shown over his head while scouting; nothing for a balanced man
     speed: 34 + r.spd * 0.2 + Math.max(0, r.spd - 55) * 0.15, // px/s; each point above 55 counts for more, so the fast pull away
     range: 140 + (r.str || 50) * 2.4, // longest throw, px
     catchR: 8 + r.cth * 0.07, // catch radius, px
@@ -107,6 +111,12 @@ export function crowdChance(near) {
 export const JUKE_COST = 30,
   STIFF_COST = 15;
 export const CARRY_DRAIN = 4; // stamina a ball carrier loses every second he has the ball: protecting it slows him, and a long run lets the defense catch up
+/* A workhorse spends less on carrying the ball and on stiff arms. Not on jukes: one or two more of those a run made him unstoppable. */
+const EASY = 2 / 3,
+  EASY_RUN = 0.5;
+const tireless = p => p.trait === 'workhorse';
+export const stiffCost = p => Math.round(STIFF_COST * (tireless(p) ? EASY : 1));
+export const carryDrain = p => CARRY_DRAIN * (tireless(p) ? EASY_RUN : 1);
 /* Hit stick: a defender's lunge is a hit. It costs HIT_COST, and a tackle made with it is far more likely to jar the ball loose. */
 export const HIT_COST = 25,
   HIT_MUL = 2.2;

@@ -10,7 +10,7 @@ import { getInput } from './input.js';
 import { applyMove, processMoves } from './moves.js';
 import { updateBall } from './passing.js';
 import {
-  CARRY_DRAIN,
+  carryDrain,
   MISS_TIME,
   breakTackleChance,
   fumbleChance,
@@ -47,7 +47,7 @@ export function updateLive(dt) {
   const caught = G.play.kind === 'pass' && !!ball.rcv; // a pass has been caught: the other receivers block
   const c = ball.carrier;
   if (c && c.sta && !(G.play.kind === 'pass' && c === world.qb && !world.qb.crossed))
-    c.stam = Math.max(0, c.stam - CARRY_DRAIN * dt); // carrying the ball is tiring (not for a QB still in the pocket)
+    c.stam = Math.max(0, c.stam - carryDrain(c) * dt); // carrying the ball is tiring (not for a QB still in the pocket)
   if (c && !(G.play.kind === 'run' && c === world.qb && !G.committed)) {
     // aiming a throw slows the QB to half speed; a juke is mostly sideways, so forward/back speed is halved while it lasts
     steer(

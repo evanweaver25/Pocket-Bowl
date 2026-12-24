@@ -82,7 +82,7 @@ function watch() {
   if (!c || ball.flying) return;
   if (c === q && G.play.kind === 'pass' && !q.crossed) {
     const faking = userDef() && G.play.fake && !G.faked && G.t < 0.75; // still looks like a run
-    if (hurried(q) && !faking && !fakedOut()) {
+    if (hurried(q) && q.trait !== 'ice' && !faking && !fakedOut()) {
       const up = G.pops.list.find(o => o.p === q && o.kind === 'hurried');
       if (up)
         up.t = Math.min(up.t, LIFE - FADE); // it stays for as long as he is

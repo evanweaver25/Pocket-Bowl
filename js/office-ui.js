@@ -1,5 +1,6 @@
 /* The franchise's office: the offseason's steps, what the winter changed, re-signing, your team and its pay,
    cuts, free agency, the draft and the depth chart. */
+import { badge } from './badges.js';
 import { COACHES } from './coaches.js';
 import { el } from './constants.js';
 import {
@@ -32,6 +33,7 @@ import { overall, tier } from './overall.js';
 import { ratingsList } from './roster-ui.js';
 import { LINEMEN, grade, groupOf } from './people.js';
 import { back, button, changed, footer, go, name, view } from './season-ui.js';
+import { TRAITS, traitOf } from './traits.js';
 
 export const money = v => '$' + v / 10 + 'M';
 export const owed = p => (cutBill(p) ? 'YOU OWE ' + money(cutBill(p)) + '.' : 'YOU OWE NOTHING.');
@@ -49,7 +51,15 @@ export function cells(cls, cols, list) {
   }
   return r;
 }
-export const person = p => button('link', p.first[0] + '. ' + p.name, () => go('player', { id: p.id }));
+/* His name, which opens his page, and the badge of his trait. */
+export function person(p) {
+  const both = el('span', 'who');
+  both.append(
+    button('link', p.first[0] + '. ' + p.name, () => go('player', { id: p.id })),
+    badge(traitOf(p))
+  );
+  return both;
+}
 /* Buttons side by side, one of them on; `set` is what a tap changes about the page. */
 export function tabs(list, on, set) {
   const host = el('div', 'pick');
@@ -458,9 +468,10 @@ export function cutPage(host, f) {
 
 /* ---------- free agency ---------- */
 
-const inFull = (f, n) => {
-  const p = f.players[n.id];
-  return p.name + ' (' + p.pos + ' ' + overall(p) + ')';
+const inFull = (f, n, trait) => {
+  const p = f.players[n.id],
+    has = trait && TRAITS[traitOf(p)];
+  return p.name + ' (' + p.pos + ' ' + overall(p) + (has ? ', ' + has.name : '') + ')';
 };
 const TOLD = 8; // moves the news has room for
 /* What the others did since your last turn: the best players' moves, in the order they were made. */
@@ -538,7 +549,7 @@ export function draftPage(host, f) {
   host.appendChild(top);
   if (news.length)
     host.appendChild(
-      el('p', 'small', news.map(n => n.number + ' ' + name(n.team) + ' ' + inFull(f, n)).join(', ') + '.')
+      el('p', 'small', news.map(n => n.number + ' ' + name(n.team) + ' ' + inFull(f, n, true)).join(', ') + '.')
     );
   if (!now) {
     host.append(
@@ -556,7 +567,7 @@ export function draftPage(host, f) {
         myPicks(f).join(', ') +
         '. A YEAR FOR 3 YEARS: ' +
         ROUNDS.map((pay, i) => 'ROUND ' + (i + 1) + ' ' + money(pay)).join(', ') +
-        ". A ROOKIE'S POTENTIAL IS A GUESS THAT CAN BE OFF BY ONE GRADE."
+        ". A ROOKIE'S POTENTIAL IS A GUESS THAT CAN BE OFF BY ONE GRADE. A TRAIT SHOWS ONCE HE IS PICKED."
     ),
     positions(pos),
     found.length ? choices(f, found, on ? 'DRAFT' : '') : el('p', 'small', NOBODY)

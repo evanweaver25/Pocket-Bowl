@@ -1,5 +1,6 @@
 /* One player of the franchise: who he is, his ratings, contract, years, awards and stats, and the place to sign or cut him. */
 import { archetype } from './archetypes.js';
+import { badge } from './badges.js';
 import { el } from './constants.js';
 import { ROUNDS, deal, draftHim, longest, onClock, refusal, sign, takeTurn, worth } from './franchise.js';
 import { overall } from './overall.js';
@@ -8,6 +9,7 @@ import { ratingsOf } from './roster-ui.js';
 import { back, button, changed, go, name, view } from './season-ui.js';
 import { playerStats } from './season-stats.js';
 import { cells, money, owed, rated, tabs } from './office-ui.js';
+import { TRAITS, traitOf } from './traits.js';
 
 function panel(title, ...inside) {
   const box = el('div', 'panel');
@@ -105,9 +107,14 @@ const status = p =>
 export function playerPage(host, f) {
   const p = f.players[view.id],
     type = archetype(p),
+    trait = traitOf(p),
     head = el('div', 'bar'),
     who = el('h2', '', '#' + p.no + ' ' + p.first + ' ' + p.name);
-  who.append(el('span', 'pos', p.pos), el('small', '', status(p)));
+  who.append(
+    el('span', 'pos', p.pos),
+    badge(trait),
+    el('small', '', status(p) + (trait ? ' - ' + TRAITS[trait].name + ': ' + TRAITS[trait].about : ''))
+  );
   head.append(
     who,
     tabs(

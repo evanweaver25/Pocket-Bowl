@@ -9,7 +9,7 @@ export const G = {
   q: 1, // quarter (5 in overtime), the seconds left in it, and whether this mode keeps time
   clock: 120,
   clockOn: false,
-  streak: { home: 0, away: 0 }, // passes completed in a row by each quarterback (setup.js)
+  streak: { home: 0, away: 0 }, // passes caught in a row for each side, or below 0 missed in a row (traits.js)
   down: 1,
   losY: START_Y,
   fdY: START_Y - 10 * PPY,

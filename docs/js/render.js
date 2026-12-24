@@ -1,4 +1,5 @@
 /* Drawing the field, players, ball and aim guide each frame. */
+import { drawBadge } from './badges.js';
 import { drawDefArt, drawFieldRoutes } from './art.js';
 import {
   CX,
@@ -171,19 +172,10 @@ function drawPlayer(p, cy) {
   upright(y, () => drawBody(p, x, y, { front, hasBall: showsBall(p) }));
 }
 
-/* The fire at a hot quarterback's feet. */
-function drawFire(p, cy) {
+/* The badge of a trait that counts in a game, on the turf at his feet. */
+function drawTrait(p, cy) {
   const y = Math.round(p.y - cy);
-  upright(y, () => {
-    ctx.save();
-    ctx.globalAlpha = 1;
-    ctx.fillStyle = '#fff'; // an emoji is drawn as see-through as the last colour used
-    ctx.font = '11px sans-serif';
-    ctx.textAlign = 'center';
-    ctx.textBaseline = 'middle';
-    ctx.fillText('🔥', Math.round(p.x), y + 13);
-    ctx.restore();
-  });
+  upright(y, () => drawBadge(ctx, p.badge, Math.round(p.x), y + 8));
 }
 
 /* A ring on the turf around his feet. */
@@ -435,8 +427,8 @@ export function draw() {
       drawPlayer(Object.assign(Object.create(null), mc, { x: mc.x - mc.mv.dir * i * 6 }), cy);
     ctx.globalAlpha = 1;
   }
+  for (const p of all) if (p?.badge) drawTrait(p, cy);
   for (const p of all) drawPlayer(p, cy);
-  if (world.qb?.hot) drawFire(world.qb, cy);
   // sparks where a block is holding
   if (G.mode === 'live')
     for (const o of world.oline) {

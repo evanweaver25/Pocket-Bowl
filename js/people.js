@@ -2,6 +2,7 @@
    from scratch. */
 import { OVERALL, overall } from './overall.js';
 import { TEAMS, everyone } from './roster.js';
+import { TRAITS } from './traits.js';
 
 export const LINEMEN = ['LT', 'LG', 'C', 'RG', 'RT'];
 export const groupOf = pos => (LINEMEN.includes(pos) ? 'OL' : pos);
@@ -39,6 +40,22 @@ export const scoutMiss = rng => (rng() < MISSES ? (rng() < 0.5 ? -1 : 1) : 0);
 /* What a team looking ahead sees in him: halfway to the middle of his grade while he can still grow. */
 const MIDDLE = { A: 91, B: 84, C: 76, D: 68, F: 60 };
 export const promise = p => (p.age < PRIME ? Math.max(overall(p), (overall(p) + MIDDLE[grade(p)]) / 2) : overall(p));
+
+/* ---------- traits ---------- */
+
+const odds = v => (v >= 80 ? 0.5 : v >= 65 ? 0.25 : 0.1);
+/* Everyone in a franchise who has not been looked at yet; today's players come with theirs (roster.js, `known`). A rookie's
+   odds go by what he may become. The same franchise always gives the same answer, so nothing depends on when it is asked. */
+export function giveTraits(f, known) {
+  for (const p of Object.values(f.players)) {
+    if (p.trait !== undefined) continue;
+    const roll = what => fixed(f.id + p.id + what),
+      fit = Object.keys(TRAITS).filter(k => TRAITS[k].on(groupOf(p.pos))),
+      good = p.id[0] === 'r' ? Math.max(overall(p), p.pot) : overall(p);
+    p.trait =
+      p.id in known ? known[p.id] : roll('trait?') < odds(good) ? fit[Math.floor(roll('which') * fit.length)] : null;
+  }
+}
 
 /* ---------- a year older ---------- */
 
@@ -129,7 +146,7 @@ export function invent(id, pos, ovr, surnames, rng = Math.random) {
     main = OVERALL[pos],
     shift = ovr - overall(model),
     noise = () => Math.round((rng() - 0.5) * 8),
-    p = { ...model, id };
+    p = { ...model, id, trait: undefined }; // his own is given to him later (traits.js)
   for (const k of ['spd', 'cth', 'blk', 'tkl', 'cov', 'juk', 'awr', 'prs', 'bsk', 'str', 'acc'])
     if (p[k] !== undefined)
       p[k] = Math.max(10, Math.min(99, Math.round(p[k] + shift * (main.includes(k) ? 1 : 0.3) + noise())));

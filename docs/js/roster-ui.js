@@ -1,10 +1,12 @@
 /* The roster screen: one team's players and ratings, offense or defense, grouped by position, and its coach's tendencies. */
 import { archetype } from './archetypes.js';
+import { badge } from './badges.js';
 import { COACHES, describe } from './coaches.js';
 import { $, btn, el, screenEl } from './constants.js';
 import { overall, tier } from './overall.js';
 import { CLUBS, ROSTER, TEAMS, everyone } from './roster.js';
 import { IDS } from './teams-ui.js';
+import { TRAITS } from './traits.js';
 
 /* The ratings that do something for each group of positions, in the order shown. */
 const SKILL = ['spd', 'cth', 'blk', 'juk', 'awr', 'sta', 'str'],
@@ -33,12 +35,13 @@ let clubs = TEAMS, // the league being looked at
 
 const rating = (v, cls = '') => el('span', cls + tier(v), v);
 
-/* A player's line; `tap` is told of a tap on him, where there is more to see of him. */
-function row(p, cols, tap) {
+/* A player's line; `tap` is told of a tap on him, where there is more to see of him. With `deals` the traits about contracts show too. */
+function row(p, cols, tap, deals) {
   const r = el('div', 'rrow'),
     name = el('span', 'nm', p.first + ' ' + p.name),
     type = archetype(p);
   r.dataset.name = p.name;
+  if (p.trait && (deals || TRAITS[p.trait].play)) name.append(badge(p.trait));
   name.appendChild(el('small', '', p.pos + (type ? ' · ' + type.name : '')));
   if (tap && !p.standIn) {
     r.classList.add('more');
@@ -51,27 +54,27 @@ function row(p, cols, tap) {
   return r;
 }
 
-function group([title, positions, cols], players, tap) {
+function group([title, positions, cols], players, tap, deals) {
   const box = el('section'),
     head = el('div', 'rrow h');
   box.style.setProperty('--n', cols.length);
   head.append(...['NO', title, 'OVR', ...cols.map(k => k.toUpperCase())].map(t => el('span', '', t)));
-  box.append(head, ...players.filter(p => positions.includes(p.pos)).map(p => row(p, cols, tap)));
+  box.append(head, ...players.filter(p => positions.includes(p.pos)).map(p => row(p, cols, tap, deals)));
   return box;
 }
 
 /* One club's ratings, offense or defense, under the color key. Also part of the franchise's MY TEAM page. */
-export function ratingsList(club, def, tap) {
+export function ratingsList(club, def, tap, deals = !!tap) {
   const key = el('div', 'rkey'),
     players = everyone(club);
   key.append(...KEY.map((text, i) => el('span', 'tier' + (i + 1), text)));
-  return [key, ...(def ? DEFENSE : OFFENSE).map(g => group(g, players, tap))];
+  return [key, ...(def ? DEFENSE : OFFENSE).map(g => group(g, players, tap, deals))];
 }
 
 function build() {
   const host = $('rbody');
   host.textContent = '';
-  host.append(...ratingsList(clubs[team], defense));
+  host.append(...ratingsList(clubs[team], defense, null, clubs !== TEAMS));
   host.scrollTop = 0;
   $('rteam').value = team;
   $('rname').textContent = TEAMS[team].name;

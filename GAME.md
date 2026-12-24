@@ -40,7 +40,7 @@ The defensive alignment shown on the left, and the test scenarios behind the TES
 | `js/zoom.js` | The player's own zoom setting, the - and + in the menu |
 | `js/speed.js` | The player's own game speed, the slider in the menu |
 | `js/menu.js` | The MENU button's panel: your settings and the way to the main menu |
-| `js/setup.js` | Lining both teams up for a play, and the TE BLOCK button (tight ends stay in to protect on that pass), and the hot quarterback (2 completions in a row) |
+| `js/setup.js` | Lining both teams up for a play, and the TE BLOCK button (tight ends stay in to protect on that pass) |
 | `js/sim.js` | Per-frame simulation of a live play |
 | `js/defense.js` | Defensive AI: rush, man, zone, deep safeties, jumps and dashes |
 | `js/blocking.js` | Blocks (line, run plays, after a catch), how long they hold, and the pocket push |
@@ -57,6 +57,7 @@ The defensive alignment shown on the left, and the test scenarios behind the TES
 | `js/season.js` | Season rules: schedule, standings and tie-breaks, playoffs, adding up stats. No drawing or saving |
 | `js/franchise.js` | Franchise rules: contracts, the cap, cuts, free agency, the draft, the turn of the year, the computer's teams, the depth chart. No drawing or saving |
 | `js/coachfit.js`, `js/coach-ui.js` | How a coach suits a roster; the pages to change coaches |
+| `js/traits.js`, `js/badges.js` | Traits (greedy, loyal, ice veins, workhorse, clutch, streaky): who has one and what it does; the pixel badge of each |
 | `js/people.js` | Ages, potential, growing and fading, and made-up new players |
 | `js/season-ui.js`, `js/franchise-store.js` | The franchise's season screen and moving between its screens; saving it |
 | `js/office-ui.js`, `js/player-ui.js` | The offseason, re-signing, payroll, cuts, free agents, draft and depth chart; a player's page |

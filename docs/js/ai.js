@@ -26,6 +26,7 @@ import { kicked } from './stats.js';
 import { setupPlay } from './setup.js';
 import { sfx } from './sound.js';
 import { G, ball, world, yardsToGo } from './state.js';
+import { tonight } from './traits.js';
 
 const pick = a => a[Math.floor(Math.random() * a.length)];
 const IDLE = { x: 0, y: 0, active: false };
@@ -37,7 +38,7 @@ export function aiCall() {
     toGo = yardsToGo();
   const drill = G.only === 'def' ? G.drill : '';
   if (G.down === 4 && !drill) {
-    if (toGoal + 17 <= Math.min(50, kickRange(ROSTER[G.off].k, 'fg') - 3))
+    if (toGoal + 17 <= Math.min(50, kickRange(tonight(G.off, ROSTER[G.off].k), 'fg') - 3))
       return { kick: true, dist: Math.round(toGoal + 17) }; // inside 50 and within his leg
     if (!(toGo <= 2 && toGoal < 50) && !(toGo <= 1)) return { punt: true }; // short on the opponent's side of the field it goes for it; otherwise it punts
   }
@@ -71,7 +72,7 @@ export function aiCall() {
 /* The computer's field goal is worked out from its kicker's STR and ACC and the distance, and shown as a banner. */
 export function aiFieldGoal(kd) {
   const t = G.off,
-    res = computerKick(ROSTER[t].k, kd),
+    res = computerKick(tonight(t, ROSTER[t].k), kd),
     good = res === 'good',
     miss = res === 'short' ? 'SHORT' : 'WIDE ' + res.toUpperCase();
   kicked(ROSTER[t].k, 'fg', good, kd);
