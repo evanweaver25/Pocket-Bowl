@@ -4,7 +4,7 @@ import { lockPct } from './awards.js';
 import { $, el } from './constants.js';
 import { overall } from './overall.js';
 import { TEAMS, everyone } from './roster.js';
-import { FINAL, inPlayoffs, isDone, opponent, plays, roundOf } from './season.js';
+import { FINAL, inPlayoffs, isDone, opponent, played, plays, roundOf } from './season.js';
 import { button, go, name, render, view } from './season-ui.js';
 import { row } from './stats.js';
 import { IDS } from './teams-ui.js';
@@ -319,7 +319,7 @@ export function playerStats(host, p, book) {
             stats: book.logs[g.id][p.id] || {},
             games: 1
           })),
-          ...both('', totals[p.id] || {}, games.length, true)
+          ...both('', totals[p.id] || {}, played(book, p, post), true)
         ])
       );
     }

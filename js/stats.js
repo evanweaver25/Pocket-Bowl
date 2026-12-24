@@ -11,6 +11,7 @@ export const resetStats = () => {
 
 /* Everything counted for a player in one game. `int` is thrown for a quarterback and caught for a defender. */
 const blankStats = () => ({
+  gp: 0, // 1 once the game is over, for anyone who was on the field
   cmp: 0,
   att: 0,
   pyd: 0,
@@ -45,6 +46,8 @@ const blankStats = () => ({
 export const LONGEST = ['rlng', 'fglng']; // kept as the best one, not added up
 
 export const stat = p => ST[p.id] || (ST[p.id] = blankStats());
+/* Did more than take the field. */
+export const didSomething = s => Object.entries(s || {}).some(([k, v]) => k !== 'gp' && v);
 
 /* A field goal ('fg') or extra point ('xp') by a kicker, from D yards. */
 export function kicked(k, kind, good, D) {
@@ -55,7 +58,7 @@ export function kicked(k, kind, good, D) {
   if (kind === 'fg') s.fglng = Math.max(s.fglng, D);
 }
 
-const used = () => ROSTER.home.bench.filter(p => ST[p.id]); // bench players who have done something
+const used = () => ROSTER.home.bench.filter(p => didSomething(ST[p.id])); // bench players who have done something
 
 export const STAB = [
   {

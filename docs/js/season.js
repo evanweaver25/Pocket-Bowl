@@ -59,6 +59,13 @@ export const isDone = g => g.sa !== null;
 export const gamesIn = (s, week = s.week) => s.games.filter(g => g.week === week);
 export const plays = (g, team) => g.a === team || g.b === team;
 export const myGame = s => (s.champion ? null : gamesIn(s).find(g => !isDone(g) && plays(g, s.team)) || null);
+/* How many finished games he was on the field for. A game saved before that was recorded counts for all of his team. */
+export const played = (s, p, post = false) =>
+  s.games.filter(g => {
+    if (!isDone(g) || !plays(g, p.team) || inPlayoffs(s, g) !== post) return false;
+    const log = s.logs[g.id] || {};
+    return !!log[p.id]?.gp || !Object.values(log).some(line => line.gp);
+  }).length;
 export const lastGame = s => s.games.filter(g => isDone(g) && plays(g, s.team)).pop(); // the last one your team played
 export const otherGames = s => (s.champion ? [] : gamesIn(s).filter(g => !isDone(g) && !plays(g, s.team)));
 export const winner = g => (g.sa > g.sb ? g.a : g.b);

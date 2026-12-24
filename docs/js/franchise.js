@@ -19,7 +19,7 @@ import {
   scoutMiss
 } from './people.js';
 import { TEAMS, everyone } from './roster.js';
-import { finish, newSeason, standings } from './season.js';
+import { finish, newSeason, standings, played } from './season.js';
 
 export const CAP = 2000,
   FULL = 32, // players a team may have signed
@@ -542,7 +542,7 @@ export function closeYear(f) {
         year: f.year,
         team: p.team,
         ovr: overall(p),
-        games: s.weeks,
+        games: played(s, p),
         stats: s.stats[p.id] || {},
         won: Object.keys(prizes).filter(k => prizes[k].some(x => x.p.id === p.id))
       });

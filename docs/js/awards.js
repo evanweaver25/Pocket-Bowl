@@ -1,6 +1,8 @@
 /* The season's awards: MVP (offense), DMVP (defense) and the All-Pro team, from regular season totals. No screen and no
    storage here: give it the players, their totals and the standings. */
 
+import { didSomething } from './stats.js';
+
 /* What a season's numbers are worth. */
 const offenseScore = s =>
   (s.pyd || 0) / 25 +
@@ -25,7 +27,7 @@ export const lockPct = s => (s.cvr ? Math.round((100 * (s.lck || 0)) / s.cvr) : 
 
 /* `players` are { id, pos, team, ... }, `stats` their totals by id, `records` { team: { w, l } }. */
 export function awards(players, stats, records) {
-  const list = players.filter(p => stats[p.id]).map(p => ({ p, s: stats[p.id] }));
+  const list = players.filter(p => didSomething(stats[p.id])).map(p => ({ p, s: stats[p.id] }));
   // cornerbacks and safeties are each measured against their own, safeties being counted as locked far more often
   const locked = {};
   for (const [pos, min] of Object.entries(LOCK_MIN)) {

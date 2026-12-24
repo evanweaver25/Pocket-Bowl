@@ -105,10 +105,12 @@ export function snap() {
   if (G.mode !== 'pre') return;
   if (isKick(G.play)) {
     G.seenHint.kick = true;
+    stat(ROSTER[G.off].k);
     beginKick();
     return;
   }
   G.seenHint[userDef() ? 'def' : 'off'] = true;
+  for (const p of [world.qb, ...world.recv, ...world.oline, ...world.defs]) stat(p); // on the field: he played in this game
   if (G.only === 'off')
     G.testLast = {
       idx: G.playIdx,
@@ -439,6 +441,7 @@ const reported = () => G.only === 'both' && !G.auto;
 function gameOver() {
   const h = G.home,
     a = G.away;
+  for (const id in ST) ST[id].gp = 1;
   G.ended = { home: h, away: a, ot: !!G.ot, stats: JSON.parse(JSON.stringify(ST)) };
   G.clockOn = false;
   G.started = false;

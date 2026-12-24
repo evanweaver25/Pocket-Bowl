@@ -194,6 +194,25 @@ body{font-family:var(--pixel)}
 .trow p.who{text-align:left;font-size:2cqh;line-height:1.6}
 .trow>span:has(>:is(.coach,p)){text-align:left}
 #season .pick{display:flex;gap:1cqh}
+/* a player's page */
+#season .phead{padding-right:20cqh}
+#season .phead h2{text-align:center}
+#season .phead h2 small{display:block}
+.chip{display:grid;justify-items:center;gap:.6cqh;border:.4cqh solid #3a4658;padding:1.2cqh 2.2cqh;font-size:1.8cqh;color:var(--chalk)}
+.chip b{font-size:4cqh;font-weight:400}
+.tiles{display:grid;grid-template-columns:repeat(4,1fr);gap:1.6cqh}
+.tile{display:grid;justify-items:center;align-content:start;gap:1.2cqh;border:.4cqh solid #3a4658;padding:2cqh 1cqh;font-size:1.8cqh;text-align:center;color:var(--chalk)}
+.tile b{font-size:6.4cqh;font-weight:400;color:var(--gold)}
+.tile small{font-size:1.7cqh;opacity:.7;min-height:1.2em}
+.deal{display:flex;flex-wrap:wrap;gap:1.4cqh 3cqh;border:.4cqh solid #3a4658;padding:1.6cqh 2cqh;font-size:2cqh;color:var(--chalk)}
+.deal b{font-weight:400;color:var(--gold)}
+.sheet .trow{font-size:2.1cqh;text-align:right}
+.sheet .trow>span:first-child,.list.sheet .trow.h>span:first-child{text-align:left}
+.sheet .trow.h{font-size:1.7cqh}
+.sheet .trow.mine{color:var(--gold)}
+#season .pick.sections{display:grid;grid-template-columns:repeat(4,1fr);gap:1.2cqh}
+#title #season .pick.sections button.on{background:var(--gold);border-color:var(--gold)}
+#title #season button.gamelog{font-size:2.4cqh;padding:2.2cqh 1cqh;color:var(--chalk);border-color:#3a4658;background:#1d2735}
 #season .trow .pick{justify-content:center}
 #title #season :is(.pick,.bar,.trow) button{font-size:2.1cqh;padding:1.8cqh 2cqh;color:var(--chalk);border-color:#3a4658;white-space:nowrap}
 #title #season .pick button.on{background:var(--chalk);border-color:var(--chalk);color:var(--ink)}
