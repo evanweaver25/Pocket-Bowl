@@ -4,14 +4,24 @@ import { G } from './state.js';
 
 const all = () => true,
   only = pos => at => at === pos;
-/* `on` is the positions that can have it (people.js groupOf), `play` whether it counts on the field. */
+/* `about` is what it does, or `moods` for the two sides of one that comes and goes (tips.js). `on` is the positions that can have it (people.js groupOf), `play` whether it counts on the field. */
 export const TRAITS = {
-  greedy: { name: 'GREEDY', about: 'NEW DEALS COST 10% MORE', on: all },
-  loyal: { name: 'LOYAL', about: 'RE-SIGNS FOR 15% LESS', on: all },
-  ice: { name: 'ICY VEINS', about: 'PRESSURE DOES NOT HURT HIS THROWS', on: only('QB'), play: true },
-  workhorse: { name: 'WORKHORSE', about: 'RUNS AND STIFF ARMS TIRE HIM LESS', on: only('RB'), play: true },
-  clutch: { name: 'CLUTCH', about: '+8 LATE IN A CLOSE GAME', on: at => at !== 'OL', play: true },
-  streaky: { name: 'STREAKY', about: '+8 AFTER 3 CATCHES IN A ROW, -8 AFTER 3 MISSES', on: only('QB'), play: true }
+  greedy: { name: 'GREEDY', about: 'New deals cost 10% more.', on: all },
+  loyal: { name: 'LOYAL', about: 'Re-signs with his team for 15% less.', on: all },
+  ice: { name: 'ICY VEINS', about: 'Pressure does not hurt his throws.', on: only('QB'), play: true },
+  workhorse: { name: 'WORKHORSE', about: 'Runs and stiff arms tire him less.', on: only('RB'), play: true },
+  clutch: {
+    name: 'CLUTCH',
+    about: '+8 to his ratings in the 4th quarter and overtime when the score is within 8.',
+    on: at => at !== 'OL',
+    play: true
+  },
+  streaky: {
+    name: 'STREAKY',
+    moods: { hot: '+8 after 3 catches in a row', cold: '-8 after 3 misses in a row' },
+    on: only('QB'),
+    play: true
+  }
 };
 /* What there is to know of his: a rookie's shows once he is drafted. */
 export const traitOf = p => (p.held === 'draft' ? null : p.trait || null);

@@ -84,7 +84,9 @@ export function badge(key) {
   if (!key) return '';
   const i = el('img', 'badge');
   i.src = picture(key).toDataURL();
-  i.alt = i.title = TRAITS[key].name;
+  i.dataset.trait = key;
+  i.onclick = () => {}; // tips.js answers; this makes a touch land on it and not on the button beside it
+  i.alt = TRAITS[key]?.name || '';
   return i;
 }
 const SIZE = 12; // px on the field

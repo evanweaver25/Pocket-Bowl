@@ -25,6 +25,7 @@ import { initScout } from './scout.js';
 import { initZoom } from './zoom.js';
 import { initMenu } from './menu.js';
 import { TIMEOUTS, newRules } from './rules.js';
+import { initTips } from './tips.js';
 import { tickPops } from './popups.js';
 import { initSpeed, pace } from './speed.js';
 import { G, ball, userDef, userOff, world } from './state.js';
@@ -130,6 +131,7 @@ function boot(d) {
   initHuddle();
   initSeason();
   initReport();
+  initTips();
   newRules();
   if (d && d.teams && d.teams.every(id => TEAMS[id])) {
     if (d.fixture) franchiseTeams(...d.teams);

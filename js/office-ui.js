@@ -63,6 +63,18 @@ const NAMES = Object.keys(GROUPS),
     off: ['spd', 'str', 'acc', 'cth', 'juk', 'blk', 'awr', 'sta'],
     def: ['spd', 'str', 'tkl', 'cov', 'bsk', 'prs', 'awr', 'sta']
   };
+
+/* A line of the one table for players: his position on the left, his name, then the columns. */
+const slot = (text, cls = '') => el('span', 'slot ' + cls, text),
+  tableRow = (cls, place, nm, vals) => box('tr2 ' + cls, place, nm, ...vals.map(v => box('c', v))),
+  nameOf = (p, no) =>
+    box(
+      'nm',
+      button('link', short(p), () => go('player', { id: p.id })),
+      badge(traitOf(p)) || '',
+      no ? el('em', 'num', no) : ''
+    );
+
 /* ---------- the top of every page ---------- */
 
 function capBar(f) {
@@ -321,16 +333,7 @@ export function teamPage(host, f) {
     heads = pay
       ? ['OVR', 'AGE', 'PAY', 'YEARS', ...(open ? ['OWED', ''] : ['DEAL'])]
       : ['', 'OVR', ...rates.map(k => k.toUpperCase())],
-    list = box('tt ' + (pay ? 'pay' : 'rate')),
-    row = (cls, slot, nm, vals) => box('tr2 ' + cls, slot, nm, ...vals.map(v => box('c', v))),
-    slot = (text, cls = '') => el('span', 'slot ' + cls, text),
-    who = p =>
-      box(
-        'nm',
-        button('link', short(p), () => go('player', { id: p.id })),
-        badge(traitOf(p)) || '',
-        el('em', 'num', p.no)
-      );
+    list = box('tt ' + (pay ? 'pay' : 'rate'));
   for (const g of NAMES.filter(g => OFFENSE.includes(g) !== def)) {
     const men = at(f, team, g),
       { places, start } = GROUPS[g],
@@ -345,7 +348,7 @@ export function teamPage(host, f) {
         return b;
       };
     sec.appendChild(
-      row(
+      tableRow(
         'h',
         slot('POS'),
         el('span', 'nm', LONG[g]),
@@ -370,10 +373,10 @@ export function teamPage(host, f) {
               ...rates.map(k => (has.includes(k) ? rated(p[k]) : el('b', 'dim', '-')))
             ];
       sec.appendChild(
-        row(
+        tableRow(
           i >= places ? 'out' : '',
           slot(g === 'OL' && i < places ? LINEMEN[i] : g + (i + 1), i < start ? 'first' : ''),
-          who(p),
+          nameOf(p, p.no),
           vals
         )
       );
@@ -381,7 +384,7 @@ export function teamPage(host, f) {
     if (pay)
       for (const p of held(f, f.team).filter(p => groupOf(p.pos) === g))
         sec.appendChild(
-          row('up', slot(p.pos), who(p), [
+          tableRow('up', slot(p.pos), nameOf(p, p.no), [
             rated(overall(p)),
             p.age,
             money(worth(p)),
@@ -640,19 +643,16 @@ function pickPage(host, f, drafting) {
   });
   const line = drafting || f.market ? news(f, drafting) : null;
   if (line) host.appendChild(line);
-  const cols = 'minmax(0,1fr) 9cqh 7cqh ' + (drafting ? '16cqh 18cqh' : '13cqh 15cqh 12cqh 20cqh'),
-    list = box(
-      'list plist',
-      cells('h', cols, ['PLAYER', 'OVR', 'POT', ...(drafting ? ['FOR YOU', ''] : ['ASKS', 'FOR YOU', '', ''])])
-    );
-  for (const p of found) {
-    const small = t => el('small', '', t);
+  const list = box('list tt plist' + (drafting ? ' rookies' : '')),
+    heads = ['OVR', 'AGE', 'POT', ...(drafting ? ['FOR YOU', ''] : ['ASKS', 'FOR YOU', '', ''])];
+  list.appendChild(tableRow('h', slot('POS'), el('span', 'nm', LONG[pos] || 'ALL PLAYERS'), heads));
+  for (const p of found)
     list.appendChild(
-      cells('', cols, [
-        box('who', person(p), small(groupOf(p.pos) + ', ' + p.age)),
+      tableRow('', slot(groupOf(p.pos), 'first'), nameOf(p), [
         rated(overall(p)),
+        p.age,
         grade(p),
-        ...(drafting ? [] : [box('', money(worth(p)), small(TERM(p) + ' YR'))]),
+        ...(drafting ? [] : [box('', money(worth(p)), el('small', '', TERM(p) + ' YR'))]),
         spot(f, p),
         ...(!live
           ? drafting
@@ -663,7 +663,6 @@ function pickPage(host, f, drafting) {
             : [quick(f, p), button('', 'CONTRACT', () => pop({ kind: 'deal', id: p.id }))])
       ])
     );
-  }
   if (!found.length) list.appendChild(el('p', 'small', 'NOBODY LEFT.'));
   host.appendChild(box('split', list, teamBeside(f, pos, set)));
 }

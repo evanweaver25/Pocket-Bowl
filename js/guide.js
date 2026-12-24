@@ -442,7 +442,7 @@ const RATINGS = [
   [
     'TRAIT',
     'TRAITS',
-    'What sets some players apart, one at most each, and more often the better ones. The badge is beside his name. In a game it shows only while it counts: left of a receiver’s or back’s initials, or over anyone else’s head. The initials are in the color of his OVR right now. A rookie’s shows once he is drafted.',
+    'What sets some players apart, one at most each, and more often the better ones. The badge is beside his name; tap it to see what it does. In a game it shows only while it counts: left of a receiver’s or back’s initials, or over anyone else’s head. The initials are in the color of his OVR right now. A rookie’s shows once he is drafted.',
     [
       ['Icy Veins (QB)', 'A defender close to him does not make his throws stray any further.'],
       [

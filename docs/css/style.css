@@ -133,10 +133,7 @@ body{font-family:var(--pixel)}
 /* a player's row, when it opens his game log */
 #title #season button.srow{font-size:2cqh;color:var(--chalk);background:none;border:0;border-bottom:.3cqh solid #1d2735;padding:1.5cqh 0;text-align:left}
 #title #season button.srow.mine{color:var(--gold)}
-#title #season button.srow span:first-child{text-decoration:underline;text-decoration-color:#5b6b82;text-underline-offset:.8cqh}
-#title #season .lead5 button.srow span:first-child{text-decoration:none}
 #season :is(.lead5,.log) .srow span:nth-child(2){text-align:left}
-#title #season .lead5 button.srow span:nth-child(2){text-decoration:underline;text-decoration-color:#5b6b82;text-underline-offset:.8cqh}
 #title #season button.srow:is(:hover,:focus-visible){background:#1d2735}
 #title #season .tabs button{font-size:2.2cqh;padding:2.2cqh .4cqh;color:var(--chalk);border-color:#3a4658}
 #title #season .tabs.half button{color:var(--gold)}
@@ -179,7 +176,7 @@ body{font-family:var(--pixel)}
 #title #season :is(.pick,.trow) button{font-size:2.1cqh;padding:1.8cqh 2cqh;color:var(--chalk);border-color:#3a4658;white-space:nowrap}
 #title #season .pick button.on{background:var(--chalk);border-color:var(--chalk);color:var(--ink)}
 #title #season .panel .pick button{flex:1}
-#title #season .trow button.link{font-size:2.3cqh;background:none;border:0;padding:1.4cqh 0;text-align:left;text-decoration:underline;text-decoration-color:#5b6b82;text-underline-offset:.8cqh}
+#title #season .trow button.link{font-size:2.3cqh;background:none;border:0;padding:1.4cqh 0;text-align:left}
 #title #season .trow button.cut{color:#ff7a6b;border-color:#ff7a6b}
 #title #season .trow button.go,#title #season button.go.big{background:var(--gold);border-color:var(--gold);color:var(--ink)}
 #title #season .panel button.big{width:100%;font-size:2.8cqh;padding:2.2cqh 1cqh}
@@ -493,7 +490,7 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%} /* iPhones held sidewa
 .tr2:not(.h) .slot{color:#8d9bb0;font-size:calc(var(--u)*2.2)}.tr2:not(.h) .slot.first{color:#5cb8ff}
 .nm em{font-style:normal;color:#8d9bb0;font-size:calc(var(--u)*1.9);margin-left:calc(var(--u)*1.4)}
 .tr2 .nm{text-align:left;font-size:calc(var(--u)*2.4)}
-#title #season.fran .tr2 .link{font-size:calc(var(--u)*2.5);background:none;border:0;padding:calc(var(--u)*.8) 0;text-align:left;text-decoration:underline;text-decoration-color:#5b6b82;text-underline-offset:calc(var(--u)*.8)}
+#title #season.fran .tr2 .link{font-size:calc(var(--u)*2.5);background:none;border:0;padding:calc(var(--u)*.8) 0;text-align:left}
 .tr2 .c:nth-child(3){background:#1d2735;padding:calc(var(--u)*1) 0;margin:0 calc(var(--u)*1)}.tr2.h .c:nth-child(3){background:none}
 #title #season.fran .tr2 :is(.cut,.go){font-size:calc(var(--u)*2.1);padding:calc(var(--u)*1.7) calc(var(--u)*1.6)}
 .tr2.out{opacity:.5}
@@ -522,9 +519,7 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%} /* iPhones held sidewa
 .fran .men{display:flex;gap:1cqh;font-size:1.9cqh}.fran .hole{color:#ff5a4d}
 .fran .pass{display:grid;grid-template-columns:1fr 1fr;gap:1cqh}
 #title #season.fran .pass button{font-size:1.8cqh;padding:1.8cqh .4cqh}
-.fran .plist .trow{font-size:2.2cqh;padding:.5cqh .6cqh}.fran .plist .trow.h{font-size:1.7cqh}
-#title #season.fran .trow button.link{font-size:2.2cqh;background:none;border:0;padding:1.4cqh 0;color:var(--chalk);text-decoration-color:#5b6b82}
-#title #season.fran .plist button.go{font-size:2cqh;padding:1.6cqh 1.4cqh}
+#title #season.fran .trow button.link{font-size:2.2cqh;background:none;border:0;padding:1.4cqh 0;color:var(--chalk)}
 .fran .tap{cursor:pointer;padding-block:2.1cqh!important}.fran .trow.sel{background:#3a3210;color:var(--gold);box-shadow:inset .8cqh 0 0 var(--gold)}
 .fran .trow>span:has(.who){text-align:left}
 .rates6{display:grid;grid-template-columns:repeat(8,1fr);text-align:center;font-size:2.2cqh}.fran .rates6 small{font-size:1.5cqh}
@@ -534,10 +529,6 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%} /* iPhones held sidewa
 .fran .lastg b{white-space:nowrap}
 #title #season.fran .halves .who,#title #season.fran .halves .who button{white-space:nowrap;font-size:2cqh}
 .fran .halves .trow{font-size:2cqh;column-gap:.4cqh}
-#season .plist small{font-size:1.7cqh;color:#7fc4ff}
-.fran .plist .who{white-space:nowrap}
-#title #season.fran .plist .link{padding:.6cqh 0}
-.fran .plist .badge{margin-block:-1cqh}
 .fran .tap{padding-block:1.1cqh!important}.fran .tap .who small{margin-top:.5cqh}
 .fran .pass{display:flex}#title #season.fran .pass button{padding:2.2cqh 1.2cqh;white-space:nowrap}
 .fran .split.a .beside{padding:.8cqh}.fran .split.a .beside>*+*{margin-top:.2cqh}
@@ -559,9 +550,6 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%} /* iPhones held sidewa
 .fran .htop{gap:1.4cqh}.fran .htop .pass{gap:1cqh}
 .fran .capb{width:32cqh}.fran .do .capb{width:auto}
 .fran .split{grid-template-columns:minmax(0,2.05fr) minmax(0,1fr);gap:1.6cqh}
-#title #season.fran .plist button{font-size:1.9cqh;padding:1.7cqh .8cqh}
-#title #season.fran .plist .link{font-size:2.2cqh;padding:.6cqh 0}
-.fran .plist .trow{column-gap:.6cqh}
 .fran .beside{padding:.6cqh!important;top:26cqh}.fran .beside>*+*{margin-top:0!important}
 #title #season.fran .nrow{grid-template-columns:5.4cqh minmax(0,1fr) 6cqh 8cqh;column-gap:.6cqh;padding:1.45cqh .6cqh}
 #title #season.fran .nrow.top{color:#8d9bb0;font-size:1.7cqh}
@@ -589,10 +577,13 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%} /* iPhones held sidewa
 .fran .htop{min-height:8cqh}
 
 /* free agents and the draft: whole rows down to the bottom of the screen */
-.fran .plist .trow:not(.h){height:8.4cqh;padding-block:0}
+.tt.plist .tr2{grid-template-columns:calc(var(--u)*10) minmax(0,1fr) calc(var(--u)*11) calc(var(--u)*10) calc(var(--u)*9) calc(var(--u)*14) calc(var(--u)*14) calc(var(--u)*11) calc(var(--u)*19)}
+.tt.plist.rookies .tr2{grid-template-columns:calc(var(--u)*10) minmax(0,1fr) calc(var(--u)*11) calc(var(--u)*10) calc(var(--u)*10) calc(var(--u)*18) calc(var(--u)*18)}
+.tt.plist .tr2:not(.h){height:8.1cqh}.tt.plist.rookies .tr2:not(.h){height:7.9cqh}.tt.plist .tr2.h .c{white-space:nowrap}.tt.plist .tr2.h .c:nth-child(n+6){font-size:calc(var(--u)*1.9)}.tt.plist .c:nth-child(n+6){font-size:calc(var(--u)*2.2)}.tt.plist .nm{white-space:nowrap}
+.tt.plist .c small{display:block;color:#7fc4ff}
+#title #season.fran .tt.plist .c button{font-size:calc(var(--u)*1.9);padding:1.7cqh .8cqh}
 
 /* league leaders */
-#title #season .lead5 button.srow span:nth-child(2){text-decoration:none}
 #season .lead5 .srow small{display:inline;margin-left:1.2cqh;font-size:1.6cqh;color:#5cb8ff}
 
 .fran .facts{align-content:start}.fran .facts>*+*{margin-top:0}
@@ -609,3 +600,13 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%} /* iPhones held sidewa
 #title #season.fran .htop .tabs button{font-size:2.1cqh;padding:2.2cqh 1.7cqh}
 .fran .about{text-align:left;font-size:2.1cqh;line-height:1.7;color:var(--chalk)}
 #pop p{line-height:1.7}
+
+/* what a trait does, beside its badge (tips.js) */
+:is(#season,#roster) .badge{cursor:pointer}
+#tip{position:absolute;z-index:9;width:62cqh;display:flex;gap:2cqh;align-items:center;background:#0e141f;border:.6cqh solid var(--chalk);box-shadow:1cqh 1cqh 0 #000;padding:1.8cqh 2cqh;font-family:var(--pixel);font-size:2.05cqh;line-height:1.6;color:var(--chalk);text-align:left;pointer-events:none}
+#tip[hidden]{display:none}
+#tip h3{margin:0;font-weight:400;font-size:2.5cqh;color:var(--gold)}#tip p{margin:.6cqh 0 0}
+#tip .badge{flex:none;width:4.2cqh;height:4.2cqh;margin:0}#tip>.badge{width:7cqh;height:7cqh}
+#tip .mood{display:flex;align-items:center;gap:1.4cqh}
+#tip::before{content:"";position:absolute;left:var(--ax);top:-1.6cqh;width:2.4cqh;height:2.4cqh;background:#0e141f;border:solid var(--chalk);border-width:.6cqh 0 0 .6cqh;transform:translateX(-50%) rotate(45deg)}
+#tip.up::before{top:auto;bottom:-1.6cqh;transform:translateX(-50%) rotate(225deg)}
