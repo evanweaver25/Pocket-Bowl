@@ -177,12 +177,14 @@ const RATINGS = [
     'ACCURACY',
     'Quarterbacks and kickers only.',
     [
-      ['Your throws', 'Below 85, passes stray from where you aim: more the lower the rating and the longer the throw.'],
+      [
+        'Every throw',
+        "Below 100, passes stray from where they are aimed: more the lower the rating and the longer the throw. It is the same for you and the computer's QB."
+      ],
       [
         'Hurried throws',
-        "With a defender within about 2.7 yards of the QB every throw strays more, whatever his rating: less with a higher ACC, more the longer the throw. HURRIED shows under your QB while you aim. It is the same for the computer's QB."
+        'With a defender within about 2.7 yards of the QB a throw strays half as far again, plus about another 0.3 yards whatever his ACC. HURRIED shows under your QB while you aim.'
       ],
-      ['AI quarterback', 'A higher rating means a tighter spread on his throws, and the spread grows with distance.'],
       [
         'Your kicks',
         'A more accurate kicker has an arrow that sways more slowly, so it is easier to stop on the target.'

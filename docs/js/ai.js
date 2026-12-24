@@ -2,7 +2,7 @@
 import { $, CX, PPY, START_Y, TOP_GOAL, W, airTime, clamp, gauss } from './constants.js';
 import { afterKickTag, showResult } from './game.js';
 import { doDive, doSidestep, mvg, doStiffArm } from './moves.js';
-import { aiError, hurried, launch } from './passing.js';
+import { hurried, launch, scatter } from './passing.js';
 import { offCall } from './coaches.js';
 import { BACK_LINE, look, misread, openness } from './coverage.js';
 import { takeOff } from './defense.js';
@@ -183,7 +183,7 @@ function aiQB(dt) {
     return;
   }
   if (world.defs.some(lost)) popRead(q);
-  const sd = aiError(q, best.d),
+  const sd = scatter(q, best.d),
     bullet = best.d < bulletMax(q) && Math.random() < bulletOdds(q, best.p),
     at = bullet ? leadSpot(q, best.r, true) : best.p; // it gets there sooner, so he leads him less
   launch(clamp(at.x + gauss() * sd, 4, W - 4), Math.max(2, at.y + gauss() * sd), bullet);

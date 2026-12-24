@@ -61,23 +61,21 @@ function tryThrow(tx, ty, bullet) {
     say('PAST THE LINE. NO PASS.');
     return;
   }
-  const sd = aimError(world.qb, Math.hypot(tx - world.qb.x, ty - world.qb.y));
+  const sd = scatter(world.qb, Math.hypot(tx - world.qb.x, ty - world.qb.y));
   launch(clamp(tx + gauss() * sd, 4, W - 4), clamp(ty + gauss() * sd, 2, WORLD_H - 2), bullet);
 }
 
-/* A defender this close hurries the throw, blocked or not: a computer throw spreads half as wide again. */
+/* How far a throw strays, in px, the same for your quarterback and the computer's: more the further his ACC is below 100 and the
+   longer the throw, and nothing at 100. A defender this close hurries the throw, blocked or not: it strays half as far again,
+   and HURRY_FLAT on top whatever his ACC. */
 const RUSHED = 24, // px
-  RUSH_STRAY = 0.5;
+  RUSH_STRAY = 1.5,
+  HURRY_FLAT = 2.3; // px: moves a typical throw 0.3 yd further off
 export const hurried = q => world.defs.some(d => Math.hypot(d.x - q.x, d.y - q.y) < RUSHED);
-const looseness = (q, d) => 1.4 + (100 - q.acc) * 0.14 + d * 0.012; // px: mostly his ACC, and a little more the longer the throw
-const hurry = (q, d) => (hurried(q) ? RUSH_STRAY * looseness(q, d) : 0);
-
-/* How far throws stray, in px. The computer has no thumb to miss with, so its passes always spread a little. Yours go where you aim,
-   unless his ACC is below TRUE_AIM (the further below and the longer the throw, the more they stray). A hurried throw strays by
-   the same extra amount for both. */
-const TRUE_AIM = 85;
-const aimError = (q, d) => (Math.max(0, TRUE_AIM - q.acc) / 40) * (3 + d * 0.07) + hurry(q, d);
-export const aiError = (q, d) => looseness(q, d) + hurry(q, d);
+export function scatter(q, d) {
+  const clean = (100 - q.acc) * (0.0525 + d * 0.001225);
+  return hurried(q) ? clean * RUSH_STRAY + HURRY_FLAT : clean;
+}
 
 export function launch(tx, ty, bullet) {
   const d = Math.hypot(tx - world.qb.x, ty - world.qb.y);
