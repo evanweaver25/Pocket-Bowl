@@ -10,10 +10,10 @@ const offenseScore = s =>
   ((s.rtd || 0) + (s.ctd || 0)) * 6 -
   (s.fum || 0) * 3;
 const tackleScore = s =>
-  (s.tkl || 0) + (s.sck || 0) * 6 + (s.int || 0) * 8 + (s.brk || 0) * 3 + (s.ff || 0) * 5 + (s.fr || 0) * 3;
+  (s.tkl || 0) / 2 + (s.sck || 0) * 5 + (s.int || 0) * 10 + (s.brk || 0) * 2 + (s.ff || 0) * 5 + (s.fr || 0) * 3;
 const kickScore = s => (s.fgm || 0) * 4 - (s.fga || 0) + (s.xpm || 0) * 2 - (s.xpa || 0);
 
-export const LOCK_POINTS = 1.5, // for each locked snap above the average share at his position
+export const LOCK_POINTS = 3.5, // for each locked snap above the average share at his position
   LOCK_MIN = { CB: 150, S: 65 }; // coverage snaps to qualify; a safety is in far fewer
 const QB_BOOST = 1.75; // quarterbacks' MVP scores, so that a great year can beat a great runner's
 const OFFENSE = ['QB', 'RB', 'WR', 'TE'],
