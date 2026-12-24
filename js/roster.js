@@ -234,6 +234,8 @@ export function personnel(team, pos) {
 
 // every player on a team's books, backups too
 export const everyone = t => [t.qb, ...t.skill, ...t.bench, ...t.ol, t.k, ...t.def];
+// those a list shows: the stand-ins of a franchise (franchise.js) are only there for the plays
+export const listed = t => everyone(t).filter(p => !p.standIn);
 
 // the coach of the team playing on a side
 export const coachOf = side => COACHES[ROSTER[side].coach];

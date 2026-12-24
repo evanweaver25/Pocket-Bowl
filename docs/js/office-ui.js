@@ -8,7 +8,6 @@ import {
   CAP,
   FULL,
   GROUPS,
-  LOWEST,
   ROUNDS,
   at,
   coachOfClub,
@@ -323,13 +322,14 @@ export function teamPage(host, f) {
       ? ['OVR', 'AGE', 'PAY', 'YEARS', ...(open ? ['OWED', ''] : ['DEAL'])]
       : ['', 'OVR', ...rates.map(k => k.toUpperCase())],
     list = box('tt ' + (pay ? 'pay' : 'rate')),
-    row = (cls, no, nm, vals) => box('tr2 ' + cls, el('span', 'no', no), nm, ...vals.map(v => box('c', v))),
-    who = (p, tag) =>
+    row = (cls, slot, nm, vals) => box('tr2 ' + cls, slot, nm, ...vals.map(v => box('c', v))),
+    slot = (text, cls = '') => el('span', 'slot ' + cls, text),
+    who = p =>
       box(
         'nm',
         button('link', short(p), () => go('player', { id: p.id })),
         badge(traitOf(p)) || '',
-        tag
+        el('em', 'num', p.no)
       );
   for (const g of NAMES.filter(g => OFFENSE.includes(g) !== def)) {
     const men = at(f, team, g),
@@ -347,7 +347,7 @@ export function teamPage(host, f) {
     sec.appendChild(
       row(
         'h',
-        'NO',
+        slot('POS'),
         el('span', 'nm', LONG[g]),
         heads.map(h => el('span', '', h))
       )
@@ -372,8 +372,8 @@ export function teamPage(host, f) {
       sec.appendChild(
         row(
           i >= places ? 'out' : '',
-          p.no,
-          who(p, el('small', i < start ? 'first' : '', g === 'OL' && i < places ? LINEMEN[i] : g + (i + 1))),
+          slot(g === 'OL' && i < places ? LINEMEN[i] : g + (i + 1), i < start ? 'first' : ''),
+          who(p),
           vals
         )
       );
@@ -381,7 +381,7 @@ export function teamPage(host, f) {
     if (pay)
       for (const p of held(f, f.team).filter(p => groupOf(p.pos) === g))
         sec.appendChild(
-          row('up', p.no, who(p, el('small', '', p.pos)), [
+          row('up', slot(p.pos), who(p), [
             rated(overall(p)),
             p.age,
             money(worth(p)),
@@ -435,7 +435,12 @@ export function drawPop(f) {
         ? el(
             'small',
             '',
-            p.pos + ' ' + overall(p) + ', AGE ' + p.age + (ask.kind === 'cut' ? '' : ', POTENTIAL ' + grade(p))
+            (p.team || (p.held && p.held !== 'draft') ? p.pos : groupOf(p.pos)) +
+              ' ' +
+              overall(p) +
+              ', AGE ' +
+              p.age +
+              (ask.kind === 'cut' ? '' : ', POTENTIAL ' + grade(p))
           )
         : null
     ),
@@ -470,12 +475,11 @@ export function drawPop(f) {
     );
   } else if (ask.kind === 'draft') {
     const pay = ROUNDS[onClock(f).round],
-      g = groupOf(p.pos),
-      left = room(f, f.team) + (f.depth[f.team][g].length < GROUPS[g].places ? LOWEST : 0) - pay;
+      left = room(f, f.team) - pay;
     b.append(
       box('rates6', ...ratingsOf(p.pos).map(k => box('', el('small', '', k.toUpperCase()), rated(p[k])))),
       payYears(f, deal(pay, 3, false).pay),
-      left < 0 ? el('p', 'tier2', 'PUTS YOU ' + money(-left) + ' OVER THE CAP') : null,
+      ...(left < 0 ? [el('p', 'tier2', 'PUTS YOU ' + money(-left) + ' OVER THE CAP')] : []),
       foot('DRAFT', 'gold', false, () => {
         view.ask = null;
         draftHim(f, p.id);
@@ -599,7 +603,7 @@ function news(f, drafting) {
             ' ' +
             p.name +
             ' ' +
-            p.pos +
+            groupOf(p.pos) +
             ' ' +
             ovr(n)
         ),
@@ -645,7 +649,7 @@ function pickPage(host, f, drafting) {
     const small = t => el('small', '', t);
     list.appendChild(
       cells('', cols, [
-        box('who', person(p), small(p.pos + ', ' + p.age)),
+        box('who', person(p), small(groupOf(p.pos) + ', ' + p.age)),
         rated(overall(p)),
         grade(p),
         ...(drafting ? [] : [box('', money(worth(p)), small(TERM(p) + ' YR'))]),
@@ -680,7 +684,7 @@ export function picksPage(host, f) {
         n.number,
         name(n.team),
         person(p),
-        p.pos,
+        groupOf(p.pos),
         rated(overall(p)),
         grade(p)
       ])

@@ -4,7 +4,7 @@ import { badge } from './badges.js';
 import { COACHES, describe } from './coaches.js';
 import { $, btn, el, screenEl } from './constants.js';
 import { overall, tier } from './overall.js';
-import { CLUBS, ROSTER, TEAMS, everyone } from './roster.js';
+import { CLUBS, ROSTER, TEAMS, listed } from './roster.js';
 import { IDS } from './teams-ui.js';
 import { TRAITS } from './traits.js';
 
@@ -42,8 +42,9 @@ function row(p, cols, deals) {
     type = archetype(p);
   r.dataset.name = p.name;
   if (p.trait && (deals || TRAITS[p.trait].play)) name.append(badge(p.trait));
-  name.appendChild(el('small', '', p.pos + (type ? ' · ' + type.name : '')));
-  r.append(el('span', 'no', p.no), name, rating(overall(p), 'ovr '), ...cols.map(k => rating(p[k])));
+  name.appendChild(el('em', 'num', p.no));
+  if (type) name.appendChild(el('small', '', type.name));
+  r.append(el('span', 'slot', p.pos), name, rating(overall(p), 'ovr '), ...cols.map(k => rating(p[k])));
   return r;
 }
 
@@ -51,7 +52,7 @@ function group([title, positions, cols], players, deals) {
   const box = el('section'),
     head = el('div', 'rrow h');
   box.style.setProperty('--n', cols.length);
-  head.append(...['NO', title, 'OVR', ...cols.map(k => k.toUpperCase())].map(t => el('span', '', t)));
+  head.append(...['POS', title, 'OVR', ...cols.map(k => k.toUpperCase())].map(t => el('span', '', t)));
   box.append(head, ...players.filter(p => positions.includes(p.pos)).map(p => row(p, cols, deals)));
   return box;
 }
@@ -59,7 +60,7 @@ function group([title, positions, cols], players, deals) {
 /* One club's ratings, offense or defense, under the color key. */
 function ratingsList(club, def, deals) {
   const key = el('div', 'rkey'),
-    players = everyone(club);
+    players = listed(club);
   key.append(...KEY.map((text, i) => el('span', 'tier' + (i + 1), text)));
   return [key, ...(def ? DEFENSE : OFFENSE).map(g => group(g, players, deals))];
 }

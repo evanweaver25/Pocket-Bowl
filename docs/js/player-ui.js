@@ -5,7 +5,7 @@ import { el } from './constants.js';
 import { onClock } from './franchise.js';
 import { lockPct } from './awards.js';
 import { overall } from './overall.js';
-import { grade } from './people.js';
+import { grade, groupOf } from './people.js';
 import { ratingsOf } from './roster-ui.js';
 import { button, go, name, view } from './season-ui.js';
 import { playerStats } from './season-stats.js';
@@ -234,7 +234,10 @@ export function playerPage(host, f) {
           : p.held === 'draft' && f.phase === 'draft' && onClock(f)
             ? [button('go', 'DRAFT', ask('draft'))]
             : [];
-  who.append(badge(traitOf(p)), el('small', '', p.pos + ' - ' + status(p)));
+  who.append(
+    badge(traitOf(p)),
+    el('small', '', (p.team || (p.held && p.held !== 'draft') ? p.pos : groupOf(p.pos)) + ' - ' + status(p))
+  );
   top(
     host,
     f,

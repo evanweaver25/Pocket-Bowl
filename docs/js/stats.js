@@ -111,7 +111,10 @@ function buildStats() {
   document.querySelectorAll('.stab').forEach((b, i) => b.classList.toggle('on', i === statTab));
   const cols = '1fr 6cqh ' + (t.pos ? '6cqh ' : '') + t.cols.map(() => '11.6cqh').join(' ');
   host.appendChild(row('h', cols, ['PLAYER', 'OVR', ...(t.pos ? ['POS'] : []), ...t.cols]));
-  const rows = t.list().map(p => ({ p, s: stat(p) }));
+  const rows = t
+    .list()
+    .filter(p => !p.standIn)
+    .map(p => ({ p, s: stat(p) }));
   const score = x =>
     statTab === 3 ? x.tkl + x.brk + x.sck + x.int : statTab === 0 ? x.pyd : statTab === 1 ? x.ryd : x.rsyd;
   rows.sort((a, b) => score(b.s) - score(a.s));

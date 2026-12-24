@@ -348,7 +348,7 @@ body{font-family:var(--pixel)}
 .rrow:nth-child(odd){background:#111826}
 .rrow.h{position:sticky;top:0;background:#080c12;border-bottom:calc(var(--u)*.6) solid #3a4658;font-size:calc(var(--u)*2.05);color:#8d9bb0;padding:calc(var(--u)*2.6) 0 calc(var(--u)*1.8)}
 .rrow.h span:nth-child(2){text-align:left;font-size:calc(var(--u)*2.3);color:var(--chalk)}
-.rrow .no{font-size:calc(var(--u)*2.6);color:#8d9bb0}
+.rrow:not(.h) .slot{font-size:calc(var(--u)*2.4);color:#7fc4ff}
 .rrow .nm{text-align:left;font-size:calc(var(--u)*2.6);line-height:1.5}
 .rrow small{display:block;font-size:calc(var(--u)*1.8);color:#7fc4ff;margin-top:calc(var(--u)*.5)}
 .rrow .ovr{font-size:calc(var(--u)*3.6);background:#1d2735;margin:0 calc(var(--u)*1.5);padding:calc(var(--u)*1.3) 0}
@@ -490,10 +490,10 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%} /* iPhones held sidewa
 .tr2:nth-child(even){background:#111826}
 .tr2.h{font-size:calc(var(--u)*2);color:#8d9bb0;border-bottom:calc(var(--u)*.5) solid #3a4658;padding:calc(var(--u)*2.4) 0 calc(var(--u)*1.3)}
 .tr2.h .nm{font-size:calc(var(--u)*2.4);color:var(--gold)}
-.tr2 .no{color:#8d9bb0;font-size:calc(var(--u)*2.2)}
+.tr2:not(.h) .slot{color:#8d9bb0;font-size:calc(var(--u)*2.2)}.tr2:not(.h) .slot.first{color:#5cb8ff}
+.nm em{font-style:normal;color:#8d9bb0;font-size:calc(var(--u)*1.9);margin-left:calc(var(--u)*1.4)}
 .tr2 .nm{text-align:left;font-size:calc(var(--u)*2.4)}
 #title #season.fran .tr2 .link{font-size:calc(var(--u)*2.5);background:none;border:0;padding:calc(var(--u)*.8) 0;text-align:left;text-decoration:underline;text-decoration-color:#5b6b82;text-underline-offset:calc(var(--u)*.8)}
-.tr2 .nm small{font-size:calc(var(--u)*1.8);color:#7fc4ff;margin-top:calc(var(--u)*.6)}
 .tr2 .c:nth-child(3){background:#1d2735;padding:calc(var(--u)*1) 0;margin:0 calc(var(--u)*1)}.tr2.h .c:nth-child(3){background:none}
 #title #season.fran .tr2 :is(.cut,.go){font-size:calc(var(--u)*2.1);padding:calc(var(--u)*1.7) calc(var(--u)*1.6)}
 .tr2.out{opacity:.5}
@@ -502,7 +502,6 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%} /* iPhones held sidewa
 #title #season.fran .arrows2 button{font-size:calc(var(--u)*3);line-height:1;padding:calc(var(--u)*1.5) calc(var(--u)*3)}
 .tt .tr2{padding:calc(var(--u)*.4) 0;font-size:calc(var(--u)*2.4)}
 .tt .tr2.h{padding-top:calc(var(--u)*1.6)}
-.tt .nm small{display:inline;margin-left:calc(var(--u)*1.4)}
 .tt .c:nth-child(3){padding:calc(var(--u)*.5) 0}
 #title #season.fran .tt :is(.cut,.go,.arrows2 button){padding-block:calc(var(--u)*1)}
 .tr2 .badge{width:calc(var(--u)*3.4);height:calc(var(--u)*3.4);margin:0 0 0 calc(var(--u)*1)}
@@ -532,7 +531,6 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%} /* iPhones held sidewa
 .fran .split.c .beside .trow{font-size:1.95cqh;padding:.8cqh .6cqh}.fran .split.c .beside .trow>span:nth-child(-n+2){text-align:left}
 .fran .trow .badge,.fran .trow p.who{line-height:1.5}
 
-#season .tt .nm small{display:inline;margin-left:calc(var(--u)*1.4)}
 .fran .lastg b{white-space:nowrap}
 #title #season.fran .halves .who,#title #season.fran .halves .who button{white-space:nowrap;font-size:2cqh}
 .fran .halves .trow{font-size:2cqh;column-gap:.4cqh}
@@ -546,11 +544,12 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%} /* iPhones held sidewa
 #title #season.fran .nrow{padding-block:.75cqh}#title #season.fran .nrow.all{padding-block:1cqh}
 .fran .stand .trow{white-space:nowrap}
 
-.tt.rate .tr2{grid-template-columns:calc(var(--u)*7) minmax(0,1fr) calc(var(--u)*24) calc(var(--u)*11) repeat(8,calc(var(--u)*11))}
-.tt.pay .tr2{grid-template-columns:calc(var(--u)*7) minmax(0,1fr) calc(var(--u)*11) calc(var(--u)*11) calc(var(--u)*17) calc(var(--u)*17) calc(var(--u)*24) calc(var(--u)*18)}
+.tt.rate .tr2{grid-template-columns:calc(var(--u)*10) minmax(0,1fr) calc(var(--u)*24) calc(var(--u)*11) repeat(8,calc(var(--u)*11))}
+/* right of OVR both tabs are 88 wide, so that OVR is in the same place */
+.tt.pay .tr2{grid-template-columns:calc(var(--u)*10) minmax(0,1fr) calc(var(--u)*11) calc(var(--u)*11) calc(var(--u)*17) calc(var(--u)*17) calc(var(--u)*24) calc(var(--u)*19)}
 .tt .tr2{min-height:calc(var(--u)*7.4);font-size:calc(var(--u)*2.6)}.tt .tr2.h{min-height:0}
 .tt.rate .c:nth-child(3){background:none;padding:0;margin:0}
-.tt.rate .tr2:not(.h) .c:nth-child(4){background:#1d2735;padding:calc(var(--u)*.6) 0;margin:0 calc(var(--u)*.8)}
+.tt .tr2.h .c:nth-child(n){margin:0;padding:0}.tt.pay .tr2:not(.h) .c:nth-child(3),.tt.rate .tr2:not(.h) .c:nth-child(4){background:#1d2735;padding:calc(var(--u)*.6) 0;margin:0 calc(var(--u)*.8)}
 #title #season.fran .arrows2 button{flex:1;font-size:calc(var(--u)*2.4);padding:calc(var(--u)*1.7) 0}
 .arrows2{padding:0 calc(var(--u)*1)}
 .fran .htop .gap{flex:1}
@@ -588,7 +587,9 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%} /* iPhones held sidewa
 /* ratings and contracts: every row the same height, so names stay put between the tabs */
 .tt .tr2{height:calc(var(--u)*7.6);min-height:0;padding-block:0!important}.tt .tr2.h{height:calc(var(--u)*5)}
 .fran .htop{min-height:8cqh}
-#season .tt .nm small{color:#8d9bb0;font-size:calc(var(--u)*1.9)}#season .tt .nm small.first{color:#5cb8ff}
+
+/* free agents and the draft: whole rows down to the bottom of the screen */
+.fran .plist .trow:not(.h){height:8.4cqh;padding-block:0}
 
 /* league leaders */
 #title #season .lead5 button.srow span:nth-child(2){text-decoration:none}

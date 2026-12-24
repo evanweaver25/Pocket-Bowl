@@ -3,7 +3,7 @@
 import { lockPct } from './awards.js';
 import { $, el } from './constants.js';
 import { overall } from './overall.js';
-import { TEAMS, everyone } from './roster.js';
+import { TEAMS, listed } from './roster.js';
 import { FINAL, inPlayoffs, isDone, opponent, played, plays, roundOf } from './season.js';
 import { clubs } from './franchise.js';
 import { top } from './office-ui.js';
@@ -167,7 +167,6 @@ const gridOf = cols => cols.map(c => (WIDTH[c[0]] || 9.4) + 'cqh').join(' ');
 
 /* A row that opens a player's page, at his games. */
 function playerRow(p, cls, grid, cells) {
-  if (p.standIn) return row(cls, grid, cells);
   const r = button('srow ' + cls, undefined, () => go('player', { id: p.id, tab: 'stats' }));
   r.style.gridTemplateColumns = grid;
   for (const c of cells) r.appendChild(el('span', '', c));
@@ -207,11 +206,11 @@ export function statTables(host, f) {
     grid = '1fr 6.2cqh ' + gridOf(cols),
     box = el('div', 'sbox stat');
   box.appendChild(row('h', grid, ['PLAYER', 'OVR', ...cols.map(c => c[0])]));
-  const listed = everyone(clubs(f)[team])
+  const men = listed(clubs(f)[team])
     .filter(p => t.who(p))
     .map(p => ({ p, s: b.stats[p.id] || {} }))
     .sort((x, y) => t.sort(y.s) - t.sort(x.s));
-  for (const { p, s } of listed) {
+  for (const { p, s } of men) {
     const cells = cols.map(([, value, count]) =>
       perGame && count === true ? per(value(s, games), games) : value(s, games, perGame, p)
     );
@@ -245,7 +244,7 @@ export function leaders(host, f) {
     lists = box('two');
   top(host, f, 'LEADERS', { also: amounts() });
   halves(host, b);
-  const all = IDS.flatMap(team => everyone(clubs(f)[team]).map(p => ({ p, team, s: b.stats[p.id] || {} }))),
+  const all = IDS.flatMap(team => listed(clubs(f)[team]).map(p => ({ p, team, s: b.stats[p.id] || {} }))),
     grid = '5cqh 1fr 18cqh 14cqh';
   for (const [title, key, who] of LEADERS) {
     const box = el('div', 'sbox stat lead5'),

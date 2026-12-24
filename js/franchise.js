@@ -18,12 +18,12 @@ import {
   retires,
   scoutMiss
 } from './people.js';
-import { TEAMS, everyone } from './roster.js';
+import { TEAMS, everyone, listed } from './roster.js';
 import { finish, newSeason, standings, played } from './season.js';
 
 export const CAP = 2000,
   FULL = 32, // players a team may have signed
-  LOWEST = 10; // the least anyone is paid, a stand-in too
+  LOWEST = 10; // the least anyone is paid
 const OPENING = 2080; // a strong team's opening payroll comes down to about this, so that it has someone to lose
 
 /* The places at each position, how many of them start, and what a player there earns a year at 90, 75 and 60 OVR. */
@@ -79,9 +79,8 @@ export const cutBill = ({ deal: d }) => (d.rising ? Math.max(0, Math.round(d.ser
 export const at = (f, team, group) => f.depth[team][group].map(id => f.players[id]);
 export const signed = (f, team) => NAMES.flatMap(g => at(f, team, g));
 export const gaps = (f, team) => NAMES.reduce((n, g) => n + Math.max(0, GROUPS[g].places - f.depth[team][g].length), 0);
-/* This year's payroll: salaries, the bills for cuts, and a stand-in for every empty place. */
-export const payroll = (f, team) =>
-  signed(f, team).reduce((n, p) => n + p.deal.pay[0], 0) + f.bills[team] + gaps(f, team) * LOWEST;
+/* This year's payroll: salaries and the bills for cuts. An empty place costs nothing. */
+export const payroll = (f, team) => signed(f, team).reduce((n, p) => n + p.deal.pay[0], 0) + f.bills[team];
 export const room = (f, team) => CAP - payroll(f, team);
 export const pool = f =>
   Object.values(f.players)
@@ -121,9 +120,7 @@ function join(f, team, id, terms) {
 /* Why your team cannot sign him on these terms, or ''. */
 export function refusal(f, p, years, rising) {
   if (signed(f, f.team).length >= FULL) return 'ROSTER FULL: CUT A PLAYER FIRST';
-  const fills = f.depth[f.team][groupOf(p.pos)].length < GROUPS[groupOf(p.pos)].places,
-    left = room(f, f.team) + (fills ? LOWEST : 0) - deal(worth(p), years, rising).pay[0];
-  return left < 0 ? 'NOT ENOUGH CAP ROOM' : '';
+  return room(f, f.team) < deal(worth(p), years, rising).pay[0] ? 'NOT ENOUGH CAP ROOM' : '';
 }
 /* Swap a man with the one above or below him. */
 export function move(f, team, group, i, by) {
@@ -132,7 +129,8 @@ export function move(f, team, group, i, by) {
   [order[i], order[i + by]] = [order[i + by], order[i]];
 }
 
-/* An empty place on the field is taken by a stand-in, who is not good at anything. */
+/* An empty place on the field is taken by a stand-in, who is not good at anything. He is there for the plays only: he costs
+   nothing and no list of players shows him. */
 const WEAK = 50;
 function standIn(team, pos, i) {
   const words = team + pos + i,
@@ -295,7 +293,7 @@ const loss = (f, team, p) => {
 const costs = (f, team) =>
   signed(f, team).map(p => ({
     p,
-    saves: p.deal.pay[0] - LOWEST - cutBill(p),
+    saves: p.deal.pay[0] - cutBill(p),
     lost: Math.max(0.5, loss(f, team, p))
   }));
 const leastMissed = (list, short) =>
@@ -325,7 +323,7 @@ function shop(f, team, list = pool(f), what = 'SIGNED') {
       out = now.length < GROUPS[g].places ? null : now.reduce(lesser),
       gain = strength(g, [...ovrsAt(f, team, g, out), promise(p)]) - strength(g, ovrsAt(f, team, g));
     if (gain < WANTED || (best && gain <= best.gain)) continue;
-    const have = room(f, team) - spare + (out ? out.deal.pay[0] - cutBill(out) : LOWEST),
+    const have = room(f, team) - spare + (out ? out.deal.pay[0] - cutBill(out) : 0),
       rising = worth(p) > have,
       years = Math.min(longest(p), rising || overall(p) >= 75 ? 3 : 1),
       short = deal(worth(p), years, rising).pay[0] - have,
@@ -410,7 +408,7 @@ export function takeTurn(f, { id, years, rising, done } = {}) {
 
 export const ROUNDS = [40, 20, 10]; // what a pick of each round is paid, for three years
 const TERM = 3,
-  ROOKIES = 50; // the cap room a computer's team keeps for its picks
+  ROOKIES = 70; // the cap room a computer's team keeps for its picks
 /* A class of 40: a few stars, many who will never start. */
 const CLASS = { QB: 3, RB: 3, WR: 6, TE: 3, OL: 6, K: 1, DL: 7, LB: 4, CB: 4, S: 3 };
 const readiness = rng => 52 + rng() * 16 + (rng() < 0.2 ? 4 + rng() * 10 : 0),
@@ -526,7 +524,7 @@ export function startSeason(f) {
 
 /* Who won what on the regular season so far, with the teams' records. */
 export function seasonAwards(s, clubs) {
-  const players = Object.values(clubs).flatMap(t => everyone(t).map(p => ({ ...p, team: t.id }))),
+  const players = Object.values(clubs).flatMap(t => listed(t).map(p => ({ ...p, team: t.id }))),
     records = Object.fromEntries(standings(s).map(r => [r.team, r]));
   return { records, won: awards(players, s.stats, records) };
 }
