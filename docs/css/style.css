@@ -584,7 +584,7 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%} /* iPhones held sidewa
 #title #season.fran .tt.plist .c button{font-size:calc(var(--u)*1.9);padding:1.7cqh .8cqh}
 
 /* league leaders */
-#season .lead5 .srow small{display:inline;margin-left:1.2cqh;font-size:1.6cqh;color:#5cb8ff}
+#season .lead5 :is(.srow,.award) small{display:inline;margin-left:1.2cqh;font-size:1.6cqh;color:#5cb8ff}
 
 .fran .facts{align-content:start}.fran .facts>*+*{margin-top:0}
 

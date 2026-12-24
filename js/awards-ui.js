@@ -16,6 +16,7 @@ function line({ p, s }) {
   return v('tkl') + ' TKL, ' + v('sck') + ' SK, ' + v('int') + ' INT, ' + v('brk') + ' PBU' + lock;
 }
 
+const position = x => x.p.pos;
 export function awardsPage(host, f) {
   const book = f.season,
     { records, won } = seasonAwards(book, clubs(f));
@@ -25,11 +26,10 @@ export function awardsPage(host, f) {
     part.appendChild(el('h3', '', title));
     entries.forEach((x, i) => {
       const r = records[x.p.team],
-        item = el('div', 'award' + (x.p.team === book.team ? ' mine' : ''));
-      item.append(
-        el('b', '', label(x, i) + ' ' + short(x.p)),
-        el('span', '', name(x.p.team) + ' ' + r.w + '-' + r.l + '. ' + line(x))
-      );
+        item = el('div', 'award' + (x.p.team === book.team ? ' mine' : '')),
+        who = el('b', '', label(x, i) + ' ' + short(x.p));
+      if (label !== position) who.appendChild(el('small', '', x.p.pos));
+      item.append(who, el('span', '', name(x.p.team) + ' ' + r.w + '-' + r.l + '. ' + line(x)));
       part.appendChild(item);
     });
     lists.appendChild(part);
@@ -37,6 +37,6 @@ export function awardsPage(host, f) {
   top(host, f, 'AWARDS');
   list('MOST VALUABLE PLAYER', won.mvp, (x, i) => (i ? i + 1 + '.' : 'MVP'));
   list('DEFENSIVE MVP', won.dmvp, (x, i) => (i ? i + 1 + '.' : 'DMVP'));
-  list('ALL-PRO TEAM', won.allPro, x => x.p.pos);
+  list('ALL-PRO TEAM', won.allPro, position);
   host.appendChild(lists);
 }
