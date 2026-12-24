@@ -390,17 +390,6 @@ export function teamPage(host, f) {
             quick(f, p)
           ])
         );
-    // those whose deals are up stand in the empty places, so that both tabs have the same rows
-    const up = pay ? held(f, f.team).filter(p => groupOf(p.pos) === g).length : 0;
-    for (let i = men.length + up; i < places; i++)
-      sec.appendChild(
-        row(
-          'gap',
-          '',
-          box('nm', 'EMPTY'),
-          heads.map((_, j) => (pay && j === 2 ? '$1M' : !pay && !j ? '' : el('b', 'dim', '-')))
-        )
-      );
     list.appendChild(sec);
   }
   host.appendChild(list);

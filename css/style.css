@@ -496,14 +496,13 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%} /* iPhones held sidewa
 .tr2 .nm small{font-size:calc(var(--u)*1.8);color:#7fc4ff;margin-top:calc(var(--u)*.6)}
 .tr2 .c:nth-child(3){background:#1d2735;padding:calc(var(--u)*1) 0;margin:0 calc(var(--u)*1)}.tr2.h .c:nth-child(3){background:none}
 #title #season.fran .tr2 :is(.cut,.go){font-size:calc(var(--u)*2.1);padding:calc(var(--u)*1.7) calc(var(--u)*1.6)}
-.tr2.gap .nm{color:#ff9d2e}.tr2.gap .nm small{color:#8d9bb0}.tr2.out{opacity:.5}
+.tr2.out{opacity:.5}
 .tr2.up{box-shadow:inset .8cqh 0 0 var(--gold)}.tr2 .c small{font-size:calc(var(--u)*1.8)}
 .arrows2{display:flex;justify-content:center;gap:calc(var(--u)*1.4)}
 #title #season.fran .arrows2 button{font-size:calc(var(--u)*3);line-height:1;padding:calc(var(--u)*1.5) calc(var(--u)*3)}
 .tt .tr2{padding:calc(var(--u)*.4) 0;font-size:calc(var(--u)*2.4)}
 .tt .tr2.h{padding-top:calc(var(--u)*1.6)}
 .tt .nm small{display:inline;margin-left:calc(var(--u)*1.4)}
-.tt .gap .nm small{display:none}.tt .gap{padding-block:calc(var(--u)*1.2)!important}
 .tt .c:nth-child(3){padding:calc(var(--u)*.5) 0}
 #title #season.fran .tt :is(.cut,.go,.arrows2 button){padding-block:calc(var(--u)*1)}
 .tr2 .badge{width:calc(var(--u)*3.4);height:calc(var(--u)*3.4);margin:0 0 0 calc(var(--u)*1)}
@@ -534,7 +533,6 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%} /* iPhones held sidewa
 .fran .trow .badge,.fran .trow p.who{line-height:1.5}
 
 #season .tt .nm small{display:inline;margin-left:calc(var(--u)*1.4)}
-#season .tt .gap .nm small{display:none}
 .fran .lastg b{white-space:nowrap}
 #title #season.fran .halves .who,#title #season.fran .halves .who button{white-space:nowrap;font-size:2cqh}
 .fran .halves .trow{font-size:2cqh;column-gap:.4cqh}

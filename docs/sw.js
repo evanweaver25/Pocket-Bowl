@@ -2,7 +2,7 @@
    ever complete and from one version: a file that does not match fails the download, and the old copy carries on. */
 const FILES = {
   "app/app.css": "sha256-YoxluIsagY6dEJr2LiOCCTzWqZDOegNxtC52kOWk7+Q=",
-  "app/app.js": "sha256-o/L3B/z8tBkFwAFk4RTTqSe1yLXOGTuBgzu8iBcmf58=",
+  "app/app.js": "sha256-5NtD/BSh0H2NYrU5mApsMbYiRw4/iveess5QDER3KUc=",
   "app/fonts/OFL.txt": "sha256-cFlgwygaV2XswLWb1O18pZ7tFldIB2vC/D6P2/65RLA=",
   "app/fonts/press-start-2p.woff2": "sha256-QhRLl70pQupgbl2IBoTq4Pe+XIBL3Vex+qxajXaZrm4=",
   "app/icons/icon-180.png": "sha256-bCQSV4f6fYFh09uVQNalookvcgAeB7ad7izYNpAXJhk=",
@@ -10,7 +10,7 @@ const FILES = {
   "app/icons/icon-512.png": "sha256-RradKyqd2A9019hDLzeM8MzdN1LmUDCLKSmHQXNl+gw=",
   "app/icons/icon-maskable-512.png": "sha256-EAx+S/7dnQ+8ykm+A5MI6Asf70e8aj5vPNTbqNZBW1Y=",
   "app/saves.js": "sha256-vxJOyHRNsNjv/Z4mvYvbiMBESgaSxRhViRcXj7E6ImE=",
-  "css/style.css": "sha256-Xc63U2EecTi4ST03vNFEt0PLOzK++n8CmWPkSPszSeE=",
+  "css/style.css": "sha256-UHrmnYaLlnYUk5UK7F2nqqAUusdCg2Oj3OSH+2/KBwk=",
   "index.html": "sha256-HlrmHv71KJa3IKP4UxNIvca4CBcpaFwAlOTcBfjoyeo=",
   "js/ai.js": "sha256-x4WcbOlTZfhVWr4oZYR76ljGdzB612QafH6svaHna0g=",
   "js/ambience.js": "sha256-cxGihpcEPPTqHIk0uW63fK+sAsxAB0CzCLgdP3EqLxY=",
@@ -43,7 +43,7 @@ const FILES = {
   "js/menu.js": "sha256-BRDsBb7j6J5nU6FvAl3hYG/L36XzT+BC/IHBrixtYSk=",
   "js/moments.js": "sha256-kmzsNWO+h45F6BmBIJ1E3UIjpqNuU+ODWMOItxxSrfY=",
   "js/moves.js": "sha256-KQ7YnXXhGPZZdYx41u+ZOaO01L+GrBMvNOTeyQucMVM=",
-  "js/office-ui.js": "sha256-ESnHqfFwKhKV+9zRUXWVyydRhiLf76odzUgqF46x37Q=",
+  "js/office-ui.js": "sha256-hMFVyZChzRamWKDnSC/p2Ln8f66CTd5okYnAKwaXiK0=",
   "js/overall.js": "sha256-Ia+tXp9NoDw9HX4+q/FYdoT9XPT+coO6KacnRMjcHYo=",
   "js/parts-ui.js": "sha256-lYMi+Qbthgy4p3rVhYjb6BrHXX5bL5cO/UbrCwyqSoQ=",
   "js/passing.js": "sha256-DmooaOEfruvCPwXdGmSX745bZIf/XrN+pU7WBtSpNGM=",
@@ -83,7 +83,7 @@ const FILES = {
   "manifest.webmanifest": "sha256-2hM+RYMQcrzvJTNmhgWcSN0gF5RAK+ggfouM1edT1kE="
 };
 const PREFIX = 'pocket-bowl-app-',
-  CACHE = PREFIX + '1.23.1-400b5334c9',
+  CACHE = PREFIX + '1.23.2-fa2b37702a',
   full = path => new URL(path, self.registration.scope).href;
 
 self.addEventListener('install', e =>
@@ -93,7 +93,7 @@ self.addEventListener('install', e =>
       try {
         await Promise.all(
           Object.entries(FILES).map(async ([path, integrity]) => {
-            const r = await fetch(full(path) + '?v=1.23.1-400b5334c9', { cache: 'reload', integrity });
+            const r = await fetch(full(path) + '?v=1.23.2-fa2b37702a', { cache: 'reload', integrity });
             if (!r.ok) throw new Error(path);
             await cache.put(full(path), r);
           })
