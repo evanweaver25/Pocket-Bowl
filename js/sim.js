@@ -62,7 +62,8 @@ export function updateLive(dt) {
   for (const r of world.recv) {
     if (r === c || r.stays) continue; // kept in to protect: he is moved with the line (blocking.js)
     if (holding) updateScramble(r, dt);
-    if (r === world.ctrl && (ball.flying || ball.loose) && inp.active) steer(r, r.speed, dt, inp);
+    if (r === world.ctrl && ball.loose && inp.active)
+      steer(r, r.speed, dt, inp); // a pass in the air is his to run down: you take over at the catch
     else if (r.hunt && ball.flying) {
       r.hunt.t -= dt;
       if (r.hunt.t > 0)

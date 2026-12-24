@@ -118,7 +118,7 @@ export function launch(tx, ty, bullet) {
   }
   // the receiver nearest the landing spot goes after the ball; a bullet is on him at once, so he is quicker to look for it
   if (best) best.hunt = { t: best.ballDelay * (bullet ? 0.4 : 1) };
-  if (userOff()) world.ctrl = best; // the player gets the receiver (a defender stays as picked before the snap)
+  if (userOff()) world.ctrl = best; // the ring goes to the receiver: yours to steer once he has it (sim.js)
   sfx.throw();
 }
 

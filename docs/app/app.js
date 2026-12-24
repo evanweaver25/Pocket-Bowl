@@ -3,7 +3,7 @@
 import { G } from '../js/state.js';
 import { collect, describe, pack, restore, undo, undoable, unpack } from './saves.js';
 
-const VERSION = '1.20.0';
+const VERSION = '1.20.1';
 const make = (tag, props, ...kids) => {
   const e = Object.assign(document.createElement(tag), props);
   e.append(...kids);
