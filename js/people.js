@@ -31,6 +31,47 @@ export function aged(p) {
 
 /* His potential as a grade: what you get to know of it. */
 export const grade = p => (p.pot >= 88 ? 'A' : p.pot >= 80 ? 'B' : p.pot >= 72 ? 'C' : p.pot >= 64 ? 'D' : 'F');
+/* What a team looking ahead sees in him: halfway to the middle of his grade while he can still grow. */
+const MIDDLE = { A: 91, B: 84, C: 76, D: 68, F: 60 };
+export const promise = p => (p.age < PRIME ? Math.max(overall(p), (overall(p) + MIDDLE[grade(p)]) / 2) : overall(p));
+
+/* ---------- a year older ---------- */
+
+/* Move the ratings that make up his OVR until it has changed by `by`. */
+function reshape(p, by) {
+  const to = Math.max(40, Math.min(97, overall(p) + by));
+  for (let i = 0; i < 40 && overall(p) !== to; i++)
+    for (const k of OVERALL[p.pos])
+      if (overall(p) !== to) p[k] = Math.max(10, Math.min(99, p[k] + Math.sign(to - overall(p))));
+}
+const BREAKOUT = 0.1, // of the young, a year: a leap, past what was expected of him
+  BUST = 0.12, // no progress, and less to hope for
+  FADES = 30, // the age from which he may lose a step
+  LEAVES = 32; // and from which he may retire
+/* His birthday: the young grow in leaps toward their potential, those in their prime hold, and the old lose ground.
+   Returns the change in OVR, which is none or enough to notice. */
+export function grow(p, rng = Math.random) {
+  const was = overall(p),
+    span = (lo, hi) => lo + Math.floor(rng() * (hi - lo + 1)),
+    young = p.age < PRIME;
+  p.age++;
+  if (young) {
+    const luck = rng(),
+      left = p.pot - was;
+    if (luck < BREAKOUT) {
+      p.pot = Math.min(97, Math.max(p.pot, was + 8) + 2);
+      reshape(p, span(8, 10));
+    } else if (luck < BREAKOUT + BUST) p.pot = Math.max(was, p.pot - span(5, 10));
+    else if (left >= 3) reshape(p, Math.min(left, 10, Math.max(3, Math.round(left * (0.35 + rng() * 0.4)))));
+  } else if (p.age >= FADES) {
+    const chance = Math.min(0.9, 0.45 + (p.age - FADES) * 0.12) * (lastsLonger(p.pos) ? 0.5 : 1);
+    if (rng() < chance) reshape(p, -span(3, p.age >= 33 ? 8 : 5));
+  }
+  if (p.age >= PRIME) p.pot = overall(p);
+  return overall(p) - was;
+}
+export const retires = (p, rng = Math.random) =>
+  p.age >= LEAVES && rng() < (p.age - LEAVES + 1) * (lastsLonger(p.pos) ? 0.1 : 0.2);
 
 const FIRST =
   'AARON ALVIN AMARI ANDRE BENNETT BRYCE CARLOS CEDRIC CLAY COOPER DAMON DARNELL DESHAWN DIEGO DREW ELI EMMETT EZRA FINLEY GAVIN GRANT HENRY IKE ISAAC JACE JAMIR JASPER JOEL KAI KEENAN KENDALL LANCE LEON LOGAN MALIK MASON MICAH NATE NICO OMAR PARKER QUENTIN RASHAD REGGIE RONAN RUBEN SAWYER SILAS TARIQ TATE TOBIAS TREVOR TYRELL VAUGHN WESLEY XAVI ZACK ZION'.split(
@@ -40,6 +81,15 @@ const LAST =
   'ALLRED ASHFORD BALLARD BANCROFT BARLOW BECKHAM BIRDSONG BLACKWOOD BOONE BRADSHER BRISCOE BROADNAX CALDER CANTRELL CARMODY CHILDRESS CLAYBORN COLBERT CONWAY CORRIGAN CRANSTON CUTLER DELACROIX DENTON DILLARD DORSETT DRUMMOND EASTMAN ECHOLS ELLISON FAIRCHILD FARROW FENWICK FORSYTHE FOXWORTH GALLOWAY GARRISON GENTRY GOODWIN GRESHAM HADLEY HALLOWAY HARTWELL HAWTHORNE HIGHTOWER HOLCOMB HUXLEY INGRAM IRONS JARDINE JESSUP KEATING KENDRICK KINGSLEY LANGFORD LATTIMORE LEDBETTER LOCKHART LOVELACE MABRY MARLOWE MCRAE MERCER MONTAGUE NETTLES NORWOOD OAKLEY OVERTON PAXTON PEMBROKE PICKETT PRUITT QUARLES RADFORD RAINEY RANDLE RIDGEWAY ROOKER SADLER SEABROOK SHELBY SILVA STANTON STOCKTON STRICKLAND TALBOT THORNE TILLMAN TRUITT UNDERWOOD VANCOURT WAKEFIELD WEATHERS WHITLOCK WINDHAM WOODARD YANCEY YATES ZELLER'.split(
     ' '
   );
+/* Once they are free again, the last names of today's players are used too. */
+const SURNAMES = [
+  ...new Set([
+    ...LAST,
+    ...Object.values(TEAMS)
+      .flatMap(everyone)
+      .map(p => p.name)
+  ])
+];
 /* The jersey numbers of each group, first to last. */
 const NUMBERS = {
   QB: [1, 19],
@@ -78,7 +128,7 @@ export function invent(id, pos, ovr, surnames, rng = Math.random) {
     if (p[k] !== undefined)
       p[k] = Math.max(10, Math.min(99, Math.round(p[k] + shift * (main.includes(k) ? 1 : 0.3) + noise())));
   p.first = pick(FIRST);
-  p.name = pick(LAST.filter(n => !surnames.includes(n))) || pick(LAST);
+  p.name = pick(SURNAMES.filter(n => !surnames.includes(n))) || pick(SURNAMES);
   const [lo, hi] = NUMBERS[groupOf(pos)];
   p.no = lo + Math.floor(rng() * (hi - lo + 1));
   p.age = ageFrom(pos, rng(), rng(), rng());

@@ -182,7 +182,7 @@ body{font-family:var(--pixel)}
 .trow{display:grid;gap:1cqh;align-items:center;font-size:2.3cqh;color:var(--chalk);padding:.9cqh 1cqh;text-align:center}
 .trow:nth-child(odd){background:#111826}
 .trow.h{font-size:1.8cqh;color:#8d9bb0;background:none;border-bottom:.5cqh solid #3a4658;padding-bottom:1.4cqh}
-.list:not(.pays) .trow>span:has(>.link),.list:not(.pays) .trow.h>span:first-child{text-align:left}
+.list:not(.pays) .trow>span:has(>:is(.link,.who)),.list:not(.pays) .trow.h>span:first-child{text-align:left}
 .trow.first>span:first-child{color:#4ade6a}
 .trow.out{opacity:.55}
 #season .pick{display:flex;gap:1cqh}

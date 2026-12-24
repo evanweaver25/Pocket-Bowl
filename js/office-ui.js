@@ -1,15 +1,21 @@
-/* The franchise's office: the offseason's steps, your team and its pay, cuts, free agency and the depth chart. */
+/* The franchise's office: the offseason's steps, what the winter changed, re-signing, your team and its pay,
+   cuts, free agency, the draft and the depth chart. */
 import { el } from './constants.js';
 import {
   CAP,
   FULL,
   GROUPS,
+  ROUNDS,
   at,
   cut,
   cutBill,
   gaps,
+  held,
+  illegal,
   move,
+  myPicks,
   nextYear,
+  onClock,
   openMarket,
   payroll,
   pool,
@@ -71,53 +77,260 @@ function capBar(f) {
 
 /* ---------- the offseason ---------- */
 
-export function office(host, f) {
-  const over = room(f, f.team) < 0,
-    empty = gaps(f, f.team),
-    now = over ? 0 : f.phase === 'ready' ? 3 : 1,
-    steps = el('div', 'steps'),
-    ending = signed(f, f.team).filter(p => p.deal.pay.length === 1).length;
-  const step = (i, title, text, open, off) => {
-    const b = button(i === now ? 'on' : '', i + 1 + ' ' + title, open);
-    b.appendChild(el('small', '', text));
-    b.disabled ||= off;
-    steps.appendChild(b);
+const some = (n, one, many = one + 'S') => n + ' ' + (n === 1 ? one : many);
+
+/* What free agency is up to: { on: your turn has come, over, text }. The second time round is after the draft. */
+function marketState(f, late) {
+  const over = f.phase === 'ready' || (!late && (f.phase === 'draft' || !!f.market?.late)),
+    on = f.phase === 'market' && f.market.late === late,
+    next = f.phase === (late ? 'draft' : 'cuts') && (!late || !onClock(f));
+  return {
+    over,
+    on,
+    next,
+    text: over
+      ? 'OVER'
+      : on
+        ? 'YOUR TURN'
+        : late && !next
+          ? 'AFTER THE DRAFT'
+          : illegal(f)
+            ? 'CUT FIRST'
+            : pool(f).length + ' TO SIGN'
   };
-  step(0, 'CUTS', over ? 'GET UNDER THE CAP' : 'YOU ARE UNDER THE CAP', () => go('pay'));
-  step(
-    1,
-    'FREE AGENTS',
-    { cuts: over ? 'CAP FIRST' : pool(f).length + ' TO SIGN', market: 'YOUR TURN', ready: 'OVER' }[f.phase],
-    () => {
-      if (f.phase === 'cuts') openMarket(f);
-      go('market');
-      changed();
+}
+function toMarket(f) {
+  if (f.phase === 'cuts' || f.phase === 'draft') openMarket(f);
+  go('market');
+  changed();
+}
+
+/* The steps, each { title, text, open, off, now }: `now` marks the one to do next, the first that asks for it. */
+function stepList(f) {
+  const wrong = illegal(f),
+    winter = f.news,
+    mine = held(f, f.team).length,
+    first = marketState(f, false),
+    last = marketState(f, true),
+    clock = f.draft && onClock(f),
+    empty = gaps(f, f.team);
+  return [
+    ...(winter
+      ? [
+          {
+            title: 'WHAT CHANGED',
+            text: some(winter.retired.length, 'PLAYER') + ' RETIRED',
+            open: () => go('winter'),
+            now: !winter.seen
+          },
+          {
+            title: 'RE-SIGN',
+            text: mine ? some(mine, 'DEAL IS', 'DEALS ARE') + ' UP' : 'NOBODY LEFT',
+            open: () => go('resign'),
+            off: !mine,
+            now: mine && !winter.asked && !wrong
+          }
+        ]
+      : []),
+    {
+      title: 'CUTS',
+      text: wrong || 'YOU ARE UNDER THE CAP',
+      open: () => go('pay'),
+      now: !!wrong && !clock
     },
-    over || f.phase === 'ready'
-  );
-  step(2, 'DEPTH CHART', 'PICK YOUR STARTERS', () => go('depth'));
-  step(
-    3,
-    'START SEASON',
-    f.phase !== 'ready' ? 'AFTER FREE AGENCY' : empty ? empty + ' STAND-IN' + (empty > 1 ? 'S' : '') : '16 GAMES',
-    () => {
-      startSeason(f);
-      changed();
+    {
+      title: 'FREE AGENTS',
+      text: first.text,
+      open: () => (mine ? go('release') : toMarket(f)),
+      off: first.over || !!wrong || !(first.on || first.next),
+      now: first.on || first.next
     },
-    over || f.phase !== 'ready'
-  );
+    ...(f.draft
+      ? [
+          {
+            title: 'DRAFT',
+            text: !clock ? 'OVER' : f.phase === 'draft' ? 'YOUR PICK' : 'SEE THE ROOKIES',
+            open: () => go('draft'),
+            off: !clock,
+            now: f.phase === 'draft' && !!clock
+          },
+          {
+            title: 'LAST SIGNINGS',
+            text: last.text,
+            open: () => toMarket(f),
+            off: last.over || !!wrong || !(last.on || last.next),
+            now: last.on || last.next
+          }
+        ]
+      : []),
+    { title: 'DEPTH CHART', text: 'PICK YOUR STARTERS', open: () => go('depth') },
+    {
+      title: 'START SEASON',
+      text: f.phase !== 'ready' ? 'WHEN ALL IS DONE' : empty ? some(empty, 'STAND-IN') : '16 GAMES',
+      open() {
+        startSeason(f);
+        changed();
+      },
+      off: !!wrong || f.phase !== 'ready',
+      now: f.phase === 'ready'
+    }
+  ];
+}
+
+export function office(host, f) {
+  const steps = el('div', 'steps'),
+    list = stepList(f),
+    now = list.find(s => s.now),
+    ending = signed(f, f.team).filter(p => p.deal.pay.length === 1).length;
+  list.forEach((s, i) => {
+    const b = button(s === now ? 'on' : '', i + 1 + ' ' + s.title, s.open);
+    b.appendChild(el('small', '', s.text));
+    b.disabled ||= !!s.off;
+    steps.appendChild(b);
+  });
   const note = el('div', 'panel');
   note.append(
     el('h3', '', 'NEXT YEAR'),
     'IF EVERYONE STAYS: ',
     el('b', nextYear(f, f.team) > CAP ? 'tier2' : 'tier4', money(nextYear(f, f.team))),
-    el('p', 'small', 'RISING DEALS COST MORE EACH YEAR. ' + ending + ' DEALS END AFTER THIS SEASON.')
+    el(
+      'p',
+      'small',
+      'RISING DEALS COST MORE EACH YEAR. ' + some(ending, 'DEAL ENDS', 'DEALS END') + ' AFTER THIS SEASON.'
+    )
   );
   host.append(el('h2', '', name(f.team) + ' - YEAR ' + f.year + ' OFFSEASON'), capBar(f), steps, note);
+  if (f.years?.length) {
+    const cols = '10cqh 1fr 16cqh 1fr',
+      past = el('div', 'list');
+    past.appendChild(cells('h', cols, ['YEAR', 'CHAMPIONS', 'YOU', '']));
+    for (const y of [...f.years].reverse())
+      past.appendChild(cells('', cols, [y.year, name(y.champion), y.w + '-' + y.l, y.finish]));
+    host.appendChild(past);
+  }
   footer(host, [
     ['MY TEAM', () => go('pay')],
     ['ROSTERS', () => showRoster(f.team)]
   ]);
+}
+
+/* ---------- what the winter changed, and deals that ran out ---------- */
+
+const signedBy = n => (n > 0 ? '+' : '') + n;
+
+export function winterPage(host, f) {
+  const { retired, changes } = f.news,
+    halves = el('div', 'halves'),
+    ours = Object.keys(changes)
+      .map(id => f.players[id])
+      .filter(p => p && (p.team === f.team || p.held === f.team))
+      .sort((a, b) => changes[b.id] - changes[a.id]),
+    table = (title, cols, heads, rows, none) => {
+      const box = el('div', 'panel'),
+        body = el('div', 'list');
+      body.append(cells('h', cols, heads), ...rows);
+      box.append(el('h3', '', title), body);
+      if (!rows.length) box.appendChild(el('p', 'small', none));
+      return box;
+    };
+  f.news.seen = true;
+  halves.append(
+    table(
+      'YOUR PLAYERS',
+      '1fr 8cqh 8cqh 8cqh 11cqh',
+      ['PLAYER', 'POS', 'AGE', 'OVR', 'CHANGE'],
+      ours.map(p =>
+        cells('', '1fr 8cqh 8cqh 8cqh 11cqh', [
+          person(p),
+          p.pos,
+          p.age,
+          rated(overall(p)),
+          el('b', changes[p.id] > 0 ? 'tier4' : 'tier1', signedBy(changes[p.id]))
+        ])
+      ),
+      'NOBODY CHANGED.'
+    ),
+    table(
+      'RETIRED',
+      '1fr 8cqh 8cqh 8cqh 17cqh',
+      ['PLAYER', 'POS', 'AGE', 'OVR', 'TEAM'],
+      [...retired]
+        .sort((a, b) => (b.team === f.team) - (a.team === f.team))
+        .map(p =>
+          cells(p.team === f.team ? 'first' : '', '1fr 8cqh 8cqh 8cqh 17cqh', [
+            el('span', 'who', p.name),
+            p.pos,
+            p.age,
+            rated(p.ovr),
+            name(p.team)
+          ])
+        ),
+      'NOBODY RETIRED.'
+    )
+  );
+  host.append(
+    el('h2', '', 'WHAT CHANGED'),
+    halves,
+    el(
+      'p',
+      'small',
+      'UNDER 26 GROW TOWARD THEIR POTENTIAL, 26 TO 29 HOLD, FROM 30 THEY FADE AND FROM 32 THEY MAY RETIRE.'
+    )
+  );
+}
+
+/* People to pick from: a row each, with a gold button that opens his page. */
+function choices(f, players, label) {
+  const priced = players.some(p => p.held !== 'draft'),
+    cols = '1fr 10cqh 10cqh 11cqh 22cqh' + (priced ? ' 16cqh' : '') + (label ? ' 20cqh' : ''),
+    list = el('div', 'list');
+  list.appendChild(
+    cells('h', cols, ['PLAYER', 'POS', 'AGE', 'OVR', 'POTENTIAL', ...(priced ? ['ASKS'] : []), ...(label ? [''] : [])])
+  );
+  for (const p of players)
+    list.appendChild(
+      cells('', cols, [
+        person(p),
+        p.pos,
+        p.age,
+        rated(overall(p)),
+        grade(p),
+        ...(priced ? [money(worth(p))] : []),
+        ...(label ? [button('go', label, () => go('player', { id: p.id }))] : [])
+      ])
+    );
+  return list;
+}
+
+export function resignPage(host, f) {
+  const mine = held(f, f.team),
+    top = el('div', 'bar');
+  f.news.asked = true;
+  top.append(el('h2', '', 'RE-SIGN'), capBar(f));
+  host.append(
+    top,
+    el('p', 'small', 'THEIR DEALS ARE UP. ONLY YOU CAN SIGN THEM UNTIL FREE AGENCY OPENS.'),
+    mine.length ? choices(f, mine, 'OFFER') : el('p', 'small', 'NOBODY LEFT TO RE-SIGN.')
+  );
+}
+export function releasePage(host, f) {
+  const mine = held(f, f.team);
+  host.append(
+    el('h2', '', 'OPEN FREE AGENCY?'),
+    el(
+      'div',
+      'champ',
+      some(mine.length, 'PLAYER') +
+        ' NOT RE-SIGNED: ' +
+        mine.map(p => p.name + ' (' + p.pos + ' ' + overall(p) + ')').join(', ')
+    ),
+    el('p', 'small', 'ANY TEAM CAN SIGN THEM ONCE IT OPENS.'),
+    button('danger', 'LET THEM GO', () => {
+      back();
+      toMarket(f);
+    }),
+    button('big', 'NOT YET', back)
+  );
 }
 
 /* ---------- your team and its pay ---------- */
@@ -128,11 +341,20 @@ const emptyAt = (f, groups) =>
 export function payPage(host, f) {
   const groups = Object.keys(GROUPS).filter(g => OFFENSE.includes(g) !== !!view.def),
     open = f.phase !== 'season',
-    cols = '1fr 9cqh 9cqh 10cqh 18cqh 13cqh 18cqh' + (open ? ' 17cqh' : ''),
+    cols = '1fr 9cqh 9cqh 10cqh 18cqh 13cqh 18cqh' + (open ? ' 20cqh 17cqh' : ''),
     list = el('div', 'list'),
     empty = emptyAt(f, groups);
   list.appendChild(
-    cells('h', cols, ['PLAYER', 'POS', 'AGE', 'OVR', 'THIS YEAR', 'YEARS', 'DEAL', ...(open ? [''] : [])])
+    cells('h', cols, [
+      'PLAYER',
+      'POS',
+      'AGE',
+      'OVR',
+      'THIS YEAR',
+      'YEARS',
+      'DEAL',
+      ...(open ? ['OWED IF CUT', ''] : [])
+    ])
   );
   for (const p of groups.flatMap(g => at(f, f.team, g)))
     list.appendChild(
@@ -144,7 +366,7 @@ export function payPage(host, f) {
         money(p.deal.pay[0]),
         p.deal.pay.length,
         p.deal.rising ? 'RISING' : 'FLAT',
-        ...(open ? [button('cut', 'CUT', () => go('cut', { id: p.id }))] : [])
+        ...(open ? [cutBill(p) ? money(cutBill(p)) : '-', button('cut', 'CUT', () => go('cut', { id: p.id }))] : [])
       ])
     );
   const head = el('div', 'bar');
@@ -187,60 +409,55 @@ export function cutPage(host, f) {
 
 /* ---------- free agency ---------- */
 
+const inFull = (f, n) => {
+  const p = f.players[n.id];
+  return p.name + ' (' + p.pos + ' ' + overall(p) + ')';
+};
+const TOLD = 8; // moves the news has room for
+/* What the others did since your last turn: the best players' moves, in the order they were made. */
 function newsLine(f) {
-  const list = f.market.news.map(n => {
-    const p = f.players[n.id];
-    return name(n.team) + ' ' + n.what + ' ' + p.name + ' (' + p.pos + ' ' + overall(p) + ')';
-  });
-  return list.length
-    ? 'SINCE YOUR LAST TURN: ' + list.join(', ') + '.'
-    : 'NOBODY HAS MADE A MOVE SINCE YOUR LAST TURN.';
+  const all = f.market.news,
+    ovr = n => overall(f.players[n.id]),
+    least = [...all].sort((a, b) => ovr(b) - ovr(a))[TOLD - 1],
+    told = all.filter(n => all.length <= TOLD || ovr(n) >= ovr(least)).slice(0, TOLD),
+    more = all.length - told.length;
+  if (!all.length) return 'NOBODY HAS MADE A MOVE SINCE YOUR LAST TURN.';
+  return (
+    'SINCE YOUR LAST TURN: ' +
+    told.map(n => name(n.team) + ' ' + n.what + ' ' + inFull(f, n)).join(', ') +
+    (more ? ', AND ' + some(more, 'SMALLER MOVE') : '') +
+    '.'
+  );
 }
+const positions = pos =>
+  tabs(
+    ['ALL', ...Object.keys(GROUPS)].map(g => [g, g]),
+    pos,
+    pos => ({ pos })
+  );
+const atPosition = (list, pos) => list.filter(p => pos === 'ALL' || groupOf(p.pos) === pos);
+const NOBODY = 'NOBODY LEFT AT THIS POSITION.';
 
 export function marketPage(host, f) {
   const open = f.phase === 'market',
     top = el('div', 'bar'),
-    list = el('div', 'list'),
-    cols = '1fr 10cqh 10cqh 11cqh 22cqh 16cqh 18cqh',
     pos = view.pos || 'ALL',
     turn = done => () => {
       takeTurn(f, { done });
       changed();
     };
-  top.append(el('h2', '', open ? 'FREE AGENTS' : 'FREE AGENCY IS OVER'), capBar(f));
+  top.append(el('h2', '', !open ? 'FREE AGENCY IS OVER' : f.market.late ? 'LAST SIGNINGS' : 'FREE AGENTS'), capBar(f));
   host.append(top, el('p', 'small', newsLine(f)));
   if (!open) {
-    host.appendChild(button('big', 'BACK TO THE OFFICE', back));
+    host.appendChild(button('big', f.phase === 'draft' ? 'ON TO THE DRAFT' : 'BACK TO THE OFFICE', back));
     return;
   }
-  const choice = el('div', 'bar');
-  choice.append(
-    tabs(
-      ['ALL', ...Object.keys(GROUPS)].map(g => [g, g]),
-      pos,
-      pos => ({ pos })
-    ),
-    button('', 'PASS', turn(false)),
-    button('', 'DONE', turn(true))
-  );
-  list.appendChild(cells('h', cols, ['PLAYER', 'POS', 'AGE', 'OVR', 'POTENTIAL', 'ASKS', '']));
-  const found = pool(f).filter(p => pos === 'ALL' || groupOf(p.pos) === pos);
-  for (const p of found)
-    list.appendChild(
-      cells('', cols, [
-        person(p),
-        p.pos,
-        p.age,
-        rated(overall(p)),
-        grade(p),
-        money(worth(p)),
-        button('go', 'SIGN', () => go('player', { id: p.id }))
-      ])
-    );
-  if (!found.length) list.appendChild(el('p', 'small', 'NOBODY LEFT AT THIS POSITION.'));
+  const choice = el('div', 'bar'),
+    found = atPosition(pool(f), pos);
+  choice.append(positions(pos), button('', 'PASS', turn(false)), button('', 'DONE', turn(true)));
   host.append(
     choice,
-    list,
+    found.length ? choices(f, found, 'SIGN') : el('p', 'small', NOBODY),
     el(
       'p',
       'small',
@@ -249,6 +466,51 @@ export function marketPage(host, f) {
         FULL +
         ' SIGNED. ONE SIGNING A TURN. PASS LETS THE OTHERS GO AND YOU MAY GET ANOTHER TURN; DONE ENDS IT FOR YOU.'
     )
+  );
+}
+
+/* ---------- the draft ---------- */
+
+export function draftPage(host, f) {
+  const now = onClock(f),
+    on = f.phase === 'draft' && !!now,
+    top = el('div', 'bar'),
+    pos = view.pos || 'ALL',
+    { news } = f.draft,
+    found = atPosition(held(f, 'draft'), pos);
+  top.append(
+    el(
+      'h2',
+      '',
+      on ? 'ROUND ' + (now.round + 1) + ', PICK ' + now.number : now ? "THIS YEAR'S ROOKIES" : 'THE DRAFT IS OVER'
+    ),
+    capBar(f)
+  );
+  host.appendChild(top);
+  if (news.length)
+    host.appendChild(
+      el('p', 'small', news.map(n => n.number + ' ' + name(n.team) + ' ' + inFull(f, n)).join(', ') + '.')
+    );
+  if (!now) {
+    host.append(
+      el('p', 'small', 'ROOKIES NOBODY PICKED ARE FREE AGENTS NOW.'),
+      button('big', 'BACK TO THE OFFICE', back)
+    );
+    return;
+  }
+  host.append(
+    el(
+      'p',
+      'small',
+      (on ? '' : 'THE DRAFT IS AFTER FREE AGENCY. ') +
+        'YOUR PICKS: ' +
+        myPicks(f).join(', ') +
+        '. A YEAR FOR 3 YEARS: ' +
+        ROUNDS.map((pay, i) => 'ROUND ' + (i + 1) + ' ' + money(pay)).join(', ') +
+        '.'
+    ),
+    positions(pos),
+    found.length ? choices(f, found, on ? 'DRAFT' : '') : el('p', 'small', NOBODY)
   );
 }
 

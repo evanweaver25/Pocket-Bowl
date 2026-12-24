@@ -16,7 +16,8 @@ teams, each with its own coach: pick yours and the computer's, then play both of
 Franchise mode: pick a team, cut it down to a $200M salary cap, take turns signing free agents, set the depth chart, then play
 sixteen weeks and the playoffs. Every other game is simulated with the real game engine. Everyone has an age, a potential and a
 contract, and a page with his ratings, awards, game log and past years. One franchise is saved, after every move and every game.
-Later years (aging, development, retirements and a draft) are still to come.
+Then the next year begins: some retire, the young grow and the old fade, contracts run out and can be renewed, and after free
+agency comes a three-round draft of 40 rookies and a last round of signings.
 
 The defensive alignment shown on the left, and the test scenarios behind the TEST button on the title screen, are for testing.
 
@@ -54,10 +55,10 @@ The defensive alignment shown on the left, and the test scenarios behind the TES
 | `js/popfx.js` | Each pop-up word's motion and effect, in gold or red |
 | `js/report.js` | The halftime and final screens: score by quarter and the top players |
 | `js/season.js` | Season rules: schedule, standings and tie-breaks, playoffs, adding up stats. No drawing or saving |
-| `js/franchise.js` | Franchise rules: contracts, the cap, cuts, free agency, the computer's teams, the depth chart. No drawing or saving |
-| `js/people.js` | Ages, potential and made-up new players |
+| `js/franchise.js` | Franchise rules: contracts, the cap, cuts, free agency, the draft, the turn of the year, the computer's teams, the depth chart. No drawing or saving |
+| `js/people.js` | Ages, potential, growing and fading, and made-up new players |
 | `js/season-ui.js`, `js/franchise-store.js` | The franchise's season screen and moving between its screens; saving it |
-| `js/office-ui.js`, `js/player-ui.js` | The offseason, payroll, cuts, free agents and depth chart; a player's page |
+| `js/office-ui.js`, `js/player-ui.js` | The offseason, re-signing, payroll, cuts, free agents, draft and depth chart; a player's page |
 | `js/simdrive.js` | SIM DEFENSE: playing out their drive without controlling it |
 | `js/coverage.js` | Lockdown coverage: who was on each receiver, and whether he was seen as covered |
 | `js/awards.js`, `js/awards-ui.js` | MVP, DMVP and All-Pro: the scoring, and the screen |

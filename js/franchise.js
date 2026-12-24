@@ -1,11 +1,11 @@
-/* The rules of a franchise: contracts, the salary cap, cuts, free agency and the depth chart. The season inside it is
-   season.js. No screen and no storage here: a franchise is a plain object that can be saved as it is.
+/* The rules of a franchise: contracts, the salary cap, cuts, free agency, the depth chart, and from one year to the
+   next the re-signings and the draft. The season inside it is season.js. No screen and no storage here: a franchise is a plain object that can be saved as it is.
    Money is in units of $100,000, so 155 is $15.5M. */
 import { awards } from './awards.js';
 import { overall } from './overall.js';
-import { LINEMEN, aged, fixed, freeNumber, groupOf, invent } from './people.js';
+import { LINEMEN, aged, fixed, freeNumber, groupOf, grow, invent, promise, retires } from './people.js';
 import { TEAMS, everyone } from './roster.js';
-import { newSeason, standings } from './season.js';
+import { finish, newSeason, standings } from './season.js';
 
 export const CAP = 2000,
   FULL = 32, // players a team may have signed
@@ -67,7 +67,12 @@ export const room = (f, team) => CAP - payroll(f, team);
 export const nextYear = (f, team) => signed(f, team).reduce((n, p) => n + (p.deal.pay[1] || 0), 0);
 export const pool = f =>
   Object.values(f.players)
-    .filter(p => !p.team)
+    .filter(p => !p.team && !p.held)
+    .sort((a, b) => overall(b) - overall(a));
+/* Those without a team whom not everyone may sign yet: `by` is the club whose deal with them ran out, or 'draft'. */
+export const held = (f, by) =>
+  Object.values(f.players)
+    .filter(p => p.held === by)
     .sort((a, b) => overall(b) - overall(a));
 
 export function cut(f, id) {
@@ -80,6 +85,9 @@ export function cut(f, id) {
 }
 /* He joins ahead of the first man at his position who is not as good. */
 export function sign(f, team, id, years, rising) {
+  join(f, team, id, deal(worth(f.players[id]), years, rising));
+}
+function join(f, team, id, terms) {
   const p = f.players[id],
     order = f.depth[team][groupOf(p.pos)],
     ahead = order.findIndex(x => overall(f.players[x]) < overall(p));
@@ -88,7 +96,8 @@ export function sign(f, team, id, years, rising) {
     signed(f, team).map(x => x.no)
   );
   p.team = team;
-  p.deal = deal(worth(p), years, rising);
+  p.held = null;
+  p.deal = terms;
   order.splice(ahead < 0 ? order.length : ahead, 0, id);
 }
 /* Why your team cannot sign him on these terms, or ''. */
@@ -161,11 +170,14 @@ export function newFranchise(team, rng = Math.random) {
     id: 'F' + Date.now().toString(36) + Math.floor(rng() * 1e6).toString(36),
     team,
     year: 1,
-    phase: 'cuts', // then 'market', 'ready' and 'season'
+    phase: 'cuts', // then 'market', from the second year 'draft' and 'market' again, 'ready' and 'season'
     players: {},
     depth: {}, // team -> position -> player ids, best first
     bills: {}, // team -> what its cuts cost this year
     market: null,
+    draft: null, // from the second year: { order, pick, news }
+    news: null, // and what the winter did: { retired, changes, seen, asked }
+    years: [], // how each past one ended
     season: null
   };
   for (const [id, t] of Object.entries(TEAMS)) {
@@ -181,17 +193,22 @@ export function newFranchise(team, rng = Math.random) {
       .sort((a, b) => b.deal.rate - a.deal.rate);
     for (const p of dear) if (payroll(f, id) > OPENING) p.deal = deal(p.deal.rate, p.deal.pay.length, true);
   }
-  const surnames = Object.values(f.players).map(p => p.name);
-  let n = 0;
-  for (const [g, count] of Object.entries(FREE))
-    for (let i = 0; i < count; i++) {
-      const ovr = rng() < GOOD ? 78 + rng() * 9 : 56 + rng() * 18,
-        id = 'f' + String(++n).padStart(3, '0'),
-        p = invent(id, g === 'OL' ? LINEMEN[i % 5] : g, Math.round(ovr), surnames, rng);
-      surnames.push(p.name);
-      f.players[id] = { ...p, team: null, deal: null, past: [] };
-    }
+  arrive(f, 'f', FREE, () => (rng() < GOOD ? 78 + rng() * 9 : 56 + rng() * 18), rng);
   return f;
+}
+/* New players without a team, `counts` at each position; `ovr` rolls how good each is. */
+function arrive(f, prefix, counts, ovr, rng) {
+  const surnames = Object.values(f.players).map(p => p.name),
+    list = [];
+  for (const [g, count] of Object.entries(counts))
+    for (let i = 0; i < count; i++) {
+      const pos = g === 'OL' ? LINEMEN[i % 5] : g,
+        id = prefix + String(list.length + 1).padStart(3, '0'),
+        p = invent(id, pos, Math.round(ovr()), surnames, rng);
+      surnames.push(p.name);
+      list.push((f.players[id] = { ...p, team: null, deal: null, past: [] }));
+    }
+  return list;
 }
 
 /* ---------- the computer's teams ---------- */
@@ -199,6 +216,7 @@ export function newFranchise(team, rng = Math.random) {
 /* How much a team's players at a position are worth on the field: starters count in full, the rest a little. */
 const MATTERS = { QB: 3, K: 0.5 },
   BACKUP = 0.2;
+const lesser = (a, b) => (promise(b) < promise(a) ? b : a);
 function strength(group, ovrs) {
   const { places, start } = GROUPS[group],
     best = [...ovrs, ...Array(places).fill(WEAK)].sort((a, b) => b - a).slice(0, places);
@@ -207,22 +225,27 @@ function strength(group, ovrs) {
 const ovrsAt = (f, team, group, except) =>
   at(f, team, group)
     .filter(p => p !== except)
-    .map(overall);
+    .map(promise);
 const loss = (f, team, p) => {
   const g = groupOf(p.pos);
   return strength(g, ovrsAt(f, team, g)) - strength(g, ovrsAt(f, team, g, p));
 };
 
+/* What cutting each of a team's players would save, and how much he would be missed. */
+const costs = (f, team) =>
+  signed(f, team).map(p => ({
+    p,
+    saves: p.deal.pay[0] - LOWEST - cutBill(p),
+    lost: Math.max(0.5, loss(f, team, p))
+  }));
+const leastMissed = (list, short) =>
+  list.filter(x => x.saves >= short).reduce((a, b) => (a && a.lost <= b.lost ? a : b), null);
+
 /* Over the cap: the least missed man whose salary is enough goes, or else the one who saves most for what he is worth. */
 function trim(f, team) {
   while (room(f, team) < 0) {
-    const list = signed(f, team).map(p => ({
-        p,
-        saves: p.deal.pay[0] - LOWEST - cutBill(p),
-        lost: Math.max(0.5, loss(f, team, p))
-      })),
-      enough = list.filter(x => x.saves >= -room(f, team)).sort((a, b) => a.lost - b.lost),
-      out = enough[0] || list.sort((a, b) => b.saves / b.lost - a.saves / a.lost)[0];
+    const list = costs(f, team),
+      out = leastMissed(list, -room(f, team)) || list.sort((a, b) => b.saves / b.lost - a.saves / a.lost)[0];
     if (out.saves <= 0) return;
     news(f, team, 'CUT', out.p);
     cut(f, out.p.id);
@@ -230,25 +253,40 @@ function trim(f, team) {
 }
 
 const WANTED = 2; // the least improvement worth a signing
-/* One turn in free agency: the free agent who would help most and fits under the cap, in place of the last man there if
-   the position is full. True if someone was signed. */
-function shop(f, team) {
+/* One signing from `list`: the one who would help most and fits under the cap, in place of the last man there if the
+   position is full. If need be, someone who would be missed less goes to make room. True if someone was signed. */
+function shop(f, team, list = pool(f), what = 'SIGNED') {
+  const spare = f.phase === 'market' && f.draft && !f.market.late ? ROOKIES : 0;
+  const others = costs(f, team);
   let best = null;
-  for (const p of pool(f)) {
+  for (const p of list) {
     const g = groupOf(p.pos),
       now = at(f, team, g),
-      out = now.length < GROUPS[g].places ? null : now.reduce((a, b) => (overall(b) < overall(a) ? b : a)),
-      gain = strength(g, [...ovrsAt(f, team, g, out), overall(p)]) - strength(g, ovrsAt(f, team, g));
+      out = now.length < GROUPS[g].places ? null : now.reduce(lesser),
+      gain = strength(g, [...ovrsAt(f, team, g, out), promise(p)]) - strength(g, ovrsAt(f, team, g));
     if (gain < WANTED || (best && gain <= best.gain)) continue;
-    const have = room(f, team) + (out ? out.deal.pay[0] - cutBill(out) : LOWEST),
-      years = Math.min(longest(p), overall(p) >= 75 ? 3 : 1),
-      rising = deal(worth(p), years, false).pay[0] > have;
-    if (deal(worth(p), years, rising).pay[0] <= have) best = { p, out, gain, years, rising };
+    const have = room(f, team) - spare + (out ? out.deal.pay[0] - cutBill(out) : LOWEST),
+      rising = worth(p) > have,
+      years = Math.min(longest(p), rising || overall(p) >= 75 ? 3 : 1),
+      short = deal(worth(p), years, rising).pay[0] - have,
+      makeRoom =
+        short > 0
+          ? leastMissed(
+              others.filter(x => groupOf(x.p.pos) !== g),
+              short
+            )
+          : null,
+      net = gain - (makeRoom ? makeRoom.lost : 0);
+    if ((short <= 0 || makeRoom) && net >= WANTED && (!best || net > best.gain))
+      best = { p, outs: [out, makeRoom?.p].filter(Boolean), gain: net, years, rising };
   }
   if (!best) return false;
-  if (best.out) cut(f, best.out.id);
+  for (const out of best.outs) {
+    news(f, team, 'CUT', out);
+    cut(f, out.id);
+  }
   sign(f, team, best.p.id, best.years, best.rising);
-  news(f, team, 'SIGNED', best.p);
+  news(f, team, what, best.p);
   return true;
 }
 
@@ -259,23 +297,27 @@ function news(f, team, what, p) {
   f.market.news.push({ team, what, id: p.id });
 }
 
-/* The computer's teams get under the cap, then everyone takes turns from the weakest up until a whole round passes. */
+/* The computer's teams get under the cap and keep whom they can of those whose deals ran out. Then everyone takes turns
+   from the weakest up until a whole round passes. It opens again, `late`, after the draft. */
 export function openMarket(f) {
   const total = id => signed(f, id).reduce((n, p) => n + overall(p), 0);
+  const late = f.phase === 'draft';
   f.phase = 'market';
   f.market = {
-    order: f.season
-      ? standings(f.season)
-          .map(r => r.team)
-          .reverse()
-      : Object.keys(TEAMS).sort((a, b) => total(a) - total(b)),
+    order: f.draft ? f.draft.order : Object.keys(TEAMS).sort((a, b) => total(a) - total(b)),
+    late,
     turn: 0,
     passes: 0,
     turns: 0,
     out: false, // you have said you are done
     news: [] // since your last turn
   };
-  for (const id of f.market.order) if (id !== f.team) trim(f, id);
+  for (const id of f.market.order)
+    if (id !== f.team) {
+      trim(f, id);
+      while (shop(f, id, held(f, id), 'KEPT'));
+    }
+  if (!late) for (const p of Object.values(f.players)) if (p.held !== 'draft') p.held = null;
   play(f);
 }
 function next(f, acted) {
@@ -292,7 +334,8 @@ function play(f) {
     if (team === f.team && !m.out) return;
     next(f, team !== f.team && shop(f, team));
   }
-  f.phase = 'ready';
+  f.phase = f.draft && !m.late ? 'draft' : 'ready';
+  if (f.phase === 'draft') pickOn(f);
 }
 /* Your turn: sign him, pass, or leave the rest to the others. */
 export function takeTurn(f, { id, years, rising, done } = {}) {
@@ -303,7 +346,113 @@ export function takeTurn(f, { id, years, rising, done } = {}) {
   play(f);
 }
 
+/* ---------- the draft ---------- */
+
+export const ROUNDS = [40, 20, 10]; // what a pick of each round is paid, for three years
+const TERM = 3,
+  ROOKIES = 50; // the cap room a computer's team keeps for its picks
+/* A class of 40: a few stars, many who will never start. */
+const CLASS = { QB: 3, RB: 3, WR: 6, TE: 3, OL: 6, K: 1, DL: 7, LB: 4, CB: 4, S: 3 };
+const readiness = rng => 52 + rng() * 16 + (rng() < 0.2 ? 4 + rng() * 10 : 0),
+  ceiling = (now, rng) => Math.min(97, Math.round(now + 3 + 25 * rng() * Math.sqrt(rng())));
+
+function draftClass(f, rng) {
+  for (const p of arrive(f, 'r' + f.year + '-', CLASS, () => readiness(rng), rng)) {
+    p.age = 21 + Math.floor(rng() * 3);
+    p.pot = ceiling(overall(p), rng);
+    p.held = 'draft';
+  }
+}
+/* Whose pick it is, and which: { team, round, number }; null once it is over. */
+export function onClock(f) {
+  const { order, pick } = f.draft,
+    round = Math.floor(pick / order.length);
+  return round < ROUNDS.length ? { team: order[pick % order.length], round, number: pick + 1 } : null;
+}
+export const myPicks = f =>
+  ROUNDS.map((_, r) => r * f.draft.order.length + f.draft.order.indexOf(f.team) + 1).filter(n => n > f.draft.pick);
+function take(f, id) {
+  const { team, round, number } = onClock(f);
+  join(f, team, id, deal(ROUNDS[round], TERM, false));
+  f.draft.news.push({ team, id, number });
+  f.draft.pick++;
+}
+/* The computer's pick: who helps most, now and later, and between equals whoever has the most to him. */
+function choose(f, team) {
+  const score = p => {
+    const g = groupOf(p.pos),
+      out = at(f, team, g).length < GROUPS[g].places ? null : at(f, team, g).reduce(lesser);
+    return strength(g, [...ovrsAt(f, team, g, out), promise(p)]) - strength(g, ovrsAt(f, team, g)) + promise(p) / 2;
+  };
+  return held(f, 'draft').reduce((a, b) => (score(b) > score(a) ? b : a)).id;
+}
+/* The computer's picks, up to yours or to the end. */
+function pickOn(f) {
+  for (let now = onClock(f); now; now = onClock(f)) {
+    if (now.team === f.team) return;
+    take(f, choose(f, now.team));
+  }
+  for (const p of held(f, 'draft')) p.held = null; // the undrafted can be signed by anyone
+  for (const team of f.draft.order)
+    if (team !== f.team)
+      for (const g of NAMES)
+        while (f.depth[team][g].length > GROUPS[g].places) cut(f, at(f, team, g).reduce(lesser).id);
+}
+export function draftHim(f, id) {
+  f.draft.news = [];
+  take(f, id);
+  pickOn(f);
+}
+
 /* ---------- the year ---------- */
+
+/* Why your team cannot go on as it is, or ''. */
+export const illegal = f =>
+  room(f, f.team) < 0 ? 'OVER THE CAP' : signed(f, f.team).length > FULL ? 'OVER ' + FULL + ' PLAYERS' : '';
+
+/* The season is behind you: some retire, everyone is a year older, contracts run down and a new class is ready. */
+export function nextOffseason(f, rng = Math.random) {
+  const rows = standings(f.season),
+    me = rows.find(r => r.team === f.team),
+    brief = p => ({ name: p.first[0] + '. ' + p.name, pos: p.pos, age: p.age, ovr: overall(p), team: p.team }),
+    retired = [],
+    changes = {}; // player id -> what the winter did to his OVR, of those on a team
+  f.years = [
+    ...(f.years || []),
+    { year: f.year, champion: f.season.champion, w: me.w, l: me.l, finish: finish(f.season) }
+  ];
+  f.year++;
+  f.phase = 'cuts';
+  f.market = f.season = null;
+  f.draft = { order: rows.map(r => r.team).reverse(), pick: 0, news: [] };
+  for (const [id, p] of Object.entries(f.players)) {
+    const idle = !p.team && (p.age >= 29 || promise(p) < 70), // a year without a team is the end for most
+      by = grow(p, rng);
+    if (idle || retires(p, rng)) {
+      if (p.team) retired.push(brief(p));
+      delete f.players[id];
+      continue;
+    }
+    if (!p.team) continue;
+    if (by) changes[id] = by;
+    const d = p.deal;
+    d.paid += d.pay.shift();
+    d.served++;
+    if (!d.pay.length) {
+      p.held = p.team;
+      p.team = p.deal = null;
+    }
+  }
+  for (const team of Object.keys(f.depth)) {
+    f.bills[team] = 0;
+    for (const g of NAMES)
+      f.depth[team][g] = f.depth[team][g]
+        .filter(id => f.players[id]?.team === team)
+        .sort((a, b) => overall(f.players[b]) - overall(f.players[a]));
+  }
+  f.news = { retired: retired.sort((a, b) => b.ovr - a.ovr), changes, seen: false, asked: false };
+  draftClass(f, rng);
+}
 
 export function startSeason(f) {
   f.season = newSeason(f.team, Object.keys(TEAMS), f.year);

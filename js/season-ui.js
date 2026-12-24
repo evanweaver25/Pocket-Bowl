@@ -3,10 +3,20 @@
    rules are in franchise.js and season.js, and the keeping of it in franchise-store.js. */
 import { awardsPage } from './awards-ui.js';
 import { $, btn, el, screenEl } from './constants.js';
-import { closeYear, clubs, newFranchise } from './franchise.js';
+import { closeYear, clubs, newFranchise, nextOffseason } from './franchise.js';
 import { franchise, loadFranchise, loading, saveFranchise, savedWhere } from './franchise-store.js';
 import { resumeGame, startGame } from './game.js';
-import { cutPage, depthPage, marketPage, office, payPage } from './office-ui.js';
+import {
+  cutPage,
+  depthPage,
+  draftPage,
+  marketPage,
+  office,
+  payPage,
+  releasePage,
+  resignPage,
+  winterPage
+} from './office-ui.js';
 import { playerPage } from './player-ui.js';
 import { quickGame } from './quicksim.js';
 import { ROSTER, TEAMS, setTeams } from './roster.js';
@@ -38,7 +48,7 @@ import { row } from './stats.js';
 import { IDS, chooseTeams, setClubPick, strengths } from './teams-ui.js';
 import { showTitle } from './ui.js';
 
-/* What is showing: `page` is 'hub', 'pay', 'cut', 'market', 'depth', 'player', 'stats', 'leaders', 'awards' or 'confirm'.
+/* What is showing: `page` is 'hub' or one of PAGES below.
    With it goes what that page needs: the player (id), the tab, the position, the team whose stats are up. */
 export let view = { page: 'hub' };
 let trail = [], // the screens BACK leads through, each with how far down it was scrolled
@@ -274,7 +284,14 @@ function hub(host, s) {
   if (busy) host.appendChild(el('div', 'busy', busy));
   else if (g) nextGame(host, s, g);
   else if (s.champion)
-    host.appendChild(el('p', 'small', 'YEAR ' + s.number + ' IS OVER. THE NEXT OFFSEASON ARRIVES IN A COMING UPDATE.'));
+    host.appendChild(
+      button('big', 'ON TO YEAR ' + (s.number + 1), () => {
+        G.resume = null;
+        nextOffseason(franchise);
+        changed();
+        $('title').scrollTop = 0;
+      })
+    );
   else
     host.appendChild(
       button('big', roundOf(s) ? 'SIM THE PLAYOFFS' : 'SIM THE REST OF THE WEEK', () => run(() => simRest(s, s.week)))
@@ -358,6 +375,10 @@ const PAGES = {
   pay: { draw: payPage, wide: true },
   cut: { draw: cutPage },
   market: { draw: marketPage, wide: true },
+  winter: { draw: winterPage, wide: true },
+  resign: { draw: resignPage, wide: true },
+  release: { draw: releasePage },
+  draft: { draw: draftPage, wide: true },
   depth: { draw: depthPage, wide: true },
   player: { draw: playerPage, wide: true },
   confirm: { draw: confirmNew },

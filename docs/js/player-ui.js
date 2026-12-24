@@ -1,7 +1,7 @@
 /* One player of the franchise: who he is, his ratings, contract, years, awards and stats, and the place to sign or cut him. */
 import { archetype } from './archetypes.js';
 import { el } from './constants.js';
-import { deal, longest, refusal, takeTurn, worth } from './franchise.js';
+import { ROUNDS, deal, draftHim, longest, onClock, refusal, sign, takeTurn, worth } from './franchise.js';
 import { overall } from './overall.js';
 import { grade } from './people.js';
 import { ratingsOf } from './roster-ui.js';
@@ -41,14 +41,17 @@ function contract(f, p) {
   );
 }
 
-/* The terms to sign him on, while it is your turn in free agency. */
+/* Whether you may sign him now: your turn in free agency, or his deal with you ran out. */
+const mayOffer = (f, p) => (p.held ? p.held === f.team : f.phase === 'market');
+/* The terms to sign him on. */
 function offer(f, p) {
   const most = longest(p),
     years = Math.min(view.years || Math.min(3, most), most),
     rising = !!view.rising && years > 1,
     no = refusal(f, p, years, rising),
     go = button('big', no || 'SIGN HIM', () => {
-      takeTurn(f, { id: p.id, years, rising });
+      if (p.held) sign(f, f.team, p.id, years, rising);
+      else takeTurn(f, { id: p.id, years, rising });
       back();
       changed();
     });
@@ -73,6 +76,19 @@ function offer(f, p) {
   );
 }
 
+function pick(f, p) {
+  const { round, number } = onClock(f);
+  return panel(
+    'ROUND ' + (round + 1) + ', PICK ' + number,
+    payTable(f, deal(ROUNDS[round], 3, false).pay),
+    button('big', 'DRAFT HIM', () => {
+      draftHim(f, p.id);
+      back();
+      changed();
+    })
+  );
+}
+
 function years(f, p) {
   const cols = '10cqh 12cqh 1fr',
     box = el('div', 'list');
@@ -83,18 +99,15 @@ function years(f, p) {
   return panel('HISTORY', box);
 }
 
+const status = p =>
+  p.team ? name(p.team) : !p.held ? 'FREE AGENT' : p.held === 'draft' ? 'ROOKIE' : name(p.held) + ' (DEAL IS UP)';
+
 export function playerPage(host, f) {
   const p = f.players[view.id],
     type = archetype(p),
     head = el('div', 'bar'),
     who = el('h2', '', '#' + p.no + ' ' + p.first + ' ' + p.name);
-  who.appendChild(
-    el(
-      'small',
-      '',
-      p.pos + ', AGE ' + p.age + ', ' + (p.team ? name(p.team) : 'FREE AGENT') + (type ? ', ' + type.name : '')
-    )
-  );
+  who.appendChild(el('small', '', p.pos + ', AGE ' + p.age + ', ' + status(p) + (type ? ', ' + type.name : '')));
   head.append(
     who,
     tabs(
@@ -127,7 +140,8 @@ export function playerPage(host, f) {
   top.append(big('OVERALL', rated(overall(p))), big('POTENTIAL', el('b', '', grade(p))), panel('RATINGS', all));
   const low = el('div', 'halves');
   if (p.team) low.appendChild(contract(f, p));
-  else if (f.phase === 'market') low.appendChild(offer(f, p));
+  else if (mayOffer(f, p)) low.appendChild(offer(f, p));
+  else if (p.held === 'draft' && f.phase === 'draft') low.appendChild(pick(f, p));
   low.appendChild(years(f, p));
   host.append(top, low);
 }

@@ -295,7 +295,9 @@ export function playerStats(host, p, book) {
     host.appendChild(el('p', 'small', 'NO STATS ARE KEPT FOR OFFENSIVE LINEMEN.'));
     return;
   }
-  const tab = fits.some(([i]) => i === statTab) ? statTab : fits[0][0],
+  const tab = fits.some(([i]) => i === statTab)
+      ? statTab
+      : (fits.find(([, t]) => t === 'REC' && p.pos !== 'RB') || fits[0])[0],
     cols = TABLES[tab].cols.filter(c => c[2] !== 'total');
   if (fits.length > 1) host.appendChild(choices('', fits, tab, i => (statTab = i)));
   const both = (name, stats, games, mine) => [
