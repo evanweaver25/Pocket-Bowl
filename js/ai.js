@@ -95,13 +95,14 @@ export function aiFieldGoal(kd) {
   else sfx.miss();
 }
 
+const DROP_BACK = { x: 0, y: 0.8, active: true }; // the stick as he backs off from center
 /* Called every live frame while the computer has the ball. Returns the carrier's stick input. */
 export function aiOffense(dt) {
   const c = ball.carrier;
   if (!c || ball.flying) return IDLE;
   if (c === world.qb) {
     if (G.play.kind === 'pass' && !G.committed) aiQB(dt);
-    if (!G.committed) return IDLE;
+    if (!G.committed) return c.y < c.dropTo ? DROP_BACK : IDLE;
     if (G.play.side && c.y > G.losY - PPY && (c.x - CX) * G.play.side < SWEEP_WIDE)
       return { x: G.play.side * 0.95, y: -0.3, active: true }; // get to the edge before turning up
   }

@@ -26,6 +26,8 @@ export const lineOf = (team, y0) =>
     return o;
   });
 
+const DROP = 2; // yards the computer's quarterback lines up closer on a pass, and then drops back (ai.js)
+
 export function setupPlay() {
   const y0 = G.losY,
     OT = G.off,
@@ -42,7 +44,10 @@ export function setupPlay() {
     return;
   }
   callDefense(DT, form);
-  world.qb = mk(OT, 'QB', CX, y0 + pl.qbBack * PPY, ROSTER[OT].qb);
+  const drops = pl.kind === 'pass' && !pl.fake && !userOff(), // not on play action, where it would change the fake
+    depth = y0 + pl.qbBack * PPY;
+  world.qb = mk(OT, 'QB', CX, drops ? y0 + Math.max(1, pl.qbBack - DROP) * PPY : depth, ROSTER[OT].qb);
+  world.qb.dropTo = drops ? depth : 0;
   const five = personnel(OT, form.pos);
   world.recv = pl.players.map((def, i) => {
     const p = mk(OT, 'WR', def.x, y0 + def.back * PPY, five[i]);
@@ -102,7 +107,7 @@ export function setupPlay() {
   G.fx = null;
   G.downBall = null;
   G.pickedBy = null;
-  resetCamera(camAt(world.qb.y));
+  resetCamera(camAt(depth)); // framed for where he throws from
   screenEl.dataset.kind = pl.kind;
   screenEl.dataset.side = userDef() ? 'def' : 'off';
   $('pname').textContent = userDef() ? '' : pl.name;
