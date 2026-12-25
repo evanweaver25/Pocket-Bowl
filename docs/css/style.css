@@ -292,7 +292,7 @@ body{font-family:var(--pixel)}
 :is(#call,#dcall) .hb button{padding:1.2cqh 1.6cqh}
 .bar{display:flex;gap:1.3cqh}
 .bar button{flex:1;padding:1.7cqh 0;white-space:nowrap}
-.split{flex:1;min-height:0;display:flex;gap:2cqh}
+:is(#call,#dcall) .split{flex:1;min-height:0;display:flex;gap:2cqh}
 .plan{flex:none;width:40.5%;display:flex;flex-direction:column;gap:1.6cqh}
 .plays{flex:1;min-height:0;display:flex;flex-direction:column;gap:1cqh}
 .plays button{flex:0 1 9.4cqh;min-height:0;text-align:left;padding:0 2cqh;font-size:min(2.4cqh,1.1cqw)}
