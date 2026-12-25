@@ -48,7 +48,7 @@ function showTab(t) {
   if (!hasPlays(t, f)) t = TABS.indexOf('SHORT'); // the run tab without a back
   G.tab = t;
   let n = 0;
-  document.querySelectorAll('.card').forEach(c => {
+  document.querySelectorAll('#cards .card').forEach(c => {
     const on = c.dataset.tag === TABS[t] && playable(PLAYS[+c.dataset.i], f);
     c.hidden = !on;
     if (on) c.querySelector('.n b').textContent = String(++n);
@@ -75,7 +75,7 @@ function showForm(id) {
   G.formPick = id;
   const f = formationOf(id);
   document.querySelectorAll('.fbtn').forEach(b => b.classList.toggle('on', b.dataset.form === f.id));
-  document.querySelectorAll('.card').forEach(c => {
+  document.querySelectorAll('#cards .card').forEach(c => {
     const pl = lineUp(PLAYS[+c.dataset.i], f);
     drawPlayArt(c.querySelector('canvas'), pl, personnel('home', f.pos));
   });
@@ -83,7 +83,7 @@ function showForm(id) {
 }
 
 export function chooseNth(n) {
-  const c = [...document.querySelectorAll('.card')].filter(c => !c.hidden)[n];
+  const c = [...document.querySelectorAll('#cards .card')].filter(c => !c.hidden)[n];
   if (c) choose(+c.dataset.i);
 }
 
