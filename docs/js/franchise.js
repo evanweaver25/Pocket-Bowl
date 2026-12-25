@@ -18,6 +18,7 @@ import {
   retires,
   scoutMiss
 } from './people.js';
+import { noteYear, retire } from './records.js';
 import { TEAMS, everyone, listed } from './roster.js';
 import { finish, newSeason, standings, played } from './season.js';
 
@@ -477,7 +478,13 @@ export const illegal = f =>
 export function nextOffseason(f, rng = Math.random) {
   const rows = standings(f.season),
     me = rows.find(r => r.team === f.team),
-    brief = p => ({ name: p.first[0] + '. ' + p.name, pos: p.pos, age: p.age, ovr: overall(p), team: p.team }),
+    brief = p => ({
+      name: p.first[0] + '. ' + p.name,
+      pos: p.pos,
+      age: p.age,
+      ovr: overall(p),
+      team: p.team || p.past.at(-1)?.team
+    }),
     { seeds } = f.season,
     retired = [],
     changes = {}; // player id -> what the winter did to his OVR, of those on a team
@@ -493,7 +500,8 @@ export function nextOffseason(f, rng = Math.random) {
     const idle = !p.team && (p.age >= 29 || promise(p) < 70), // a year without a team is the end for most
       by = grow(p, rng);
     if (idle || retires(p, rng)) {
-      if (p.team) retired.push(brief(p));
+      const honored = retire(f, p);
+      if (p.team || honored) retired.push({ ...brief(p), honored });
       delete f.players[id];
       continue;
     }
@@ -554,6 +562,7 @@ export function closeYear(f) {
           Object.keys(prizes).filter(k => prizes[k].some(x => x.p.id === p.id))
         )
       );
+  noteYear(f);
 }
 
 /* Your team by position: its players, the average of the starters (an empty spot counts as its stand-in, 50), and whether

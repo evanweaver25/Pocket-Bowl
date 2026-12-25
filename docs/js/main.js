@@ -30,7 +30,7 @@ import { initTips } from './tips.js';
 import { tickPops } from './popups.js';
 import { initSpeed, pace } from './speed.js';
 import { G, ball, userDef, userOff, world } from './state.js';
-import { buildCards, setMode, updateHud } from './ui.js';
+import { buildCalls, setMode, updateHud } from './ui.js';
 
 let lastMM = '', // what the HUD last showed, so it is only redrawn when that changes
   lastWho = null,
@@ -48,11 +48,11 @@ function update(dt) {
     $('who').replaceChildren(
       el('b', '', '#' + who.no + ' ' + who.first + ' ' + who.name),
       el('br'),
-      stats.map(k => k.toUpperCase() + ' ' + who[k]).join(' ')
+      stats.map(k => k.toUpperCase() + ' ' + who[k]).join('\n')
     );
   }
   const mm = ud || movesMode(),
-    lab = ud ? (G.mode === 'pre' ? 'DASH' : 'DASH\nTAP:JUMP') : mm ? 'MOVES' : 'THROW';
+    lab = ud ? (G.mode === 'pre' ? 'DASH' : 'DASH\nTAP:JUMP') : mm || G.play.kind === 'run' ? 'MOVES' : 'THROW';
   if (lab !== lastMM) {
     lastMM = lab;
     $('ringR').textContent = lab;
@@ -195,7 +195,7 @@ function boot(d) {
     setupPlay();
     setMode('title');
   }
-  buildCards();
+  buildCalls();
   updateHud();
   requestAnimationFrame(loop);
 }

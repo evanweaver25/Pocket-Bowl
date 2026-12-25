@@ -1,4 +1,4 @@
-/* The screen's shape: the field in the middle, a black strip for each thumb beside it. On a phone held (or locked) upright the whole
+/* The screen's shape: a handheld console, the field in the middle and a strip for each thumb beside it. On a phone held (or locked) upright the whole
    screen is drawn turned a quarter, so the game is always played with the phone sideways. */
 import { $, W, cv, screenEl, setHeight } from './constants.js';
 
@@ -43,7 +43,7 @@ export function overPicture() {
         x: (x + e.offsetLeft - box.offsetLeft) * k + CROP,
         y: -999,
         w: e.offsetWidth * k,
-        h: 999 + (y + e.offsetTop + e.offsetHeight) * k + CROP
+        h: 999 + (y + e.offsetTop + e.offsetHeight - box.offsetTop) * k + CROP
       });
   };
   const te = $('teblock');

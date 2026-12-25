@@ -84,7 +84,7 @@ export function aiFieldGoal(kd) {
   if (!G.auto) crowdReact((t === 'home') === good, 0.7);
   G.playIdx = 1;
   setupPlay();
-  $('dline').textContent = '';
+  $('pdef').textContent = '';
   showResult(
     good ? 'FIELD GOAL IS GOOD!' : 'NO GOOD',
     (good ? '+3 FOR ' : '') + ROSTER[t].name + ' ' + kd + ' YD' + (good ? '' : '. ' + miss),

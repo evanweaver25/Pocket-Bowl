@@ -14,6 +14,8 @@ import { offHome } from './office-ui.js';
 import { changesPage, draftPage, marketPage, picksPage } from './signing-ui.js';
 import { teamPage } from './squad-ui.js';
 import { playerPage } from './player-ui.js';
+import { freshLines, noteGame } from './records.js';
+import { recordsPage } from './records-ui.js';
 import { quickGame } from './quicksim.js';
 import { ROSTER, TEAMS, setTeams } from './roster.js';
 import { WEEKS, isDone, isOut, lastGame, myGame, opponent, otherGames, plays, recordGame } from './season.js';
@@ -72,7 +74,7 @@ export function changed() {
 /* ---------- playing and simulating ---------- */
 
 function enter(s, g, result) {
-  if (!recordGame(s, g.id, result)) return;
+  if (!noteGame(franchise, g, () => recordGame(s, g.id, result))) return;
   if (s.champion) closeYear(franchise);
   saveFranchise(franchise);
 }
@@ -138,7 +140,9 @@ const simMine = (s, g) =>
 function record(fixture, box) {
   const s = franchise?.season,
     g = s?.id === fixture.season ? s.games.find(x => x.id === fixture.game) : null;
-  if (g && !isDone(g)) enter(s, g, resultFor(g, s.team, box));
+  if (!g || isDone(g)) return;
+  enter(s, g, resultFor(g, s.team, box));
+  box.news = freshLines(franchise); // for the final screen
 }
 function backFromGame() {
   const s = franchise?.season,
@@ -205,7 +209,8 @@ const PAGES = {
   player: playerPage,
   stats: statTables,
   leaders,
-  awards: awardsPage
+  awards: awardsPage,
+  records: recordsPage
 };
 
 export function render() {

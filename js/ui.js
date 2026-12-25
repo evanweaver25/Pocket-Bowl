@@ -2,8 +2,8 @@
 import { drawPlayArt } from './art.js';
 import { $, OWN_GOAL, PPY, TOP_GOAL, btn, el, screenEl } from './constants.js';
 import { closeMenu } from './menu.js';
-import { choose, goForTwo, kickTry, resumeGame, toMenu } from './game.js';
-import { openDefCall } from './defcall-ui.js';
+import { choose, goForTwo, kickTry, resumeGame } from './game.js';
+import { leaveDefCall, openDefCall } from './defcall-ui.js';
 import { openHuddle } from './huddle.js';
 import { canTimeout, useTimeout } from './rules.js';
 import { chooseTeams } from './teams-ui.js';
@@ -33,7 +33,7 @@ export function setMode(m) {
   closeMenu();
   if (m !== 'dead') G.roam = null;
   $('prompt').classList.toggle('show', m === 'pre');
-  if (['pre', 'pat', 'huddle', 'dcall'].includes(m)) G.openedAt = performance.now();
+  if (['pre', 'pat', 'huddle', 'call', 'dcall'].includes(m)) G.openedAt = performance.now();
   if (m !== 'pre') return;
   G.tookTimeout = false;
   $('prompt').classList.toggle('nohint', !!G.seenHint[isKick(G.play) ? 'kick' : userDef() ? 'def' : 'off']);
@@ -43,22 +43,35 @@ const TABS = ['RUN', 'SHORT', 'MEDIUM', 'DEEP', 'P-ACT', 'QB', 'KICK'];
 
 const hasPlays = (t, f) => PLAYS.some(p => p.tag === TABS[t] && playable(p, f) && !(G.two && isKick(p))); // no kicking on a try for two
 
+let picked = 0; // the play CALL PLAY would run
+
+/* Marks a play in the list and draws it large beside it. */
+function pick(i) {
+  picked = i;
+  const f = formationOf(G.formPick);
+  for (const b of $('plays').children) b.classList.toggle('on', +b.dataset.i === i);
+  $('goPlay').disabled = tooLong(PLAYS[i]);
+  drawPlayArt($('pprev'), lineUp(PLAYS[i], f), personnel('home', f.pos));
+}
+
 function showTab(t) {
   const f = formationOf(G.formPick);
   if (!hasPlays(t, f)) t = TABS.indexOf('SHORT'); // the run tab without a back
   G.tab = t;
-  let n = 0;
-  document.querySelectorAll('#cards .card').forEach(c => {
-    const on = c.dataset.tag === TABS[t] && playable(PLAYS[+c.dataset.i], f);
-    c.hidden = !on;
-    if (on) c.querySelector('.n b').textContent = String(++n);
-    c.classList.toggle('sel', +c.dataset.i === G.playIdx);
-    c.disabled = tooLong(PLAYS[+c.dataset.i]);
+  const list = [...$('plays').children].filter(b => {
+    const pl = PLAYS[+b.dataset.i];
+    b.hidden = pl.tag !== TABS[t] || !playable(pl, f);
+    b.disabled = tooLong(pl);
+    return !b.hidden;
   });
+  list.forEach((b, i) => (b.firstChild.textContent = i + 1 + ' '));
   document.querySelectorAll('.ptab').forEach((b, i) => {
     b.classList.toggle('on', i === t);
     b.disabled = !hasPlays(i, f);
   });
+  // the play that was picked, where it is in this tab
+  const at = list.find(b => +b.dataset.i === picked && !b.disabled) || list.find(b => !b.disabled) || list[0];
+  pick(+at.dataset.i);
 }
 
 /* Left and right arrows: the next tab that has plays in it. */
@@ -70,27 +83,24 @@ export function stepTab(dir) {
   showTab(t);
 }
 
-/* Show the play menu for a formation: the diagrams are redrawn with its players lined up. */
+/* Show the play menu for a formation. */
 function showForm(id) {
   G.formPick = id;
-  const f = formationOf(id);
-  document.querySelectorAll('.fbtn').forEach(b => b.classList.toggle('on', b.dataset.form === f.id));
-  document.querySelectorAll('#cards .card').forEach(c => {
-    const pl = lineUp(PLAYS[+c.dataset.i], f);
-    drawPlayArt(c.querySelector('canvas'), pl, personnel('home', f.pos));
-  });
+  document.querySelectorAll('.fbtn').forEach(b => b.classList.toggle('on', b.dataset.form === formationOf(id).id));
   showTab(G.tab);
 }
 
-export function chooseNth(n) {
-  const c = [...document.querySelectorAll('#cards .card')].filter(c => !c.hidden)[n];
-  if (c) choose(+c.dataset.i);
+export function pickNth(n) {
+  const b = [...$('plays').children].filter(b => !b.hidden)[n];
+  if (b && !b.disabled) pick(+b.dataset.i);
 }
+export const callPicked = () => settled() && choose(picked);
 
 let from = 'huddle'; // where BACK leads: the huddle, or the line of scrimmage after CHANGE PLAY
 export function openCall(back) {
   if (back || G.mode === 'huddle' || G.mode === 'pre') from = back || G.mode;
   setMode('call');
+  picked = G.playIdx;
   syncTimeouts();
   G.tab = Math.max(0, TABS.indexOf(PLAYS[G.playIdx].tag));
   showForm(G.form);
@@ -101,23 +111,16 @@ export function closeCall() {
   else openHuddle();
 }
 
-export function buildCards() {
-  const host = $('cards');
+export function buildCalls() {
   PLAYS.forEach((pl, i) => {
-    const b = btn('card', undefined, () => {
-        unlockAudio();
-        choose(i);
-      }),
-      cvs = el('canvas'),
-      name = el('span', 'n');
-    b.dataset.tag = pl.tag;
+    const b = btn('', undefined, () => pick(i));
     b.dataset.i = i;
-    cvs.width = 108;
-    cvs.height = 120;
-    name.append(el('b'), pl.name); // the b is its number in the tab
-    b.append(cvs, name, el('span', 't', pl.tag));
-    host.appendChild(b);
-    drawPlayArt(cvs, pl, personnel('home', formationOf(G.form).pos));
+    b.append(el('span', 'kbd'), pl.name); // the span is its number in the tab
+    $('plays').appendChild(b);
+  });
+  $('goPlay').addEventListener('click', () => {
+    unlockAudio();
+    callPicked();
   });
   FORMATIONS.forEach(f => {
     const b = btn('fbtn', undefined, () => showForm(f.id));
@@ -126,9 +129,8 @@ export function buildCards() {
     $('forms').appendChild(b);
   });
   TABS.forEach((name, t) => $('ptabs').appendChild(btn('ptab', name, () => showTab(t))));
-  $('back').addEventListener('click', closeCall);
+  $('back').addEventListener('click', () => (G.mode === 'dcall' ? leaveDefCall() : closeCall()));
   $('testBtn').addEventListener('click', () => showTitle('tests'));
-  for (const id of ['callMenu', 'dmenu']) $(id).addEventListener('click', toMenu);
   $('resumeBtn').addEventListener('click', resumeGame);
   $('drill').addEventListener('change', e => (G.drill = e.target.value)); // also changes a game you go back to, from its next play
   $('testBack').addEventListener('click', () => showTitle('home'));
@@ -151,23 +153,22 @@ export function buildCards() {
   $('patTwo').addEventListener('click', () => settled() && goForTwo());
 }
 
-/* The timeout bar in the huddle and on both play-call screens: there while the clock is running between plays. */
+/* The timeout bar in the huddle, and the button beside both play-call screens: there while the clock is running between plays. */
 export function syncTimeouts() {
   const left = G.to ? G.to.home : 0,
     running = G.clockOn && G.runoff > 0;
-  for (const bar of document.querySelectorAll('.tobar')) {
-    bar.hidden = !running && !G.tookTimeout;
-    bar.querySelector('span').textContent = running ? 'CLOCK IS RUNNING' : 'TIMEOUT. CLOCK STOPPED';
-    const b = bar.querySelector('button');
-    b.disabled = !canTimeout('home');
-    b.textContent = 'TIMEOUT (' + left + ')';
-  }
+  $('tobar').hidden = !running && !G.tookTimeout;
+  $('tobar').firstElementChild.textContent = running ? 'CLOCK IS RUNNING' : 'TIMEOUT. CLOCK STOPPED';
+  $('tobar').lastElementChild.textContent = 'TIMEOUT (' + left + ')';
+  $('pills').lastElementChild.hidden = !running;
+  for (const b of document.querySelectorAll('.tobtn')) b.disabled = !canTimeout('home');
 }
 
 export function callTimeout() {
   if (!['huddle', 'call', 'dcall'].includes(G.mode) || !useTimeout('home')) return;
   G.tookTimeout = true;
   syncTimeouts();
+  if (G.mode !== 'huddle') say('TIMEOUT. CLOCK STOPPED');
   updateHud();
 }
 
@@ -202,7 +203,7 @@ export function updateHud() {
   } else {
     $('dd').textContent = (G.ot ? 'OT  ' : '') + dn;
     $('dd').classList.remove('late');
-    $('bo').textContent = trying ? '' : 'BALL ON\n' + spot;
+    $('bo').textContent = trying ? '' : spot;
   }
   // timeouts left, as marks under each team (only when there is a clock)
   for (const [side, id] of [

@@ -4,7 +4,7 @@ import { pump } from './pump.js';
 import { $, DEAD_SKIP, H, aimEl, moveEl, nearest, screenEl } from './constants.js';
 import { sfx, unlockAudio } from './sound.js';
 import { closeMenu, menuOpen, openMenu } from './menu.js';
-import { goForTwo, kickTry, nextPlay, resumeGame, snap, toMenu } from './game.js';
+import { goForTwo, kickTry, nextPlay, resumeGame, snap } from './game.js';
 import { breakDefense, openDefCall } from './defcall-ui.js';
 import { coachPlay, pickPlay, samePlay } from './huddle.js';
 import { simDefense } from './simdrive.js';
@@ -21,7 +21,7 @@ import { autoThrow, releaseAim } from './passing.js';
 import { openRoster, rosterBack } from './roster-ui.js';
 import { G, keys, ptr, userDef, userOff, world } from './state.js';
 import { defAction, defJump, switchDef } from './userdef.js';
-import { callTimeout, chooseNth, closeCall, openCall, settled, showTitle, stepTab } from './ui.js';
+import { callPicked, callTimeout, closeCall, openCall, pickNth, settled, showTitle, stepTab } from './ui.js';
 import { at, onField, span, strip } from './view.js';
 
 export function getInput() {
@@ -121,6 +121,11 @@ function placeStick(el, e) {
   el.style.display = 'block';
 }
 
+/* The pad and the button of the console lean with the thumb: x and y from -1 to 1. */
+function lean(z, x, y) {
+  $(z === 'move' ? 'dpad' : 'knob').style.translate = x * 14 + '% ' + y * 14 + '%';
+}
+
 function syncStickClasses() {
   screenEl.classList.toggle('mv', !!ptr.move);
   screenEl.classList.toggle('am', !!ptr.aim);
@@ -148,6 +153,7 @@ function endPointer(e) {
     }
     ptr[z] = null;
     (z === 'move' ? moveEl : aimEl).style.display = 'none';
+    lean(z, 0, 0);
   }
   syncStickClasses();
 }
@@ -214,12 +220,8 @@ export function initInput() {
       if (e.code === 'Escape' || e.code === 'KeyM') closeMenu(); // otherwise the keys belong to its buttons and slider
       return;
     }
-    if (e.code === 'KeyM' && ['pre', 'huddle'].includes(G.mode)) {
+    if (e.code === 'KeyM' && ['pre', 'huddle', 'call', 'dcall'].includes(G.mode)) {
       openMenu();
-      return;
-    }
-    if (e.code === 'KeyM' && ['call', 'dcall'].includes(G.mode)) {
-      toMenu();
       return;
     }
     if (G.mode === 'title') {
@@ -266,8 +268,11 @@ export function initInput() {
     }
     if (G.mode === 'call') {
       if (e.code === 'KeyT') callTimeout();
-      if (digit(e)) chooseNth(digit(e) - 1);
-      else if (e.code === 'ArrowLeft' || e.code === 'KeyA') stepTab(-1);
+      if (digit(e)) pickNth(digit(e) - 1);
+      else if (isGo(e)) {
+        e.preventDefault();
+        callPicked();
+      } else if (e.code === 'ArrowLeft' || e.code === 'KeyA') stepTab(-1);
       else if (e.code === 'ArrowRight' || e.code === 'KeyD') stepTab(1);
       else if (e.code === 'Escape') closeCall();
       return;
@@ -358,6 +363,7 @@ export function initInput() {
         m = Math.min(l, lim);
       (z === 'move' ? moveEl : aimEl).firstElementChild.style.transform =
         'translate(' + (dx / l) * m + 'px,' + (dy / l) * m + 'px)';
+      lean(z, (dx / l) * (m / lim), (dy / l) * (m / lim));
     }
   });
   screenEl.addEventListener('pointerup', endPointer);

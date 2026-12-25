@@ -186,7 +186,7 @@ export function changesPage(host, f) {
             .sort((a, b) => (b.team === f.team) - (a.team === f.team))
             .map(p =>
               cells(p.team === f.team ? 'mine' : '', wide, [
-                el('span', 'who', p.name),
+                el('span', 'who', p.name + (p.honored ? ' - HALL OF FAME' : '')),
                 p.pos,
                 p.age,
                 rated(p.ovr),

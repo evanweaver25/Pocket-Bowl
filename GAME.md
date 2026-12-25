@@ -1,7 +1,7 @@
 # Pocket Bowl Sideways
 
-The version played with the phone held sideways: the field runs up the middle three quarters of the screen, with a black strip for each
-thumb beside it. This is the main version. The older upright one is kept as
+The version played with the phone held sideways: the field runs up the middle three quarters of the screen, in the frame of a handheld
+console: scoreboards, a pad and a button on either side, one side for each thumb. This is the main version. The older upright one is kept as
 it was, as a separate game with its own files.
 
 A retro 11-on-11 football game. Plain ES modules, no build step. Serve the folder with any static server
@@ -17,7 +17,8 @@ Before a pass, tap a receiver to give one man a hot route: go, slant, hitch or o
 
 Franchise mode: pick a team, choose a coach, cut it down to a $200M salary cap, take turns signing free agents, set the depth chart, then play
 sixteen weeks and the playoffs. Every other game is simulated with the real game engine. Everyone has an age, a potential and a
-contract, and a page with his ratings, awards, game log and past years. One franchise is saved, after every move and every game.
+contract, and a page with his ratings, awards, game log and past years. A record book keeps the best games, seasons and
+careers, and great players go into the Hall of Fame when they retire. One franchise is saved, after every move and every game.
 Then the next year begins: some retire, the young grow and the old fade, contracts run out and can be renewed, and after free
 agency comes a three-round draft of 40 rookies and a last round of signings.
 
@@ -25,7 +26,7 @@ The LAB button on the title screen holds features that can each be switched off:
 smarter coverage, catches that depend on how open the man is, pump fakes (yours and the computer's), and weather. The weather is picked beside the teams for PLAY and the
 test scenarios; in a franchise it is random.
 
-The defensive alignment shown on the left, and the test scenarios behind the TEST button on the title screen, are for testing.
+The defensive alignment shown under your score, and the test scenarios behind the TEST button on the title screen, are for testing.
 
 ## Layout
 
@@ -42,7 +43,7 @@ The defensive alignment shown on the left, and the test scenarios behind the TES
 | `js/players.js` | Building a player from ratings, movement, stamina, fumble chance, the jump and dash |
 | `js/playbook.js` | Offensive plays, and running them the other way round |
 | `js/calls.js` | The defensive playbook: four packages of four calls, who covers whom, and where all eleven line up |
-| `js/view.js` | The screen's shape, the field's window, the thumb strips, and turning everything when the phone is held upright |
+| `js/view.js` | The screen's shape, the field's window, the thumbs' sides, and turning everything when the phone is held upright |
 | `js/lab.js`, `js/sky.js` | The LAB switches and what each feature needs, with the weather picker; drawing the weather |
 | `js/scout.js` | The OPP ART and TYPES switches in the menu: show the other team's play art (your own is always drawn), and the player types |
 | `js/zoom.js` | The player's own zoom setting, the - and + in the menu |
@@ -77,6 +78,7 @@ The defensive alignment shown on the left, and the test scenarios behind the TES
 | `js/simdrive.js` | SIM DEFENSE: playing out their drive without controlling it |
 | `js/coverage.js` | Lockdown coverage: who was on each receiver, and whether he was seen as covered |
 | `js/awards.js`, `js/awards-ui.js` | MVP, DMVP and All-Pro: the scoring, and the screen |
+| `js/records.js`, `js/records-ui.js` | The record book and the Hall of Fame: what is kept and who gets in; the page |
 | `js/season-stats.js` | The season's stats screens: any team's players, league leaders, a player's games and years |
 | `js/camera.js` | What part of the field is in the picture: closing in after the snap, backing off to show what the player needs |
 | `js/quicksim.js` | Plays a whole game between two computers without drawing it |
@@ -84,7 +86,7 @@ The defensive alignment shown on the left, and the test scenarios behind the TES
 | `js/kicking.js`, `js/draw-kick.js` | The kick meter for field goals, punts and kickoffs, and its drawing |
 | `js/punt.js` | Punt and kickoff returns |
 | `js/input.js` | Keyboard, mouse and touch |
-| `js/ui.js` | HUD, play-call menu, timeout bar, title views |
+| `js/ui.js` | The scoreboards, the play-call screen, timeouts, title views |
 | `js/defcall-ui.js` | The defensive play-call screen |
 | `js/archetypes.js` | What type each player is, from his ratings, how that changes how often he does things, and how far a coach bends to it |
 | `js/coaches.js` | Coaches: play calling and defensive tendencies |

@@ -37,7 +37,6 @@ export function setupPlay() {
   G.play = pl;
   K.active = false;
   $('chg').hidden = false;
-  $('chgw').textContent = userDef() ? 'CALL' : 'PLAY';
   if (isKick(pl)) {
     setupKick(pl.kind);
     return;
@@ -106,7 +105,7 @@ export function setupPlay() {
   resetCamera(camAt(world.qb.y));
   screenEl.dataset.kind = pl.kind;
   screenEl.dataset.side = userDef() ? 'def' : 'off';
-  $('pname').textContent = userDef() ? ROSTER.away.name + ' BALL' : 'PLAY: ' + pl.name;
+  $('pname').textContent = userDef() ? '' : pl.name;
   showDefense();
   resetMoves();
   // TE BLOCK is only offered with a tight end out there, and never carries over from the play before
@@ -214,12 +213,9 @@ export const currentCall = () => ({
   fake: [...G.fakeWho]
 });
 
-/* The defense's call in the top left, every play: your own always, theirs while OPP ART is on (scout.js). In the strip
-   before the snap, on its own after it. */
+/* The defense's call under your score, every play: your own always, theirs while OPP ART is on (scout.js). */
 export function showDefense() {
-  const text = userDef() || G.scout ? 'DEF: ' + defenseName() : '';
-  $('pdef').textContent = text;
-  $('dline').textContent = text;
+  $('pdef').textContent = userDef() || G.scout ? defenseName() : '';
 }
 
 /* Roll the dice for the next play: what they mean for the defense depends on the formation the offense then shows. Also

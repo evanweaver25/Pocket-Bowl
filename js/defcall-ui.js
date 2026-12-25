@@ -1,8 +1,8 @@
 /* The defensive play call: package, call and blitz, with a picture of how it lines up against their formation.
-   It opens on your coach's suggestion; BREAK HUDDLE takes whatever is showing. In the offense test the same screen calls
+   It opens on your coach's suggestion; CALL DEFENSE takes whatever is showing. In the offense test the same screen calls
    the computer's defense against you, and goes on to your play. */
 import { areaOf } from './art.js';
-import { $, FONT, PPY, W, btn, el } from './constants.js';
+import { $, FONT, PPY, W, btn, el, screenEl } from './constants.js';
 import { breakHuddle } from './game.js';
 import { openHuddle } from './huddle.js';
 import { CALLS, PACKAGES } from './calls.js';
@@ -11,7 +11,7 @@ import { ROSTER } from './roster.js';
 import { currentCall, setupPlay } from './setup.js';
 import { sfx } from './sound.js';
 import { G, userDef, world } from './state.js';
-import { downAndDistance, openCall, setMode, settled, syncTimeouts } from './ui.js';
+import { openCall, setMode, settled, syncTimeouts } from './ui.js';
 
 const ROLES = ['LB', 'CB', 'S'];
 const doing = role => (G.blitzWho.includes(role) ? 'blitz' : G.fakeWho.includes(role) ? 'fake' : 'off');
@@ -42,14 +42,11 @@ function call(change) {
 }
 
 function show() {
-  const them = theirs(),
-    down = G.two ? '2-PT TRY' : downAndDistance();
-  $('dinfo').textContent = them
-    ? ROSTER.away.name + ' DEFENSE.  ' + down
-    : ROSTER.away.name + ' SHOW ' + formationOf(G.aiForm).label.join(', ') + '.  ' + down;
+  const them = theirs();
+  $('dinfo').textContent = them ? '' : 'VS ' + formationOf(G.aiForm).label.join(' ');
   $('dtitle').textContent = them ? 'PICK THEIR DEFENSE' : 'CALL THE DEFENSE';
-  $('dgo').textContent = them ? 'PICK YOUR PLAY' : 'BREAK HUDDLE';
-  $('dback').hidden = !them;
+  $('dgo').textContent = them ? 'PICK YOUR PLAY' : 'CALL DEFENSE';
+  screenEl.classList.toggle('mayBack', them);
   for (const b of $('dpkg').children) b.classList.toggle('on', b.dataset.v === G.pkg);
   for (const b of $('dcalls').children) {
     b.hidden = b.dataset.pkg !== G.pkg;
@@ -145,6 +142,13 @@ export function breakDefense() {
   setMode('pre');
 }
 
+/* BACK, in the offense test. */
+export function leaveDefCall() {
+  G.defPick = null;
+  setupPlay();
+  openHuddle();
+}
+
 /* A button that makes part of the call; `change` says which part once it is tapped. */
 function option(host, value, label, change) {
   const b = btn('', label, () => {
@@ -179,10 +183,5 @@ export function initDefCall() {
   ROLES.forEach(blitzer);
   $('dcoach').addEventListener('click', () => call(coachCall));
   $('dlast').addEventListener('click', () => lastCall() && call(lastCall()));
-  $('dback').addEventListener('click', () => {
-    G.defPick = null;
-    setupPlay();
-    openHuddle();
-  });
   $('dgo').addEventListener('click', breakDefense);
 }

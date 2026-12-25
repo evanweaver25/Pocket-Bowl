@@ -79,6 +79,7 @@ export function openReport(kind, then) {
   host.append(
     el('h2', '', half ? 'HALFTIME' : G.ot ? 'FINAL (OVERTIME)' : 'FINAL'),
     el('p', 'how', half ? 'FIRST HALF' : lead > 0 ? 'YOU WIN!' : lead < 0 ? 'YOU LOSE' : 'TIE GAME'),
+    ...((!half && G.ended?.news) || []).map(text => el('p', 'record', text)),
     scoreTable(half)
   );
   for (const side of ['home', 'away']) {

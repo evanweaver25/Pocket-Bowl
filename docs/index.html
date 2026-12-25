@@ -20,12 +20,13 @@
 <body>
 <div id="stage">
   <div id="screen" data-mode="title">
+    <div id="shell" aria-hidden="true"><div class="bezel"></div><i class="led"></i><div class="dpad"><b id="dpad"></b></div><div class="knob"><b id="knob"></b></div><div class="slots"><u></u><u></u><u></u></div></div>
     <div id="field"><canvas id="cv" width="270" height="164" aria-label="Football field"></canvas></div>
 
     <div id="hud">
-      <div class="team home" id="hh"><i></i><span id="hn">BEARS</span><b id="sh">00</b><u id="th" hidden><em></em><em></em><em></em></u></div>
-      <div class="mid"><span id="dd">1ST &amp; 10</span><span id="bo">OWN 25</span></div>
-      <div class="team away" id="ha"><b id="sa">00</b><span id="an">WOLVES</span><i></i><u id="ta" hidden><em></em><em></em><em></em></u></div>
+      <div class="lcd team home" id="hh"><span class="tm" id="hn">BEARS</span><b id="sh">00</b><u id="th" hidden><em></em><em></em><em></em></u><span id="dd">1ST &amp; 10</span><span id="bo">OWN 25</span><span id="pdef"></span><span id="pname"></span></div>
+      <div class="lcd team away" id="ha"><span class="tm" id="an">WOLVES</span><b id="sa">00</b><u id="ta" hidden><em></em><em></em><em></em></u></div>
+      <div class="lcd" id="man"><div id="who"></div><div id="sta"><span id="stat">STA</span><i><b id="stab"></b></i></div></div>
     </div>
 
     <div id="toast" hidden><span id="toastText"></span></div>
@@ -40,20 +41,20 @@
       <div class="hint dhint"><span class="touch">TAP A DEFENDER TO PICK HIM, THEN TOUCH EITHER SIDE TO SNAP. LEFT THUMB MOVES HIM. RIGHT THUMB: DRAG ANY WAY TO DASH AND HIT. TAP TO JUMP FOR THE BALL.</span><span class="kbd">Q E (OR CLICK A DEFENDER) PICK YOUR PLAYER, SPACE TO SNAP. ARROWS OR WASD MOVE. F DASH AT THE BALL CARRIER. G JUMP.</span></div>
     </div>
 
-    <div id="pstrip" data-ui><span><span id="pdef"></span><span id="pname"></span></span><button type="button" id="chg">CHANGE <span id="chgw">PLAY</span><span class="kbd"> (C)</span></button></div>
-
-    <div id="dline"></div>
+    <div id="pills" data-ui>
+      <button type="button" id="chg">CHANGE<span class="kbd"> (C)</span></button>
+      <button type="button" id="back">BACK</button>
+      <button type="button" id="menuBtn">MENU</button>
+      <button type="button" class="tobtn" hidden>TIMEOUT</button>
+    </div>
 
     <div id="dcall" data-ui>
-      <div class="ch"><span id="dtitle">CALL THE DEFENSE</span><span class="hb"><button type="button" id="dback" hidden>BACK</button><button type="button" id="dmenu">&lt; MENU</button><button type="button" id="droster">ROSTER</button><button type="button" id="dstats">STATS</button><button type="button" id="dguide">RATINGS</button></span></div>
-      <div class="tobar" hidden><span></span><button type="button" class="tobtn">TIMEOUT</button></div>
-      <div id="dinfo"></div>
-      <canvas id="dprev" width="270" height="190" aria-label="How your call lines up"></canvas>
-      <div class="dset"><span>PACK</span><div id="dpkg"></div></div>
-      <div class="dset"><span>CALL</span><div id="dcalls"></div></div>
-      <div class="dset"><span>BLITZ</span><div id="dblitz"></div></div>
-      <div id="dquick"><button type="button" id="dcoach">COACH'S CALL</button><button type="button" id="dlast">LAST CALL</button></div>
-      <button type="button" id="dgo">BREAK HUDDLE</button>
+      <div class="ch"><span id="dtitle">CALL THE DEFENSE</span><span id="dinfo"></span><span class="hb"><button type="button" id="droster">ROSTER</button><button type="button" id="dstats">STATS</button><button type="button" id="dguide">RATINGS</button></span></div>
+      <div id="dpkg" class="bar"></div>
+      <div class="split">
+        <div class="plan"><div id="dcalls" class="plays"></div><div id="dquick" class="bar"><button type="button" id="dcoach">COACH'S CALL</button><button type="button" id="dlast">LAST CALL</button></div><button type="button" id="dgo" class="goplay">CALL DEFENSE</button></div>
+        <div class="look"><canvas id="dprev" width="270" height="190" aria-label="How your call lines up"></canvas><div id="dblitz" class="bar"></div></div>
+      </div>
     </div>
 
     <div id="pat" data-ui>
@@ -65,7 +66,7 @@
     <div id="report" data-ui></div>
 
     <div id="huddle" data-ui>
-      <div class="tobar" hidden><span></span><button type="button" class="tobtn">TIMEOUT</button></div>
+      <div id="tobar" hidden><span></span><button type="button" class="tobtn">TIMEOUT</button></div>
       <button type="button" id="hcoach"><span id="hcoachT">COACH'S PLAY</span><small class="kbd">(1)</small><b id="hcoachN"></b></button>
       <button type="button" id="hpick"><span id="hpickT">PICK A PLAY</span><small class="kbd">(2)</small></button>
       <button type="button" id="hsame" hidden><span>SAME AGAIN</span><small class="kbd">(3)</small><b id="hsameN"></b></button>
@@ -73,11 +74,13 @@
     </div>
 
     <div id="call" data-ui>
-      <div class="ch"><span>CALL A PLAY</span><span class="hb"><button type="button" id="callMenu">&lt; MENU</button><button type="button" id="rosterBtn">ROSTER</button><button type="button" id="statsBtn">STATS</button><button type="button" id="guideBtn">RATINGS</button><button type="button" id="back">BACK</button></span></div>
-      <div class="tobar" hidden><span></span><button type="button" class="tobtn">TIMEOUT</button></div>
-      <div id="forms"></div>
-      <div id="ptabs"></div>
-      <div id="cards"></div>
+      <div class="ch"><span>CALL A PLAY</span><span class="hb"><button type="button" id="rosterBtn">ROSTER</button><button type="button" id="statsBtn">STATS</button><button type="button" id="guideBtn">RATINGS</button></span></div>
+      <div id="forms" class="bar"></div>
+      <div id="ptabs" class="bar"></div>
+      <div class="split">
+        <div class="plan"><div id="plays" class="plays"></div><button type="button" id="goPlay" class="goplay">CALL PLAY</button></div>
+        <div class="look"><canvas id="pprev" width="108" height="120" aria-label="The play's routes"></canvas></div>
+      </div>
     </div>
 
     <div id="roster" data-ui>
@@ -99,9 +102,6 @@
       <div class="ch"><span>RATINGS GUIDE</span><span class="hb"><button type="button" id="gclose">&lt; BACK</button></span></div>
       <div id="gbody"></div>
     </div>
-    <div id="who"></div>
-    <div id="sta"><span id="stat">STA</span><i><b id="stab"></b></i></div>
-
     <div id="stick"><i></i></div>
     <div id="astick"><i></i></div>
     <div class="ring" id="ringL">MOVE</div><div class="ring" id="ringR">THROW</div>
@@ -110,7 +110,6 @@
       <button type="button" id="crowd">CROWD</button>
       <button type="button" id="music">MUSIC</button>
     </div>
-    <button type="button" id="menuBtn" data-ui>MENU</button>
     <div id="opts" data-ui hidden role="dialog" aria-label="Menu">
       <div class="box">
         <h2>MENU</h2>

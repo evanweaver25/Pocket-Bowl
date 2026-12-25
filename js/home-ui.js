@@ -19,6 +19,7 @@ import {
   standings,
   winner
 } from './season.js';
+import { freshLines } from './records.js';
 import { act, button, go, name } from './season-ui.js';
 import { summary } from './teams-ui.js';
 import { showTitle } from './ui.js';
@@ -107,7 +108,11 @@ export function seasonHome(host, f) {
     banner(f, 'YEAR ' + f.season.number),
     box(
       'two grow',
-      box('col', gameCard(f), box('card slim', el('h3', '', 'LAST GAME'), lastLine(f.season))),
+      box(
+        'col',
+        gameCard(f),
+        box('card slim', el('h3', '', 'LAST GAME'), lastLine(f.season), ...freshLines(f).map(t => el('p', 'record', t)))
+      ),
       box('card', table(f, true))
     ),
     navRow()
@@ -119,7 +124,12 @@ export function seasonHome(host, f) {
 export function leaguePage(host, f) {
   const s = f.season;
   if (!s) {
-    top(host, f, 'LEAGUE');
+    top(host, f, 'LEAGUE', {
+      also: box(
+        'pick',
+        button('', 'RECORDS', () => go('records'))
+      )
+    });
     host.append(box('card', el('h3', '', 'PAST YEARS'), years(f)));
     return;
   }
@@ -128,6 +138,7 @@ export function leaguePage(host, f) {
       'pick',
       button('', 'LEADERS', () => go('leaders')),
       button('', 'ALL STATS', () => go('stats')),
+      button('', 'RECORDS', () => go('records')),
       s.seeds ? button('', 'AWARDS', () => go('awards')) : null
     )
   });

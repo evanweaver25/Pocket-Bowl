@@ -121,7 +121,6 @@ export function setupKick(kind) {
       : punt
         ? 'PUNT'
         : (kind === 'xp' ? 'EXTRA POINT' : 'FIELD GOAL') + ': ' + K.D + ' YD' + (K.D > K.maxD ? ' (OUT OF RANGE)' : '');
-  $('dline').textContent = '';
   $('pdef').textContent = '';
   resetMoves();
 }

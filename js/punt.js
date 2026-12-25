@@ -204,7 +204,7 @@ export function startPuntPlay() {
   screenEl.dataset.kind = 'pass';
   screenEl.dataset.side = userDef() ? 'def' : 'off';
   $('pname').textContent = nm(P) + ' ' + label + ' ' + Math.round(travel) + ' YD';
-  $('dline').textContent = '';
+  $('pdef').textContent = '';
   resetMoves();
   setMode('live');
 }
