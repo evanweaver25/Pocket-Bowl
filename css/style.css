@@ -25,7 +25,6 @@ body{font-family:var(--pixel)}
 #shell>*{position:absolute}
 .bezel{left:calc(var(--side) - 9*var(--p));right:calc(var(--side) - 9*var(--p));top:0;bottom:0;background:#4a4a55;border-radius:calc(6*var(--p)) calc(6*var(--p)) calc(6*var(--p)) calc(34*var(--p));box-shadow:inset 0 0 0 calc(5*var(--p)) #22222a00}
 #field{box-shadow:0 0 0 calc(3*var(--p)) #22222a}
-.led{left:calc(var(--side) - 6.5*var(--p));top:46cqh;width:calc(5*var(--p));height:calc(5*var(--p));border-radius:50%;background:#e0334a;box-shadow:0 0 calc(5*var(--p)) #e0334a}
 .dpad,.knob{top:53cqh}
 .dpad{left:calc((var(--side) - 86*var(--p))/2);width:calc(78*var(--p));height:calc(78*var(--p))}
 .dpad b{position:absolute;inset:0;filter:drop-shadow(0 calc(3*var(--p)) 0 #0006)}
