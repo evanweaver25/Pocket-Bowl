@@ -3,6 +3,8 @@ import { LAB, reachFor, traffic } from './lab.js';
 import { drawSky } from './sky.js';
 import { drawBadge } from './badges.js';
 import { drawDefArt, drawFieldRoutes } from './art.js';
+import { picking } from './hot.js';
+import { pumping } from './pump.js';
 import {
   CX,
   END,
@@ -74,7 +76,13 @@ const ABC = {
   Y: '101101010010010',
   Z: '111001010100111'
 };
-const TIER_COLOR = { tier1: '#ff5a4d', tier2: '#ff9d2e', tier3: '#f4f4f4', tier4: '#4ade6a', tier5: '#c58bff' }; // as on the roster (style.css)
+const TIER_COLOR = {
+  tier1: '#ff5a4d',
+  tier2: '#ff9d2e',
+  tier3: '#f4f4f4',
+  tier4: '#4ade6a',
+  tier5: '#c58bff'
+}; // as on the roster (style.css)
 const BADGE = 7, // px on the field
   LETTER = 4; // from one initial to the next
 
@@ -205,7 +213,22 @@ function drawPlayer(p, cy) {
     y = Math.round(p.y - cy);
   if (y < -24 || y > seen() + 24) return;
   const front = (p.team === 'home') === !!p.turned; // the home team is usually seen from behind; a defender who has turned around is not
-  upright(y, () => drawBody(p, x, y, { front, hasBall: showsBall(p) }));
+  const faking = p === world.qb && ball.carrier === p && G.mode === 'live' && pumping();
+  upright(y, () => {
+    drawBody(p, x, y, { front, hasBall: !faking && showsBall(p) });
+    if (faking) drawPump(x, y);
+  });
+}
+
+/* The arm and ball going out the way of a pump fake, and back. */
+function drawPump(x, y) {
+  const k = Math.sin(Math.PI * Math.min(1, (G.t - G.pumpT) / 0.3)),
+    ax = x + 2 + Math.round(G.pumpDir * 7 * k),
+    ay = y - 4 - Math.round(5 * k);
+  ctx.fillStyle = '#e2b38a';
+  ctx.fillRect(ax, ay + 2, 2, 2);
+  ctx.fillStyle = '#7a4a1e';
+  ctx.fillRect(ax, ay - 1, 3, 3);
 }
 
 /* A ring on the turf around his feet. */
@@ -483,6 +506,7 @@ export function draw() {
   // your own play art is always there; theirs only with OPP ART on (scout.js)
   if ((G.mode === 'pre' || G.mode === 'call') && (!userDef() || G.scout)) drawFieldRoutes(cy);
   if (G.mode === 'pre' && (userDef() || G.scout)) drawDefArt(cy);
+  if (picking()) drawRing(picking(), cy, '#ffd23f');
   drawGoalposts(cy);
   const all = [world.qb, ...world.recv, ...world.oline, ...world.defs].sort((a, b) => a.y - b.y);
   if (G.mode !== 'dead') {
@@ -521,7 +545,12 @@ export function draw() {
         (G.play.kind === 'run' && G.mode === 'pre')),
     named = new Set(naming ? world.recv.filter(r => !r.stays) : []);
   const taken = (x, y, w, h) =>
-    labels.push({ x: (x - w / 2 - camX) * G.zoom, y: y * G.zoom, w: w * G.zoom, h: h * G.zoom });
+    labels.push({
+      x: (x - w / 2 - camX) * G.zoom,
+      y: y * G.zoom,
+      w: w * G.zoom,
+      h: h * G.zoom
+    });
   // anyone else whose trait counts right now has its badge over his head
   for (const p of all) {
     if (!p?.badge || named.has(p)) continue;

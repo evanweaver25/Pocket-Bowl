@@ -5,6 +5,8 @@ import { doDive, doSidestep, mvg, doStiffArm } from './moves.js';
 import { hurried, launch, scatter } from './passing.js';
 import { offCall, playAction } from './coaches.js';
 import { BACK_LINE, look, misread, openness } from './coverage.js';
+import { LAB } from './lab.js';
+import { PUMP_WAIT, pump } from './pump.js';
 import { takeOff } from './defense.js';
 import { crowdReact } from './ambience.js';
 import { addScore, driveOver } from './rules.js';
@@ -137,6 +139,8 @@ function aiQB(dt) {
     q.aiHold = 0.7 + (100 - q.awr) * 0.015 + Math.random() * HOLD_EXTRA + (G.play.fake ? 0.4 : 0);
     readBlitz(q);
     q.mayRun = Math.random() < coachOf(G.off).scramble * legs(q) * CHANCES * q.habit.scramble;
+    // PUMP FAKES: the more aware he is, the likelier he has one in mind for this play
+    q.mayPump = LAB.pump && Math.random() < clamp((q.awr - PUMP_FROM) * PUMP_PER, 0, PUMP_MOST);
   }
   const readT = q.aiHold;
   if (G.t < (q.mayRun ? Math.min(readT, EARLIEST) : readT)) return;
@@ -176,6 +180,13 @@ function aiQB(dt) {
   }
   if (!best && q.mayRun && scramble(q)) return;
   if (el < 0) return; // only looking for a lane so far: too soon to throw
+  // nobody to throw to yet: he fakes to the best of them to draw men over, then looks again
+  if (!best && any && q.mayPump && !G.pumps && !rush && el < MAX_EL - PUMP_WAIT) {
+    const side = any.r.x - q.x;
+    pump(Math.abs(side) < PUMP_MIDDLE ? 0 : Math.sign(side));
+    ai.next = PUMP_WAIT;
+    return;
+  }
   if (!best && (el > MAX_EL || (rush && el > 0.3))) best = any && any.sep > 2 ? any : { away: true };
   if (!best) return;
   if (best.away) {
@@ -189,6 +200,11 @@ function aiQB(dt) {
     at = bullet ? leadSpot(q, best.r, true) : best.p; // it gets there sooner, so he leads him less
   launch(clamp(at.x + gauss() * sd, 4, W - 4), Math.max(2, at.y + gauss() * sd), bullet);
 }
+
+const PUMP_FROM = 50, // awareness at which he starts to think of a pump fake,
+  PUMP_PER = 0.015, // how much likelier each point above it makes one,
+  PUMP_MOST = 0.6, // and the share of plays at most
+  PUMP_MIDDLE = 40; // px: a man this near in front of him is faked straight ahead
 
 const CHANCES = 1.9, // he only gets the chance on some of the plays he would run on, so he is ready to on this many more
   EARLIEST = 0.8, // s he stays in the pocket whatever happens

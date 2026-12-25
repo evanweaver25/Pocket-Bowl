@@ -4,6 +4,7 @@ import { KNOWS_WIND, LAB, RAIN, TOUGH, catchChance, drift, reachFor, traffic } f
 import { OB, W, WORLD_H, airTime, clamp, gauss, nearest, peakFor } from './constants.js';
 import { endPlay } from './play-end.js';
 import { movesMode } from './moves.js';
+import { pumping } from './pump.js';
 import {
   BAT,
   CROWD,
@@ -63,6 +64,7 @@ function tryThrow(tx, ty, bullet) {
     say('PAST THE LINE. NO PASS.');
     return;
   }
+  if (pumping()) return; // his arm is still busy with the fake
   const sd = scatter(world.qb, Math.hypot(tx - world.qb.x, ty - world.qb.y));
   launch(clamp(tx + gauss() * sd, 4, W - 4), clamp(ty + gauss() * sd, 2, WORLD_H - 2), bullet);
 }

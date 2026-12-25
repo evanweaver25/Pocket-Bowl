@@ -3,6 +3,8 @@ import { sendWeight } from './archetypes.js';
 import { camAt, resetCamera } from './camera.js';
 import { $, CX, PPY, TOP_GOAL, W, screenEl } from './constants.js';
 import { K, setupKick } from './kicking.js';
+import { clearHot, closeHot, resetHot } from './hot.js';
+import { resetPumps } from './pump.js';
 import { resetMoves } from './moves.js';
 import { callName, defLayout, isMan } from './calls.js';
 import { PLAYS, formationOf, isKick, LINE, lineUp, playable, tooLong } from './playbook.js';
@@ -60,7 +62,12 @@ export function setupPlay() {
     d.homeX = d.x;
     d.homeY = d.y;
     if (L.cover !== undefined) d.cover = world.recv[L.cover];
-    if (L.zone) d.zone = { x: CX + L.zone[0], y: Math.max(10, y0 - L.zone[1] * PPY), r: L.zone[2] };
+    if (L.zone)
+      d.zone = {
+        x: CX + L.zone[0],
+        y: Math.max(10, y0 - L.zone[1] * PPY),
+        r: L.zone[2]
+      };
     if (L.deep) d.deep = { ...L.deep, y: at(L.deep.yd) };
     if (L.lane) d.lane = { x: L.lane, y: y0 + (L.seal ? 0 : PPY), seal: L.seal };
     if (L.press) d.cushion *= PRESS;
@@ -91,6 +98,8 @@ export function setupPlay() {
       all = pool.length ? pool : world.defs;
     world.ctrl = all.reduce((a, b) => (Math.abs(b.x - CX) < Math.abs(a.x - CX) ? b : a));
   }
+  resetPumps();
+  resetHot();
   G.fx = null;
   G.downBall = null;
   G.pickedBy = null;
@@ -117,6 +126,8 @@ function toggleTeBlock() {
       p.hx = p.x; // where he protects from
       p.hy = p.y;
     }
+  closeHot();
+  if (G.hot?.r.stays) clearHot(); // he is not running it after all
 }
 export const initTeBlock = () => $('teblock').addEventListener('click', toggleTeBlock);
 
@@ -124,7 +135,11 @@ export const initTeBlock = () => $('teblock').addEventListener('click', toggleTe
    and at the snap he drops to the man or the zone he had all along. The two line up exactly alike, the other safety's help
    included, so that nothing before the snap tells them apart. */
 const SLOT = 90, // px from the middle within which a corner counts as inside
-  CREEP = { LB: { wide: 200, yd: 3 }, CB: { wide: 72, yd: 4 }, S: { wide: 56, yd: 4 } }, // no further than this from the middle (px), yards off the line
+  CREEP = {
+    LB: { wide: 200, yd: 3 },
+    CB: { wide: 72, yd: 4 },
+    S: { wide: 56, yd: 4 }
+  }, // no further than this from the middle (px), yards off the line
   ELBOW = 14, // px kept between him and a man already standing there
   SLIDE = 0.4; // how much of his usual width the other safety keeps
 /* The one to send, or to pretend to: usually the man best suited to it. */
@@ -192,7 +207,12 @@ export const callWords = (d, mark = '') =>
   (d.fake.length ? '\nFAKE' + mark + ' ' + d.fake.join('+') : '');
 
 /* The defense as it is lined up now, as a call that can be kept or changed. */
-export const currentCall = () => ({ pkg: G.pkg, call: G.call, blitz: [...G.blitzWho], fake: [...G.fakeWho] });
+export const currentCall = () => ({
+  pkg: G.pkg,
+  call: G.call,
+  blitz: [...G.blitzWho],
+  fake: [...G.fakeWho]
+});
 
 /* The defense's call in the top left, every play: your own always, theirs while OPP ART is on (scout.js). In the strip
    before the snap, on its own after it. */

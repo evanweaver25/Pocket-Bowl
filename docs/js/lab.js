@@ -5,7 +5,13 @@ import { coachOf, other } from './roster.js';
 import { G } from './state.js';
 import { recall, remember } from './store.js';
 
-export const LAB = { adapt: true, smart: true, weather: true, hands: true };
+export const LAB = {
+  adapt: true,
+  smart: true,
+  weather: true,
+  hands: true,
+  pump: true
+};
 
 const ABOUT = {
   adapt: [
@@ -19,6 +25,10 @@ const ABOUT = {
   hands: [
     'OPEN MEN CATCH IT',
     'EVERY STEP OF SPACE HELPS THE CATCH. AN OPEN MAN CAN REACH FOR A BAD THROW. GOOD HANDS COUNT MOST IN TRAFFIC.'
+  ],
+  pump: [
+    'PUMP FAKES',
+    'FLICK THE THROW STICK FAST, LEFT, RIGHT OR UP. SOME DEFENDERS BITE. COMPUTER QUARTERBACKS DO IT TOO.'
   ],
   weather: [
     'WEATHER',
@@ -59,18 +69,21 @@ const MEMORY = 8, // plays
   FADE = 0.85, // how much less each older play counts
   ENOUGH = 4, // plays before he draws any conclusion
   SHARE = { RUN: 0.7, SHORT: 0.64, DEEP: 0.5 }, // of what he remembers
-  SOONER = 0.12;
+  SOONER = 0.12,
+  FORGET = 0.85; // how much of the last pump fakes they still have in mind a play later
 const KIND = { RUN: 'RUN', QB: 'RUN', SHORT: 'SHORT', DEEP: 'DEEP' };
 
 export function newGame() {
   G.habits = { home: [], away: [] };
   G.key = null;
+  G.sold = { home: 0, away: 0 }; // pump fakes lately (pump.js)
   rollSky();
 }
 export function sawPlay() {
   if (!G.habits || G.play.kind === 'ret') return;
+  G.sold[G.off] *= FORGET;
   const list = G.habits[G.off];
-  list.unshift(KIND[G.play.tag] || 'OTHER');
+  list.unshift(G.hot?.kind || KIND[G.play.tag] || 'OTHER'); // a hot route counts as what it turned the play into
   list.length = Math.min(list.length, MEMORY);
 }
 export function readHabits() {

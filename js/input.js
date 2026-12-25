@@ -1,4 +1,6 @@
 /* Keyboard, mouse and touch input: the move stick, the throw stick and key shortcuts. */
+import { canHot, closeHot, openHot, picking } from './hot.js';
+import { pump } from './pump.js';
 import { $, DEAD_SKIP, H, aimEl, moveEl, nearest, screenEl } from './constants.js';
 import { sfx, unlockAudio } from './sound.js';
 import { closeMenu, menuOpen, openMenu } from './menu.js';
@@ -62,10 +64,15 @@ const KEYMAP = {
 };
 
 /* Before the snap on defense: tap one of your players to control him for the play. */
+function fieldSpot(e) {
+  const p = onField(at(e));
+  return {
+    x: G.camX + p.x / G.zoom,
+    y: G.cam + (G.flip ? H - p.y : p.y) / G.zoom
+  };
+}
 function pickDefender(e) {
-  const p = onField(at(e)),
-    x = G.camX + p.x / G.zoom,
-    y = G.cam + (G.flip ? H - p.y : p.y) / G.zoom;
+  const { x, y } = fieldSpot(e);
   const man = nearest(world.defs, x, y, 30); // a generous reach: a near miss still picks the closest man
   if (!man) return false;
   world.ctrl = man;
@@ -73,11 +80,27 @@ function pickDefender(e) {
   return true;
 }
 
+/* On your pass, a tap on a receiver offers him a hot route, and a tap elsewhere puts the offer away. */
+function hotTap(e, mouse) {
+  if (!userOff() || G.play.kind !== 'pass') return false;
+  const p = fieldSpot(e),
+    r = nearest(world.recv.filter(canHot), p.x, p.y, HOT_REACH);
+  if (r) {
+    openHot(r, at(e));
+    return true;
+  }
+  if (!picking()) return false;
+  closeHot();
+  return mouse;
+}
+const HOT_REACH = 18; // px of the field
+
 /* A touch before the snap. Touching either black strip beside the field snaps, and the same touch carries on as that stick; a mouse click or a tap before a kick snaps from anywhere.
    On defense any other tap near a defender picks him. Returns false when the touch should do nothing more. */
 function preSnap(e) {
   const mouse = e.pointerType === 'mouse',
     side = !mouse && !isKick(G.play) && !!strip(at(e));
+  if (!side && hotTap(e, mouse)) return false;
   if (!side && userDef() && pickDefender(e)) return false;
   if (!side && !mouse && !isKick(G.play)) return false; // a tap on open grass does not snap
   if (!settled()) return false;
@@ -103,6 +126,16 @@ function syncStickClasses() {
   screenEl.classList.toggle('am', !!ptr.aim);
 }
 
+/* PUMP FAKES: a fast swipe of the throw stick left, right or up is a fake that way; a downward one is still a lob. */
+const FLICK = 180, // ms
+  FLICK_FAR = 0.08; // of the screen's short side
+function flick(a) {
+  const dx = a.x - a.ox,
+    dy = a.y - a.oy;
+  if (!userOff() || performance.now() - a.t0 > FLICK || Math.hypot(dx, dy) <= span() * FLICK_FAR) return false;
+  return !(dy > Math.abs(dx)) && pump(Math.abs(dx) > -dy ? Math.sign(dx) : 0);
+}
+
 function endPointer(e) {
   for (const z of ['move', 'aim']) {
     const a = ptr[z];
@@ -111,7 +144,7 @@ function endPointer(e) {
       Object.assign(a, at(e));
       const thr = span() * 0.05;
       if (G.mode === 'live' && userDef() && a.live && a.max < thr && performance.now() - a.t0 < 320) defJump(); // a quick tap, like a button
-      releaseAim();
+      if (!flick(a)) releaseAim();
     }
     ptr[z] = null;
     (z === 'move' ? moveEl : aimEl).style.display = 'none';

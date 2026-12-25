@@ -343,6 +343,10 @@ const RATINGS = [
         'A higher rating means a quicker read, he misreads fewer open receivers, and he judges a running lane better.'
       ],
       [
+        'Pump fake (LAB)',
+        "The lower a defender's AWR, the likelier he bites and the longer he is fooled. The more often you fake, the less they believe it. A computer quarterback with more AWR fakes more."
+      ],
+      [
         'Fooled by a fake blitz',
         'A man who creeps up and then drops out can fool the AI quarterback: the lower his AWR, the likelier. A fooled quarterback hurries, and for a second or two throws as if that man were not there.'
       ],

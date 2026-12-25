@@ -42,7 +42,7 @@ function aiActions(d, dt) {
     }
     return;
   }
-  const c = d.fooled > 0 ? d.mark : ball.carrier; // a fooled man dashes at the back
+  const c = d.fooled > 0 ? d.mark : ball.carrier; // a fooled man dashes at the back (at a pump fake there is nobody to hit)
   if (!c || c === d || d.lunge > 0) return;
   d.dcd = (d.dcd || 0) - dt;
   if (d.dcd > 0) return;
@@ -79,7 +79,12 @@ export function takeOff() {
 }
 
 /* The handoff. A man watching his receiver, or minding the deep part of the field, does not see at once who has the ball. */
-const SLOW = { c1: { cover: 1.2 }, robber: { cover: 0.7 }, c4: { deep: 1 }, c6: { deep: 0.7 } }; // by the call, as shares of the usual read of a quarterback run; Cover 2 and 2 Man are soft enough against a run already
+const SLOW = {
+  c1: { cover: 1.2 },
+  robber: { cover: 0.7 },
+  c4: { deep: 1 },
+  c6: { deep: 0.7 }
+}; // by the call, as shares of the usual read of a quarterback run; Cover 2 and 2 Man are soft enough against a run already
 export function seeHandoff() {
   const slow = LAB.smart && SLOW[G.call];
   if (!slow || G.key === 'RUN') return;

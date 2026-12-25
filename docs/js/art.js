@@ -38,7 +38,14 @@ function strokeRoute(c, pts, o) {
 export const areaOf = d =>
   d.blitz
     ? null
-    : d.zone || (d.deep ? { x: d.deep.x, y: d.deep.y - 14, r: clamp((d.deep.hi - d.deep.lo) * 0.42, 28, 44) } : null);
+    : d.zone ||
+      (d.deep
+        ? {
+            x: d.deep.x,
+            y: d.deep.y - 14,
+            r: clamp((d.deep.hi - d.deep.lo) * 0.42, 28, 44)
+          }
+        : null);
 
 export function drawDefArt(cy) {
   // light red: circles where defenders drop in zone, arrows at the man each one covers, arrows for rushers
@@ -98,7 +105,13 @@ export function drawFieldRoutes(cy) {
     const q = world.qb;
     strokeRoute(
       ctx,
-      [{ x: q.x, y: q.y - cy }, ...G.play.qbPath.map(([dx, dy]) => ({ x: q.x + dx * PPY, y: q.y - dy * PPY - cy }))],
+      [
+        { x: q.x, y: q.y - cy },
+        ...G.play.qbPath.map(([dx, dy]) => ({
+          x: q.x + dx * PPY,
+          y: q.y - dy * PPY - cy
+        }))
+      ],
       {
         color: '#ffd23f',
         w: 2,
@@ -114,9 +127,11 @@ export function drawFieldRoutes(cy) {
       r.route.show.map(p => ({ x: p.x, y: p.y - cy })),
       r.handoff
         ? { color: '#ffd23f', w: 2, head: 6 }
-        : fake
-          ? { color: '#ffd23f', w: 1.5, dash: [3, 3], head: 5 }
-          : { color: 'rgba(255,255,255,.85)', w: 1, dash: [3, 3], head: 5 }
+        : r.hot
+          ? { color: '#ffd23f', w: 1.5, head: 5 }
+          : fake
+            ? { color: '#ffd23f', w: 1.5, dash: [3, 3], head: 5 }
+            : { color: 'rgba(255,255,255,.85)', w: 1, dash: [3, 3], head: 5 }
     );
   }
 }
