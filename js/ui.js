@@ -78,10 +78,6 @@ function showForm(id) {
   document.querySelectorAll('.card').forEach(c => {
     const pl = lineUp(PLAYS[+c.dataset.i], f);
     drawPlayArt(c.querySelector('canvas'), pl, personnel('home', f.pos));
-    let desc = pl.desc; // no back or no tight end: the descriptions name whoever is in that spot instead
-    if (f.pos[1] !== 'RB') desc = desc.replace(/\bRB\b/g, 'slot man');
-    if (f.pos[2] !== 'TE') desc = desc.replace(/\bTE\b/g, 'tight slot');
-    c.querySelector('.d').textContent = desc;
   });
   showTab(G.tab);
 }
@@ -119,7 +115,7 @@ export function buildCards() {
     cvs.width = 108;
     cvs.height = 120;
     name.append(el('b'), pl.name); // the b is its number in the tab
-    b.append(cvs, name, el('span', 't', pl.tag), el('span', 'd', pl.desc));
+    b.append(cvs, name, el('span', 't', pl.tag));
     host.appendChild(b);
     drawPlayArt(cvs, pl, personnel('home', formationOf(G.form).pos));
   });

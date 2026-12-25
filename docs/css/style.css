@@ -388,7 +388,6 @@ body{font-family:var(--pixel)}
 .card .n{font-size:2.6cqh;line-height:1.4}
 .card .n b{color:var(--gold);font-weight:400;margin-right:1cqh}
 .card .t{align-self:flex-start;font-size:1.9cqh;padding:.6cqh 1.2cqh;background:#2c3a50;color:var(--gold)}
-.card .d{font-size:1.9cqh;line-height:1.4;opacity:.85;flex:none}
 #prompt .khint,#prompt .dhint{display:none}
 #screen[data-side="def"]:not([data-kind="kick"]) #prompt .hint{display:none}
 #screen[data-side="def"]:not([data-kind="kick"]) #prompt .dhint{display:block}

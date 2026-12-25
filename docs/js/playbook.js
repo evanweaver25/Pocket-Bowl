@@ -37,7 +37,6 @@ const mirrored = pl => ({
   ...pl,
   mirror: true,
   name: otherSide(pl.name),
-  desc: otherSide(pl.desc),
   side: pl.side && -pl.side,
   qbPath: flipRoute(pl.qbPath),
   players: pl.players.map(d => ({ ...d, x: W - d.x, route: flipRoute(d.route) }))
@@ -68,7 +67,6 @@ const KICK_LINE = [[-33, .3], [-44, .3], [33, .3], [44, .3], [-8, 5.2]].map(([dx
 
 export const PLAYS = [
   { name: 'RB DIVE', kind: 'run', tag: 'RUN', qbBack: 1.6,
-    desc: 'Hand off to the RB. You steer him up the middle.',
     players: [
       { x: 22, back: .6, route: [[0, 6]] },
       { x: CX, back: 4.8, route: [[0, 8]], cont: true, handoff: true },
@@ -76,7 +74,6 @@ export const PLAYS = [
       { x: 205, back: .5, route: [[0, 6]] },
       { x: 248, back: .6, route: [[0, 6]] } ] },
   { name: 'QUICK SLANTS', kind: 'pass', tag: 'SHORT', qbBack: 3,
-    desc: 'Fast throws. Two slants, a flat and a TE hitch.',
     flex: { route: [[0, 3], [-4, 4]] },
     players: [
       { x: 22, back: .6, route: [[0, 2], [5, 6]], cont: true },
@@ -85,7 +82,6 @@ export const PLAYS = [
       { x: 205, back: .5, route: [[0, 2], [-5, 6]], cont: true },
       { x: 248, back: .6, route: [[0, 6], [0, 4.5]] } ] },
   { name: 'CROSSERS', kind: 'pass', tag: 'MEDIUM', qbBack: 3.5,
-    desc: 'Two receivers cross the middle. The TE runs the seam.',
     flex: { route: [[0, 10], [8, 11]], cont: true },
     players: [
       { x: 22, back: .6, route: [[0, 3], [14, 5]] },
@@ -94,7 +90,6 @@ export const PLAYS = [
       { x: 205, back: .5, route: [[0, 10], [.5, 8]] },
       { x: 248, back: .6, route: [[0, 8], [-15, 14]], cont: true } ] },
   { name: 'FOUR VERTS', kind: 'pass', tag: 'DEEP', qbBack: 4.5,
-    desc: 'Four receivers sprint deep and the RB flares. Safeties wait.',
     flex: { route: [[1, 10], [2, 30]], cont: true },
     players: [
       { x: 22, back: .6, route: [[0, 30]], cont: true },
@@ -105,7 +100,6 @@ export const PLAYS = [
 
   /* ---- runs ---- */
   { name: 'SWEEP LEFT', kind: 'run', tag: 'RUN', qbBack: 1.6,
-    desc: 'Handoff, then bounce it outside to the left.',
     players: [
       { x: 22, back: .6, route: [[0, 6]] },
       { x: CX + 14, back: 4, route: [[-1.5, 2.4], [-6, 4], [-12, 9]], handoff: true },
@@ -113,7 +107,6 @@ export const PLAYS = [
       { x: 205, back: .5, route: [[0, 6]] },
       { x: 248, back: .6, route: [[0, 6]] } ] },
   { name: 'SWEEP RIGHT', kind: 'run', tag: 'RUN', qbBack: 1.6,
-    desc: 'Handoff, then bounce it outside to the right.',
     players: [
       { x: 22, back: .6, route: [[0, 6]] },
       { x: CX - 14, back: 4, route: [[1.5, 2.4], [6, 4], [12, 9]], handoff: true },
@@ -121,7 +114,6 @@ export const PLAYS = [
       { x: 205, back: .5, route: [[0, 6]] },
       { x: 248, back: .6, route: [[0, 6]] } ] },
   { name: 'DRAW', kind: 'run', tag: 'RUN', qbBack: 4,
-    desc: 'The QB drops like a pass. Late handoff up the gut.',
     players: [
       { x: 22, back: .6, route: [[0, 15]], cont: true },
       { x: CX, back: 8, route: [[0, 4], [0, 12]], handoff: true },
@@ -131,7 +123,6 @@ export const PLAYS = [
 
   /* ---- short passes ---- */
   { name: 'HITCHES', kind: 'pass', tag: 'SHORT', qbBack: 2.5,
-    desc: 'Everyone stops 5 yards out. Quick and safe.',
     flex: { route: [[0, 6], [0, 4.5]] },
     players: [
       { x: 22, back: .6, route: [[0, 6], [0, 4.5]] },
@@ -140,7 +131,6 @@ export const PLAYS = [
       { x: 205, back: .5, route: [[0, 6], [0, 4.5]] },
       { x: 248, back: .6, route: [[0, 6], [0, 4.5]] } ] },
   { name: 'RB SCREEN', kind: 'pass', tag: 'SHORT', qbBack: 4.5,
-    desc: 'Receivers run deep. Dump it to the RB in the flat.',
     needsBack: true,
     players: [
       { x: 22, back: .6, route: [[0, 12]], cont: true },
@@ -149,7 +139,6 @@ export const PLAYS = [
       { x: 205, back: .5, route: [[0, 14]], cont: true },
       { x: 248, back: .6, route: [[0, 14]], cont: true } ] },
   { name: 'MESH', kind: 'pass', tag: 'SHORT', qbBack: 3,
-    desc: 'Two shallow crossers rub across the middle.',
     flex: { route: [[0, 6], [-4, 9]] },
     players: [
       { x: 22, back: .6, route: [[0, 2.5], [18, 3]] },
@@ -160,7 +149,6 @@ export const PLAYS = [
 
   /* ---- medium passes ---- */
   { name: 'OUTS AND DIGS', kind: 'pass', tag: 'MEDIUM', qbBack: 3.5,
-    desc: 'Wide outs to the sideline, slot digs across.',
     flex: { route: [[0, 8], [9, 9]], cont: true },
     players: [
       { x: 22, back: .6, route: [[0, 10], [-12, 10]] },
@@ -169,7 +157,6 @@ export const PLAYS = [
       { x: 205, back: .5, route: [[0, 10], [-9, 10]] },
       { x: 248, back: .6, route: [[0, 10], [12, 10]] } ] },
   { name: 'SMASH', kind: 'pass', tag: 'MEDIUM', qbBack: 3.5,
-    desc: 'Hitch underneath, corner over the top on the right.',
     flex: { route: [[0, 5], [0, 3.5]] },
     players: [
       { x: 22, back: .6, route: [[0, 9], [8, 18]], cont: true },
@@ -178,7 +165,6 @@ export const PLAYS = [
       { x: 205, back: .5, route: [[0, 8], [8, 16]] },
       { x: 248, back: .6, route: [[0, 6], [0, 4.5]] } ] },
   { name: 'FLOOD', kind: 'pass', tag: 'MEDIUM', qbBack: 4,
-    desc: 'Three levels to the right: flat, out, and deep.',
     flex: { route: [[0, 3], [14, 5]], cont: true },
     players: [
       { x: 22, back: .6, route: [[0, 10], [8, 20]], cont: true },
@@ -189,7 +175,6 @@ export const PLAYS = [
 
   /* ---- deep passes ---- */
   { name: 'POST AND CORNER', kind: 'pass', tag: 'DEEP', qbBack: 4.5,
-    desc: 'WR1 posts, the right WR breaks to the corner.',
     flex: { route: [[0, 5], [6, 6]] },
     players: [
       { x: 22, back: .6, route: [[0, 10], [10, 22]], cont: true },
@@ -198,7 +183,6 @@ export const PLAYS = [
       { x: 205, back: .5, route: [[0, 30]], cont: true },
       { x: 248, back: .6, route: [[0, 12], [8, 22]], cont: true } ] },
   { name: 'BOMB', kind: 'pass', tag: 'DEEP', qbBack: 5,
-    desc: 'Go routes outside, slot post, dumps underneath.',
     flex: { route: [[0, 8], [-4, 16]], cont: true },
     players: [
       { x: 22, back: .6, route: [[0, 32]], cont: true },
@@ -207,7 +191,6 @@ export const PLAYS = [
       { x: 205, back: .5, route: [[0, 12], [-10, 26]], cont: true },
       { x: 248, back: .6, route: [[0, 32]], cont: true } ] },
   { name: 'WHEEL', kind: 'pass', tag: 'DEEP', qbBack: 4,
-    desc: 'RB flares out, then wheels up the left sideline.',
     flex: { route: [[-3, 1], [-5, 3], [-5, 28]], cont: true },
     players: [
       { x: 22, back: .6, route: [[0, 30]], cont: true },
@@ -217,7 +200,6 @@ export const PLAYS = [
       { x: 248, back: .6, route: [[0, 10], [-10, 22]], cont: true } ] },
   /* ---- play action: a faked handoff draws the linebackers and safeties up, then the routes go in behind them ---- */
   { name: 'PA SLANTS', kind: 'pass', tag: 'P-ACT', qbBack: 3.5, needsBack: true, fake: true,
-    desc: 'Fake the dive. Quick breaks behind the linebackers.',
     players: [
       { x: 22, back: .6, route: [[0, 6], [7, 12]], cont: true },
       { x: CX, back: 6, route: [[0, 4.5], [-2, 6], [-10, 7.5]] },
@@ -225,7 +207,6 @@ export const PLAYS = [
       { x: 205, back: .5, route: [[0, 7], [-7, 13]], cont: true },
       { x: 248, back: .6, route: [[0, 12], [0, 10.5]] } ] },
   { name: 'PA CROSS', kind: 'pass', tag: 'P-ACT', qbBack: 4, needsBack: true, fake: true,
-    desc: 'Fake the dive. Deep crossers from both sides.',
     players: [
       { x: 22, back: .6, route: [[0, 11], [17, 15]], cont: true },
       { x: CX, back: 6, route: [[0, 4.5], [2, 6], [11, 7.5]] },
@@ -233,7 +214,6 @@ export const PLAYS = [
       { x: 205, back: .5, route: [[0, 30]], cont: true },
       { x: 248, back: .6, route: [[0, 14], [-17, 19]], cont: true } ] },
   { name: 'PA SHOT', kind: 'pass', tag: 'P-ACT', qbBack: 4.5, needsBack: true, fake: true,
-    desc: 'Fake the dive, then throw it deep past the safeties.',
     players: [
       { x: 22, back: .6, route: [[0, 14], [9, 28]], cont: true },
       { x: CX, back: 6, route: [[0, 4.5], [-2, 6], [-10, 7.5]] },
@@ -244,7 +224,6 @@ export const PLAYS = [
   /* ---- quarterback runs: no handoff, so they work from every formation. qbPath is where he goes, for the play art;
      side is the way a sweep goes, and its guards pull that way ---- */
   { name: 'QB DRAW', kind: 'run', tag: 'QB', qbBack: 4, qbRun: 'draw', qbPath: [[0, 1.5], [0, 12]],
-    desc: 'Show pass for a moment, then the QB runs it up the middle.',
     flex: { route: [[0, 12]], cont: true },
     players: [
       { x: 22, back: .6, route: [[0, 15]], cont: true },
@@ -253,7 +232,6 @@ export const PLAYS = [
       { x: 205, back: .5, route: [[0, 15]], cont: true },
       { x: 248, back: .6, route: [[0, 15]], cont: true } ] },
   { name: 'QB SWEEP LEFT', kind: 'run', tag: 'QB', qbBack: 2.5, qbRun: 'sweep', side: -1, qbPath: [[-8, 0], [-10, 9]],
-    desc: 'The QB keeps it and runs wide left behind his blockers.',
     flex: { route: [[0, 6]] },
     players: [
       { x: 22, back: .6, route: [[0, 6]] },
@@ -262,7 +240,6 @@ export const PLAYS = [
       { x: 205, back: .5, route: [[0, 6]] },
       { x: 248, back: .6, route: [[0, 6]] } ] },
   { name: 'QB SWEEP RIGHT', kind: 'run', tag: 'QB', qbBack: 2.5, qbRun: 'sweep', side: 1, qbPath: [[8, 0], [10, 9]],
-    desc: 'The QB keeps it and runs wide right behind his blockers.',
     flex: { route: [[0, 6]] },
     players: [
       { x: 22, back: .6, route: [[0, 6]] },
@@ -271,7 +248,6 @@ export const PLAYS = [
       { x: 205, back: .5, route: [[0, 6]] },
       { x: 248, back: .6, route: [[0, 6]] } ] },
   { name: 'QB SNEAK', kind: 'run', tag: 'QB', qbBack: 1, qbRun: 'sneak', qbPath: [[0, 5]],
-    desc: 'Short yardage only: the QB pushes in behind the center.',
     flex: { route: [[0, 5]] },
     players: [
       { x: 22, back: .6, route: [[0, 5]] },
@@ -280,12 +256,9 @@ export const PLAYS = [
       { x: 205, back: .5, route: [[0, 5]] },
       { x: 248, back: .6, route: [[0, 5]] } ] },
   { name: 'FIELD GOAL', kind: 'fg', tag: 'KICK', qbBack: 4.5,
-    desc: 'Kick from here. Stop the swaying arrow straight, then stop the power bar.',
     players: KICK_LINE },
   { name: 'PUNT', kind: 'punt', tag: 'KICK', qbBack: 4.5,
-    desc: 'Kick it away. Same arrow and power bar. Your team then covers the return.',
     players: KICK_LINE },
   { name: 'KICKOFF', kind: 'kickoff', tag: 'HIDDEN', qbBack: 4.5,
-    desc: 'Kick it away. Same arrow and power bar. Your team then covers the return.',
     players: KICK_LINE }
 ];
