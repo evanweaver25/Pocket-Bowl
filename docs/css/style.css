@@ -58,6 +58,7 @@ body{font-family:var(--pixel)}
 #man{top:calc(var(--bz) + 88*var(--p));display:none;padding:calc(6*var(--p)) 0}
 #screen[data-mode="live"] #man{display:grid}
 #who{white-space:pre-line}
+#who .arrow{width:1em;height:1em;margin-left:.45em;vertical-align:-.12em;shape-rendering:crispEdges}
 #who b{font-weight:400;color:var(--gold)}
 #sta{display:none;font-size:max(5px,6*var(--p));padding:0 calc(5*var(--p))}
 #sta.on{display:block}

@@ -17,6 +17,7 @@ import { updateLive, updateRoam } from './sim.js';
 import { updateCamera } from './camera.js';
 import { ST } from './stats.js';
 import { franchiseTeams, initSeason } from './season-ui.js';
+import { arrow } from './badges.js';
 import { initReport } from './report.js';
 import { initRoster } from './roster-ui.js';
 import { initAmbience, tickAmbience } from './ambience.js';
@@ -48,7 +49,11 @@ function update(dt) {
     $('who').replaceChildren(
       el('b', '', '#' + who.no + ' ' + who.first + ' ' + who.name),
       el('br'),
-      stats.map(k => k.toUpperCase() + ' ' + who[k]).join('\n')
+      ...stats.flatMap((k, i) => {
+        const was = who.base?.[k],
+          moved = was !== undefined && who[k] !== was;
+        return [(i ? '\n' : '') + k.toUpperCase() + ' ' + who[k], moved ? arrow(who.badge, who[k] > was) : ''];
+      })
     );
   }
   const mm = ud || movesMode(),

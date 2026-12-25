@@ -67,6 +67,7 @@ export function mk(team, role, x, y, him) {
     bsk: r.bsk || 0,
     juk: r.juk,
     trait: r.trait,
+    base: him, // his ratings without tonight's boost or slump, for the arrows on his card
     badge: badgeOf(team, him), // shown over him, if any
     ovr: OVERALL[r.pos] && overall(r), // tonight's, so a boost or a slump shows in the color of his initials
     habit: habits(him), // what he tends to choose (archetypes.js)

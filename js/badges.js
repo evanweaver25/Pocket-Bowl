@@ -90,6 +90,23 @@ export function badge(key) {
   i.alt = TRAITS[key]?.name || '';
   return i;
 }
+/* A little arrow beside a rating his trait has moved, in the badge's color: up for more, down for less. */
+const ARROW = ['...#...', '..###..', '.#####.', '#######', '..###..', '..###..', '..###..'];
+export function arrow(key, up) {
+  const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg'),
+    path = document.createElementNS('http://www.w3.org/2000/svg', 'path'),
+    rows = up ? ARROW : [...ARROW].reverse();
+  svg.setAttribute('viewBox', '0 0 7 7');
+  svg.setAttribute('class', 'arrow');
+  svg.setAttribute('aria-label', up ? 'up' : 'down');
+  path.setAttribute('fill', ART[key].ring);
+  path.setAttribute(
+    'd',
+    rows.flatMap((row, y) => [...row].map((c, x) => (c === '#' ? `M${x} ${y}h1v1h-1z` : ''))).join('')
+  );
+  svg.appendChild(path);
+  return svg;
+}
 const SIZE = 12; // px on the field
 export function drawBadge(ctx, key, x, y, size = SIZE) {
   ctx.save();
