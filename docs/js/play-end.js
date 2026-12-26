@@ -1,4 +1,5 @@
 /* How a play can end: the score, stats, possession and down, and the banner that tells it. What comes next is in game.js. */
+import { sawScramble } from './spy.js';
 import { crowdReact } from './ambience.js';
 import { $, BANNER_WAIT, BANNER_WAIT_MISS, OWN_GOAL, PPY, START_Y, TOP_GOAL, WORLD_H, clamp } from './constants.js';
 import { settleCoverage } from './coverage.js';
@@ -249,6 +250,7 @@ function creditPlay({ c, off, tk, sacked }, kind) {
     const s = stat(c);
     s.rush++;
     s.rsyd += yds;
+    if (G.play.kind === 'pass') sawScramble(yds);
     s.rlng = s.rush === 1 ? yds : Math.max(s.rlng, yds);
   }
   if (tk && (kind === 'tackle' || kind === 'dive')) {

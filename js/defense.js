@@ -7,6 +7,7 @@ import { BITE, LAB, WARY } from './lab.js';
 import { G, ball, userDef, world } from './state.js';
 import { startJump, defPace, fakeOdds, fakeHold, FAKE_SPREAD, runRead } from './players.js';
 import { popFooled } from './popups.js';
+import { cutOff, spySpot, spying } from './spy.js';
 import { flyAtHim, spotted, tryTackle, watchRunner } from './tackle.js';
 import { tickDefActions } from './userdef.js';
 
@@ -56,7 +57,7 @@ export function takeOff() {
   if (G.committed) return;
   G.committed = true;
   G.leftAt = { x: world.qb.x, y: world.qb.y };
-  for (const d of world.defs) d.readT = runRead(d);
+  for (const d of world.defs) d.readT = d === world.spy ? 0 : runRead(d);
 }
 
 /* The handoff. A man watching his receiver, or minding the deep part of the field, does not see at once who has the ball. */
@@ -156,7 +157,8 @@ export function updateDefense(dt) {
       const at = G.committed && qbHasIt ? G.leftAt : world.qb;
       tx = at.x;
       ty = at.y;
-    } else if (cp && d.deep && !(runLook && d.role === 'CB')) {
+    } else if (spying(d)) ({ x: tx, y: ty } = spySpot(world.qb));
+    else if (cp && d.deep && !(runLook && d.role === 'CB')) {
       // he stays on top of the deepest man in his part of the field
       const z = d.deep;
       let far = null;
@@ -216,6 +218,7 @@ export function updateDefense(dt) {
       const at = ball.carrier ? spotted(d, chase) : chase; // he runs at the man he sees, a moment behind the one who is there
       tx = at.x;
       ty = at.y;
+      tx += cutOff(d, chase, Math.hypot(tx - d.x, ty - d.y));
       if (G.play.kind === 'ret' && ball.carrier) {
         // coverage men take a pursuit angle instead of chasing from behind
         const t = Math.min(1.3, Math.hypot(tx - d.x, ty - d.y) / d.speed);

@@ -1,4 +1,5 @@
 /* Lines both teams up for the called play. */
+import { pickSpy } from './spy.js';
 import { sendWeight } from './archetypes.js';
 import { camAt, resetCamera } from './camera.js';
 import { $, CX, PPY, TOP_GOAL, W, screenEl } from './constants.js';
@@ -85,6 +86,7 @@ export function setupPlay() {
   lineUpFor(world.defs, y0); // for what the other side keeps running (lab.js)
   for (const role of G.blitzWho) showBlitz(role, true);
   for (const role of G.fakeWho) showBlitz(role, false);
+  pickSpy();
   G.committed = false; // the quarterback has not taken off (defense.js)
   G.handed = false; // the back has not been given the ball yet (sim.js)
   G.faked = false; // play action: the handoff has not been faked yet (sim.js)

@@ -364,6 +364,10 @@ const RATINGS = [
         'Throw one kind of route two or three times and the men covering it start to break for it early, most plays but not all: mostly on the receiver who keeps getting it, a little on everybody. Runs in between do not make them forget; other passes do, and a catch on a different route does it faster. A man who jumps a route is easily beaten deep. Deep routes and throws to the flat are not jumped.'
       ],
       [
+        'The spy (LAB)',
+        'With THEY ADAPT on, one long quarterback scramble or two decent ones and a linebacker leaves his coverage to stay in front of him. A coach who adapts a lot sends him sooner. He sees the quarterback go at once but still has to tackle him, and the middle he leaves is open. Throw a few passes and he goes back to covering.'
+      ],
+      [
         'Hit him in stride (LAB)',
         'A receiver on the run keeps his speed if the ball comes down on him or up to a yard ahead. Behind him or wide of him he has to break stride and loses up to ' +
           Math.round(MOST * 100) +

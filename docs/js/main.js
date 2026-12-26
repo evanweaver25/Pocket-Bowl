@@ -180,6 +180,10 @@ function boot(d) {
     G.sky = d.sky || 'clear';
     G.wind = d.wind || 0;
     G.habits = d.habits || null;
+    G.sold = d.sold || { home: 0, away: 0 };
+    G.jumps = d.jumps || { home: {}, away: {} };
+    G.ran = d.ran || { home: 0, away: 0 };
+    G.spied = d.spied || { home: false, away: false };
     G.to = d.to || { home: TIMEOUTS, away: TIMEOUTS };
     G.runoff = d.runoff || 0;
     G.ot = d.ot || null;
@@ -237,6 +241,10 @@ window.claude?.hot?.snapshot(() => ({
   sky: G.sky,
   wind: G.wind,
   habits: G.habits,
+  sold: G.sold,
+  jumps: G.jumps,
+  ran: G.ran,
+  spied: G.spied,
   to: G.to,
   runoff: G.runoff,
   ot: G.ot,

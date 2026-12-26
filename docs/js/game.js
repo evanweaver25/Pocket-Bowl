@@ -7,6 +7,7 @@ import { openDefCall } from './defcall-ui.js';
 import { openHuddle } from './huddle.js';
 import { K, beginKick, startXP } from './kicking.js';
 import { fadeJumps, readJumps, resetJumps } from './jump.js';
+import { fadeRuns, readRuns, resetSpy } from './spy.js';
 import { KEYING, SKY_WORDS, newGame, readHabits, sawPlay } from './lab.js';
 import { clearMoments } from './moments.js';
 import { showBanner } from './play-end.js';
@@ -37,6 +38,7 @@ export function startGame(only = 'both', mine, theirs, fixture = null) {
   G.streak = { home: 0, away: 0 }; // passes caught in a row, or below 0 missed in a row (traits.js)
   newGame();
   resetJumps();
+  resetSpy();
   G.defPick = null;
   G.testLast = null;
   G.playIdx = 1;
@@ -100,6 +102,7 @@ export function snap() {
   G.seenHint[userDef() ? 'def' : 'off'] = true;
   sawPlay();
   fadeJumps();
+  fadeRuns();
   for (const p of [world.qb, ...world.recv, ...world.oline, ...world.defs]) stat(p); // on the field: he played in this game
   if (G.only === 'off')
     G.testLast = {
@@ -297,6 +300,8 @@ export function nextPlay() {
   rollPlay();
   readHabits();
   G.watching = readJumps();
+  if (readRuns()) G.spyNew = true;
+  else if (!G.spied[G.off]) G.spyNew = false;
   if (G.only === 'kickoff') {
     // test mode: every play is a kickoff, and whoever just received it kicks next
     G.kickoffNext = true;
@@ -350,7 +355,10 @@ function scrimmage() {
   if (userOff()) {
     setupPlay();
     if (G.watching) say('THEY ARE WATCHING FOR ' + G.watching);
-    else if (G.keyNew) say(KEYING[G.key]);
+    else if (G.spyNew) {
+      say('THEY ARE SPYING ' + world.qb.name);
+      G.spyNew = false;
+    } else if (G.keyNew) say(KEYING[G.key]);
     G.watching = null;
     G.keyNew = false;
     openHuddle();

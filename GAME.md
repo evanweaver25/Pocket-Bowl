@@ -54,7 +54,8 @@ The defensive alignment shown under your score, and the test scenarios behind th
 | `js/sim.js` | Per-frame simulation of a live play |
 | `js/defense.js` | Defensive AI: rush, man, zone, deep safeties, jumps and dashes |
 | `js/bodies.js` | Nobody runs through anybody: men are pushed apart and turned around each other |
-| `js/jump.js` | THEY JUMP ROUTES: a defender who has seen too many hitches to his man |
+| `js/jump.js` | THEY JUMP ROUTES: defenders who break early for a kind of route they keep seeing |
+| `js/spy.js` | The spy THEY ADAPT puts on a quarterback who keeps running |
 | `js/tackle.js` | Tackling: when a defender lunges, how old his picture of the runner is, and everyone running out his stride after the whistle |
 | `js/fallen.js` | Drawing a player who is lunging, falling or on the ground |
 | `js/blocking.js` | Blocks (line, run plays, after a catch), how long they hold, and the pocket push |
