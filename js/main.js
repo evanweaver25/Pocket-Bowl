@@ -19,6 +19,7 @@ import { updateCamera } from './camera.js';
 import { ST } from './stats.js';
 import { franchiseTeams, initSeason } from './season-ui.js';
 import { arrow } from './badges.js';
+import { short } from './parts-ui.js';
 import { initReport } from './report.js';
 import { initRoster } from './roster-ui.js';
 import { initAmbience, tickAmbience } from './ambience.js';
@@ -49,7 +50,7 @@ function update(dt) {
       ? ['spd', 'tkl', 'cov', who.role === 'DL' ? 'prs' : 'bsk']
       : ['spd', 'str', who.pos === 'QB' ? 'acc' : 'cth', 'juk'];
     $('who').replaceChildren(
-      el('b', '', '#' + who.no + ' ' + who.first + ' ' + who.name),
+      el('b', '', short(who)),
       el('br'),
       ...stats.flatMap((k, i) => {
         const was = who.base?.[k],
