@@ -13,7 +13,7 @@
 html,body{height:100%;background:var(--night);color:var(--chalk);overflow:hidden;overscroll-behavior:none;color-scheme:dark}
 body{font-family:var(--pixel)}
 #stage{height:100%;display:flex;align-items:center;justify-content:center;background:radial-gradient(ellipse at 50% 0%,#18222f 0%,var(--night) 70%)}
-#screen{--side:12.5cqw;--bz:2.3cqh;--p:min(.1185cqw,.2564cqh);position:relative;flex:none;width:100vw;height:min(100vh,59vw);width:100dvw;height:min(100dvh,59dvw);container-type:size;overflow:hidden;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;background:#000}
+#screen{--side:12.5cqw;--bz:1.15cqh;--top:2.3cqh;--p:min(.1185cqw,.2564cqh);position:relative;flex:none;width:100vw;height:min(100vh,59vw);width:100dvw;height:min(100dvh,59dvw);container-type:size;overflow:hidden;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;background:#000}
 /* a phone held (or locked) upright: the whole screen is turned a quarter, to be played sideways (view.js does the same for touches) */
 @media (orientation:portrait) and (pointer:coarse){#screen{width:100vh;height:min(100vw,59vh);width:100dvh;height:min(100dvw,59dvh);transform:rotate(90deg)}}
 /* the picture runs 3px past each edge of its window, so a shake never shows an edge; view.js sizes it */
@@ -23,8 +23,8 @@ body{font-family:var(--pixel)}
 /* the console: its shell, the dark frame round the screen, the pad, the button and the speaker. --p is a px of the design, which was drawn for a strip 105.5 wide and a screen 390 high */
 #shell{position:absolute;inset:0;overflow:hidden;background:linear-gradient(160deg,#cfccc0,#aaa69a);pointer-events:none}
 #shell>*{position:absolute}
-.bezel{left:calc(var(--side) - 9*var(--p));right:calc(var(--side) - 9*var(--p));top:0;bottom:0;background:#4a4a55;border-radius:calc(6*var(--p));box-shadow:inset 0 0 0 calc(5*var(--p)) #22222a00}
-#field{box-shadow:0 0 0 calc(3*var(--p)) #22222a}
+.bezel{left:calc(var(--side) - 4.5*var(--p));right:calc(var(--side) - 4.5*var(--p));top:0;bottom:0;background:#4a4a55;border-radius:calc(4*var(--p))}
+#field{box-shadow:0 0 0 calc(1.5*var(--p)) #22222a}
 .dpad,.knob{top:53cqh}
 .dpad{left:calc((var(--side) - 86*var(--p))/2);width:calc(78*var(--p));height:calc(78*var(--p))}
 .dpad b{position:absolute;inset:0;filter:drop-shadow(0 calc(3*var(--p)) 0 #0006)}
@@ -37,7 +37,7 @@ body{font-family:var(--pixel)}
 .slots u{display:block;height:calc(4*var(--p));margin:calc(5*var(--p)) 0;border-radius:calc(2*var(--p));background:#0003}
 
 /* the two scoreboards: yours, with the clock, the down and the call; theirs, with the man you control under it during a play */
-.lcd{position:absolute;left:calc((var(--side) - 91.5*var(--p))/2);top:var(--bz);width:calc(83*var(--p));display:grid;gap:calc(4*var(--p));padding-bottom:calc(6*var(--p));overflow:hidden;background:#10203f;color:var(--chalk);border:calc(3*var(--p)) solid #55564a;border-radius:calc(6*var(--p));box-shadow:inset 0 0 calc(12*var(--p)) #000a;font-size:max(6px,7*var(--p));line-height:1.57;text-align:center;pointer-events:none}
+.lcd{position:absolute;left:calc((var(--side) - 91.5*var(--p))/2);top:var(--top);width:calc(83*var(--p));display:grid;gap:calc(4*var(--p));padding-bottom:calc(6*var(--p));overflow:hidden;background:#10203f;color:var(--chalk);border:calc(3*var(--p)) solid #55564a;border-radius:calc(6*var(--p));box-shadow:inset 0 0 calc(12*var(--p)) #000a;font-size:max(6px,7*var(--p));line-height:1.57;text-align:center;pointer-events:none}
 .lcd::after{content:"";position:absolute;inset:0;background:repeating-linear-gradient(#0000 0 2px,#0003 2px 3px),repeating-linear-gradient(90deg,#0000 0 2px,#0002 2px 3px)}
 .lcd.away,#man{left:auto;right:calc((var(--side) - 91.5*var(--p))/2)}
 #screen[data-mode="title"] :is(#hud,#pills){display:none}
@@ -55,7 +55,7 @@ body{font-family:var(--pixel)}
 #bo,#pdef,#pname{white-space:pre-line}
 #pdef,#pname{display:none;color:#7dff7d}
 #screen:is([data-mode="pre"],[data-mode="live"],[data-mode="dead"]) #pdef:not(:empty),#screen[data-mode="pre"] #pname:not(:empty){display:block}
-#man{top:calc(var(--bz) + 88*var(--p));display:none;padding:calc(6*var(--p)) 0}
+#man{top:calc(var(--top) + 88*var(--p));display:none;padding:calc(6*var(--p)) 0}
 #screen[data-mode="live"] #man{display:grid}
 #who{white-space:pre-line}
 #who .arrow{width:1em;height:1em;margin-left:.45em;vertical-align:-.12em;shape-rendering:crispEdges}
@@ -66,7 +66,7 @@ body{font-family:var(--pixel)}
 #sta i b{display:block;height:100%;width:100%;background:#7dff7d}
 
 /* the console's small buttons, on a slant with their names */
-#pills{position:absolute;right:0;top:calc(var(--bz) + 88*var(--p));width:var(--side);display:grid;gap:calc(8*var(--p))}
+#pills{position:absolute;right:0;top:calc(var(--top) + 88*var(--p));width:var(--side);display:grid;gap:calc(8*var(--p))}
 #screen:is([data-mode="call"],[data-mode="dcall"]) #pills{gap:calc(2*var(--p));margin-top:calc(-4*var(--p))} /* room for a third */
 #screen:is(.stats,.guide) #pills{display:none}
 #pills button{display:none;font-family:var(--pixel);font-size:max(6px,7*var(--p));line-height:1.2;color:#3b2f7a;background:none;border:0;padding:calc(4*var(--p)) calc(12*var(--p)) calc(4*var(--p)) 0;margin-left:calc(9*var(--p));white-space:nowrap;transform:rotate(-20deg);transform-origin:50% calc(11.5*var(--p));cursor:pointer;-webkit-tap-highlight-color:transparent}
