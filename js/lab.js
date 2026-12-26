@@ -29,7 +29,32 @@ const ABOUT = {
 };
 
 const KEY = 'pocket-bowl-lab-';
+
+/* How much you are shown while you aim a throw, picked in the menu during a game. Each one adds to the one before it (render.js). */
+export const AIM = { LINE: 1, CIRCLE: 2, BOX: 3, GREEN: 4 };
+export let aimShows = AIM.GREEN;
+function initAim() {
+  const buttons = Object.keys(AIM).map(name => {
+      const b = el('button', '', name);
+      b.type = 'button';
+      b.addEventListener('click', () => {
+        pick(name);
+        b.blur();
+      });
+      $('aimHelp').appendChild(b);
+      return b;
+    }),
+    pick = name => {
+      aimShows = AIM[name];
+      for (const b of buttons) b.setAttribute('aria-pressed', b.textContent === name);
+      remember(KEY + 'aim', name);
+    },
+    saved = recall(KEY + 'aim');
+  pick(AIM[saved] ? saved : 'GREEN');
+}
+
 export function initLab() {
+  initAim();
   initSkyPick();
   $('labBtn').addEventListener('click', () => ($('title').dataset.view = 'labs'));
   $('labBack').addEventListener('click', () => ($('title').dataset.view = 'home'));

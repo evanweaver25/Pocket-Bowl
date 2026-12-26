@@ -1,5 +1,5 @@
 /* Drawing the field, players, ball and aim guide each frame. */
-import { LAB, reachFor, traffic } from './lab.js';
+import { AIM, LAB, aimShows, reachFor, traffic } from './lab.js';
 import { drawSky } from './sky.js';
 import { drawBadge } from './badges.js';
 import { drawDefArt, drawFieldRoutes } from './art.js';
@@ -424,11 +424,14 @@ function drawAimGuide(cy) {
       ringR = reach(eligible[i]);
     }
   });
+  if (aimShows < AIM.GREEN) on = false;
+  if (aimShows < AIM.BOX) ringR = 13; // its size would tell who is near
   const col = on ? '#7dff7d' : a.bullet ? '#ff8a3d' : '#ffd23f';
   // where each receiver will be when the ball lands
   ctx.lineWidth = 1;
   ctx.strokeStyle = on ? 'rgba(125,255,125,.9)' : 'rgba(255,255,255,.6)';
-  for (const g of ghosts) ctx.strokeRect(Math.round(g.x) - 3.5, Math.round(g.y - cy) - 3.5, 7, 7);
+  if (aimShows >= AIM.BOX)
+    for (const g of ghosts) ctx.strokeRect(Math.round(g.x) - 3.5, Math.round(g.y - cy) - 3.5, 7, 7);
   // dotted arc
   const n = Math.max(10, Math.round(d / 5));
   ctx.fillStyle = '#ffffff';
@@ -438,6 +441,7 @@ function drawAimGuide(cy) {
       gy = world.qb.y + (a.ty - world.qb.y) * p - Math.sin(p * Math.PI) * pk - 4;
     ctx.fillRect(Math.round(gx) - 1, Math.round(gy - cy) - 1, 2, 2);
   }
+  if (aimShows < AIM.CIRCLE) return;
   // landing ring and distance
   ctx.strokeStyle = col;
   ctx.lineWidth = 1.5;
