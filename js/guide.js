@@ -356,6 +356,10 @@ const RATINGS = [
         'A higher rating means a quicker read, he misreads fewer open receivers, and he judges a running lane better.'
       ],
       [
+        'Shielding the ball',
+        'A receiver between his defender and the ball has his body in the way, and the defender seldom gets a hand on it. Lead him away from his man, or throw to the near side of a man who is waiting for it. A ball behind him gives the defender his chance back.'
+      ],
+      [
         'Hit him in stride (LAB)',
         'A receiver on the run keeps his speed if the ball comes down on him or up to a yard ahead. Behind him or wide of him he has to break stride and loses up to ' +
           Math.round(MOST * 100) +

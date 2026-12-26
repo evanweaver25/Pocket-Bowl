@@ -1,6 +1,6 @@
 /* Throwing: aiming, launching, the ball in flight, catches and break-ups. */
 import { MEANT } from './coverage.js';
-import { KNOWS_WIND, LAB, RAIN, TOUGH, catchChance, drift, reachFor, traffic, broken } from './lab.js';
+import { KNOWS_WIND, LAB, RAIN, TOUGH, broken, catchChance, drift, reachFor, traffic } from './lab.js';
 import { OB, W, WORLD_H, airTime, clamp, gauss, nearest, peakFor } from './constants.js';
 import { endPlay } from './play-end.js';
 import { movesMode } from './moves.js';
@@ -122,6 +122,7 @@ export function launch(tx, ty, bullet) {
     d.jdec = false;
   }
   // the receiver nearest the landing spot goes after the ball; a bullet is on him at once, so he is quicker to look for it
+  ball.to = best;
   if (best) {
     // how the throw fits his run: settled by where it was put, felt if he catches it
     const at = routePos(best, ball.dur),
@@ -131,6 +132,13 @@ export function launch(tx, ty, bullet) {
       l = Math.hypot(hx, hy);
     best.moving = l > 1;
     best.brokenBy = best.moving ? broken(tx - at.x, ty - at.y, hx / l, hy / l) : broken(tx - at.x, ty - at.y, 0, 0);
+    /* His hands reach for it on the far side of him: ahead on the run, or back toward the passer when he is waiting for it. Behind
+       a man on the run they reach back instead, to where his defender is. */
+    const back = best.moving ? Math.min(0, ((tx - at.x) * hx + (ty - at.y) * hy) / l + 4) : 0,
+      out = HANDS_OUT * clamp(1 + back / 8, -0.5, 1),
+      ux = best.moving ? hx / l : (world.qb.x - tx) / (d || 1),
+      uy = best.moving ? hy / l : (world.qb.y - ty) / (d || 1);
+    ball.hands = { x: tx + ux * out, y: ty + uy * out };
   }
   if (best) best.hunt = { t: best.ballDelay * (bullet ? 0.4 : 1) };
   if (userOff()) world.ctrl = best; // the ring goes to the receiver: yours to steer once he has it (sim.js)
@@ -144,8 +152,37 @@ export function autoThrow(r, bullet) {
   tryThrow(clamp(p.x, 4, W - 4), p.y, bullet);
 }
 
+/* Shielding the ball. A receiver between his defender and the spot has his body in the way: 1 if he is square between them, 0 if
+   the defender has a clear way to it. It is why leading him away from his man is a good throw and leaving it behind him is not. */
+const HANDS_OUT = 10, // px from him
+  BODY = 5, // px to either side of him he covers fully, fading out over FADE more
+  FADE = 6,
+  ON_HIM = 22, // px: a defender further off than this is not being held off by him,
+  LOOSE = 14; // fading out over this much more
+const SHIELD = 0.85; // the share of the defender's chance it takes away
+function shielded(d) {
+  const r = ball.to;
+  if (!r || !ball.hands) return 0;
+  const dx = ball.hands.x - d.x,
+    dy = ball.hands.y - d.y,
+    l = Math.hypot(dx, dy) || 1,
+    rx = r.x - d.x,
+    ry = r.y - d.y,
+    along = (rx * dx + ry * dy) / l,
+    side = Math.abs(rx * dy - ry * dx) / l,
+    share = v => clamp(v, 0, 1);
+  return (
+    share(along / 4) *
+    share((l - along + 1) / 5) *
+    share(1 - (side - BODY) / FADE) *
+    share(1 - (Math.hypot(rx, ry) - ON_HIM) / LOOSE)
+  );
+}
+const open = d => 1 - SHIELD * shielded(d);
+
 const BULLET_BREAK = { 1: 1.6, 0: 1.1, '-1': 0.4 }; // a bullet hits a man in front of the receiver in the hands, and is there before one behind him can react
-const breakChance = d => Math.min(0.95, d.brk * (ball.bullet ? BULLET_BREAK[placeOf(d)] : 1) * (d.jump > 0 ? 1.4 : 1)); // a defender who jumps for it has a better chance
+const breakChance = d =>
+  Math.min(0.95, d.brk * (ball.bullet ? BULLET_BREAK[placeOf(d)] : 1) * (d.jump > 0 ? 1.4 : 1)) * open(d); // a defender who jumps for it has a better chance
 const reachOf = d => d.reach * (d.jump > 0 ? 1.8 : 1);
 const LEVEL = 4.5; // px along the throw: closer than this to the spot is neither in front of the receiver nor behind him
 /* 1 if he is between the passer and the landing spot, -1 if he is beyond it, 0 if he is level with it. */
@@ -179,9 +216,11 @@ function playBall(d) {
 
 /* A defender got a hand on it: usually knocked down, sometimes caught. A receiver who beat him to the spot has the better of it:
    the defender can still knock it away, but he seldom comes down with it. */
-const BEATEN = 0.35; // his chance of the pick then, as a share of the usual
+const FREE = 1.7, // how much likelier the pick is for a man with nobody between him and the ball
+  BEATEN = 0.35; // his chance of the pick then, as a share of the usual
 const toSpot = p => Math.hypot(p.x - ball.tx, p.y - ball.ty);
 function handOn(d, pick, how = 'brokenUp') {
+  pick *= 1 + (FREE - 1) * (1 - shielded(d));
   if (world.recv.some(r => toSpot(r) < toSpot(d))) pick *= BEATEN;
   if (Math.random() < pick) {
     pop(d, 'picked');
@@ -249,7 +288,7 @@ export function updateBall(dt) {
     bd = 1e9;
   for (const r of world.recv) {
     const dd = toSpot(r);
-    if (!r.stays && dd < bd && dd < (LAB.hands ? reachFor(r, traffic(r, world.defs)) : r.catchR)) {
+    if (!r.stays && dd < bd && dd < (LAB.hands ? reachFor(r, traffic(r, world.defs, open)) : r.catchR)) {
       bd = dd;
       best = r;
     }
@@ -280,7 +319,7 @@ export function updateBall(dt) {
     return;
   }
   if (LAB.hands) {
-    const busy = traffic(best, world.defs),
+    const busy = traffic(best, world.defs, open),
       odds = catchChance(best, busy, bd);
     if (Math.random() < odds) {
       if (odds < TOUGH) pop(best, 'tough');
@@ -294,7 +333,7 @@ export function updateBall(dt) {
     } else drop(best);
     return;
   }
-  const crowd = world.defs.filter(d => toSpot(d) < CROWD);
+  const crowd = world.defs.filter(d => toSpot(d) < CROWD && shielded(d) < 0.5);
   if (Math.random() < crowdChance(crowd)) {
     const d = crowd.reduce((a, b) => (toSpot(b) < toSpot(a) ? b : a));
     stat(d).brk++;

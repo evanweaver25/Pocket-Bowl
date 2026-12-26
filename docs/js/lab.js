@@ -139,12 +139,14 @@ export const BITE = 0.1; // how much likelier a defense crowding the run is to b
 
 /* OPEN MEN CATCH IT. Whether a ball that reaches a receiver is caught depends on how much room he has, with no line anywhere
    that a defender is either inside or outside of. `traffic` is 0 with nobody within ROOM of him and 1 with a man right on him;
-   each further defender adds HELP of his own share. */
+   each further defender adds HELP of his own share. `clear` is how much of a way to the ball a defender has (passing.js). */
 const ROOM = 30, // px, a little over three yards
   HELP = 0.5;
-export function traffic(r, defs) {
+export function traffic(r, defs, clear = () => 1) {
   const each = defs
-    .map(d => Math.max(0, 1 - Math.hypot(d.x - r.x, d.y - r.y) / ROOM) ** 1.25 * (0.65 + (d.bsk || 0) * 0.005))
+    .map(
+      d => Math.max(0, 1 - Math.hypot(d.x - r.x, d.y - r.y) / ROOM) ** 1.25 * (0.65 + (d.bsk || 0) * 0.005) * clear(d)
+    )
     .sort((a, b) => b - a);
   return Math.min(1.2, (each[0] || 0) + HELP * ((each[1] || 0) + (each[2] || 0)));
 }
