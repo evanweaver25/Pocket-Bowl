@@ -1,4 +1,5 @@
 /* Drawing for kicks: the goalposts, aim arrow and power bar. */
+import { arrow } from './pixel.js';
 import { CX, FONT, H, PPY, W, ctx } from './constants.js';
 import { K, POST_HALF } from './kicking.js';
 import { upright } from './render.js';
@@ -74,30 +75,7 @@ export function drawKick(cy) {
       col = straight ? '#7dff7d' : '#ffd23f';
     ctx.fillStyle = 'rgba(255,255,255,.35)'; // the straight-ahead guide
     for (let i = 10; i < 120; i += 8) ctx.fillRect(CX, sy - 8 - i, 1, 3);
-    ctx.strokeStyle = '#0a0e15';
-    ctx.lineWidth = 6;
-    ctx.lineCap = 'butt';
-    ctx.beginPath();
-    ctx.moveTo(CX, sy - 8);
-    ctx.lineTo(ex, ey);
-    ctx.stroke();
-    ctx.strokeStyle = col;
-    ctx.lineWidth = 3;
-    ctx.beginPath();
-    ctx.moveTo(CX, sy - 8);
-    ctx.lineTo(ex, ey);
-    ctx.stroke();
-    const hx = Math.sin(a),
-      hy = -Math.cos(a),
-      px = -hy,
-      py = hx;
-    ctx.fillStyle = col;
-    ctx.beginPath();
-    ctx.moveTo(ex + hx * 9, ey + hy * 9);
-    ctx.lineTo(ex + px * 7, ey + py * 7);
-    ctx.lineTo(ex - px * 7, ey - py * 7);
-    ctx.closePath();
-    ctx.fill();
+    arrow(ctx, { x: CX, y: sy - 8 }, { x: ex + Math.sin(a) * 3, y: ey - Math.cos(a) * 3 }, col);
   }
 }
 

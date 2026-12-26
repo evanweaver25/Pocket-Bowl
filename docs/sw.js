@@ -2,7 +2,7 @@
    ever complete and from one version: a file that does not match fails the download, and the old copy carries on. */
 const FILES = {
   "app/app.css": "sha256-YoxluIsagY6dEJr2LiOCCTzWqZDOegNxtC52kOWk7+Q=",
-  "app/app.js": "sha256-5Bz8qMQMT95/r2Uj4ANDR8XXgXawMd0PWqdi7ZfdpGM=",
+  "app/app.js": "sha256-lGVcEWLTYU0qN5uD4xv2RrpLDjST/amaafErA1gggtE=",
   "app/fonts/OFL.txt": "sha256-cFlgwygaV2XswLWb1O18pZ7tFldIB2vC/D6P2/65RLA=",
   "app/fonts/press-start-2p.woff2": "sha256-QhRLl70pQupgbl2IBoTq4Pe+XIBL3Vex+qxajXaZrm4=",
   "app/icons/icon-180.png": "sha256-bCQSV4f6fYFh09uVQNalookvcgAeB7ad7izYNpAXJhk=",
@@ -16,7 +16,7 @@ const FILES = {
   "js/ai.js": "sha256-opP5bbriIE8k6faEQQeKBgTGE7IUthqADvdPDmb7k2w=",
   "js/ambience.js": "sha256-T7bu+VbfSTffbXetnSeVdXu1WjsyiLeqYxqKUVJZJ1c=",
   "js/archetypes.js": "sha256-UAgmL7s07l2/dBoqigEqbIz2j8OUw/NxIL7Dg5TfT5o=",
-  "js/art.js": "sha256-GNPGG7iEVKL6jUDKSmchd+RWPz164fXl2UUqUSOadlM=",
+  "js/art.js": "sha256-OsfqH6bzI3XTpJ3W9gzYyuB3wPmZmdv3igcfW2vBVLM=",
   "js/awards-ui.js": "sha256-D0hTUn3JuP6OMUjE7Z8vhLo2nfoSD2pJoAM9SREnH9w=",
   "js/awards.js": "sha256-VDYAnnk/KP00Z6UPuzNbvbuh0t5QYBJEwSiDULvTObQ=",
   "js/badges.js": "sha256-Z3wifbI1lcMOPYnbU5w7+OYqsTOPDvPsxRjFj5sG4o0=",
@@ -33,7 +33,7 @@ const FILES = {
   "js/deal-ui.js": "sha256-xXOEYVkNIOtHwd7gKfLC0F8qWDB+28dL4oYguVFIBPs=",
   "js/defcall-ui.js": "sha256-InjXF9NqgGXXqIb1BQs+QibSuzKJdlsRl4l4ntNNolk=",
   "js/defense.js": "sha256-7FWDctb7RTDJJV7Q+Fq21eCZ6rC+rU2/3d2gg8tNXKM=",
-  "js/draw-kick.js": "sha256-qQV5/jDryMMpDDtlnt99N8/ohtonjtlKBR7qm0/KSUg=",
+  "js/draw-kick.js": "sha256-Ik7CC3AgBO/x6PewuQB4RX+RkAyQqDjBmjShxCAl/dI=",
   "js/fallen.js": "sha256-hf6tMC7O0iorFro+EwGmhYdY6T/AtMwedPz/fImOu80=",
   "js/franchise-store.js": "sha256-cch+O4iczv0LVjFN1tUR5Wr7RmOXAdmHjodKq86Mo0o=",
   "js/franchise.js": "sha256-mV0hT9FkT4nU/Nu6pn8I90ck35aBDzhd9gc/yRX6UcU=",
@@ -56,18 +56,19 @@ const FILES = {
   "js/parts-ui.js": "sha256-ySLwVdDev1ml/EFLNEbpLVMpoe2hkJ9JKh3k14URB+Q=",
   "js/passing.js": "sha256-Tu5VpW3BrU4wt3zQcm9MpIX7GbC0pBQiCZrDpyXITcI=",
   "js/people.js": "sha256-PPg2VtDQGdtgPBjNMeSJMaizQRPSrNM8IW64+BTshm4=",
+  "js/pixel.js": "sha256-ym0EKrEq4k2AHIemHJw58lJEiS00yt+2Cox1FrDtCIE=",
   "js/play-end.js": "sha256-0f1LezG0qJdFFz3mXhZ3qoYNsHq0J/HcmQ+gW9D1DKA=",
   "js/playbook.js": "sha256-JJc+QOOol83gGAmlnm8MktDEUFJV8xPVHyGwzfPw3h8=",
   "js/player-ui.js": "sha256-AIyzpyRon7mKo2ntLnxxUkPZB1bhDB9H+E94Aarsn3k=",
   "js/players.js": "sha256-zDhOQTg3DULNn08fq1DC91uB7yH12Ra5HZpYELIPJWM=",
-  "js/popfx.js": "sha256-LS+cDwdR/w4gu9Lp8kxGupgmW4cY3hY5/wneeseq6a4=",
+  "js/popfx.js": "sha256-cucE5AJHfYiF8ceakFD4Oi1k3ssNrCxehGPTfBeGftI=",
   "js/popups.js": "sha256-qJAnr3J0ua1PU+yvbQMnwre0iarsJrHiM/ACJmRkmUo=",
   "js/pump.js": "sha256-DFooDRFUveEC4/lz40TxJIl+wz9k3Op/hplrZw8259E=",
   "js/punt.js": "sha256-hXDnsH+U0okLcp8pRVri2Xgy7pjYYRxN3ja8WFORsbc=",
   "js/quicksim.js": "sha256-nwF+N/fXe5awRMcRGVE9UJzRL8Bc6NxlKk2S/UPYM28=",
   "js/records-ui.js": "sha256-fvJLz1pkMKgmyZkxMXTLjEzp/8qL4sqm7K2zmBd080U=",
   "js/records.js": "sha256-tuk4bmJZp3l54WXQ7u9dX8gn0WWs2uxBQch/MSvnhrE=",
-  "js/render.js": "sha256-zjhsS6SYFBR+EaC84qSbQHgM5NgqWLFX0127Q3p7x5I=",
+  "js/render.js": "sha256-CDGNHPjtoO0ikG4rRhvtDxTsgCn0hnCzlgpFP7B7ovA=",
   "js/report.js": "sha256-y41RO+bQjUcbYUbcCbqA99K8zsNi9cRxhWbT+vw4SsU=",
   "js/roster-ui.js": "sha256-iSbDf3tabUMicL0Y5oSrcKs1umzazu+2Z05UuNzbLyo=",
   "js/roster.js": "sha256-biKaaGyjzfY7K+EovH68Yp8gR1mcvuBD3kWKp9u1kDM=",
@@ -101,7 +102,7 @@ const FILES = {
   "manifest.webmanifest": "sha256-2hM+RYMQcrzvJTNmhgWcSN0gF5RAK+ggfouM1edT1kE="
 };
 const PREFIX = 'pocket-bowl-app-',
-  CACHE = PREFIX + '1.43.1-ddfb5a0962',
+  CACHE = PREFIX + '1.44.0-41a5ccf085',
   full = path => new URL(path, self.registration.scope).href;
 
 self.addEventListener('install', e =>
@@ -111,7 +112,7 @@ self.addEventListener('install', e =>
       try {
         await Promise.all(
           Object.entries(FILES).map(async ([path, integrity]) => {
-            const r = await fetch(full(path) + '?v=1.43.1-ddfb5a0962', { cache: 'reload', integrity });
+            const r = await fetch(full(path) + '?v=1.44.0-41a5ccf085', { cache: 'reload', integrity });
             if (!r.ok) throw new Error(path);
             await cache.put(full(path), r);
           })

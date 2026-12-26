@@ -3,6 +3,7 @@ import { reachFor, traffic } from './catching.js';
 import { AIM, LAB, aimShows } from './lab.js';
 import { drawSky } from './sky.js';
 import { drawBadge } from './badges.js';
+import { oval, shape } from './pixel.js';
 import { drawDefArt, drawFieldRoutes } from './art.js';
 import { picking } from './hot.js';
 import { pumping } from './pump.js';
@@ -241,11 +242,7 @@ function drawPump(x, y) {
 
 /* A ring on the turf around his feet. */
 function drawRing(p, cy, color) {
-  ctx.strokeStyle = color;
-  ctx.lineWidth = 1;
-  ctx.beginPath();
-  ctx.ellipse(Math.round(p.x) + 0.5, Math.round(p.y - cy) + (G.flip ? -6.5 : 6.5), 7, 3, 0, 0, Math.PI * 2);
-  ctx.stroke();
+  oval(ctx, p.x, p.y - cy + (G.flip ? -6 : 6), 7, 3, color);
 }
 
 /* One player's sprite with his feet at (x, y + 5). `front` is facing the camera. */
@@ -309,21 +306,10 @@ function drawLanding(cy) {
   const x = ball.tx,
     y = ball.ty - cy,
     k = 1 - ball.prog;
-  ctx.save();
-  ctx.lineWidth = 1.5;
-  ctx.strokeStyle = 'rgba(255,255,255,.9)';
-  ctx.setLineDash([3, 3]);
-  ctx.beginPath();
-  ctx.arc(x, y, 16, 0, Math.PI * 2);
-  ctx.stroke();
-  ctx.setLineDash([]);
-  ctx.strokeStyle = 'rgba(255,210,63,.95)';
-  ctx.beginPath();
-  ctx.arc(x, y, 3 + 13 * k, 0, Math.PI * 2);
-  ctx.stroke();
+  oval(ctx, x, y, 16, 16, 'rgba(255,255,255,.9)', { dash: [3, 3], shadow: true });
+  oval(ctx, x, y, 3 + 13 * k, 3 + 13 * k, 'rgba(255,210,63,.95)', { shadow: true });
   ctx.fillStyle = 'rgba(255,210,63,.9)';
   ctx.fillRect(Math.round(x) - 1, Math.round(y) - 1, 3, 3);
-  ctx.restore();
 }
 
 function drawBallFlying(cy) {
@@ -386,11 +372,8 @@ function drawDownBall(cy) {
     k = G.deadT / 0.5;
   if (k < 1)
     upright(gy, () => {
-      ctx.strokeStyle = 'rgba(255,255,255,' + (0.8 * (1 - k)).toFixed(2) + ')';
-      ctx.lineWidth = 1;
-      ctx.beginPath();
-      ctx.ellipse(gx, gy + 1, 4 + k * 7, 2 + k * 3.5, 0, 0, Math.PI * 2);
-      ctx.stroke();
+      const white = 'rgba(255,255,255,' + (0.8 * (1 - k)).toFixed(2) + ')';
+      oval(ctx, gx, gy + 1, 4 + k * 7, 2 + k * 3.5, white);
     });
   drawGroundBall(cy, b.x, b.y, b.h, b.vz !== 0 || b.h > 0, b.t, b.down);
 }
@@ -495,15 +478,16 @@ function drawOffscreen(p, spot) {
   [2, 3, 4, 4, 4, 3, 2].forEach((r, i) => block('#9a5b28', -r, i - 3, 2 * r + 1, 1));
   block('#fff', -2, 0, 5, 1);
   for (const dx of [-2, 0, 2]) block('#fff', dx, -1, 1, 3);
-  ctx.fillStyle = '#ffd23f';
-  ctx.beginPath();
-  for (const [r, turn] of [
+  const tip = [
     [EDGE, 0],
-    [7, -0.5],
-    [7, 0.5]
-  ])
-    ctx.lineTo(x + Math.cos(a + turn) * r, y + Math.sin(a + turn) * r);
-  ctx.fill();
+    [6, -0.6],
+    [6, 0.6]
+  ];
+  shape(
+    ctx,
+    tip.map(([r, turn]) => ({ x: x + 0.5 + Math.cos(a + turn) * r, y: y + 0.5 + Math.sin(a + turn) * r })),
+    '#ffd23f'
+  );
 }
 
 export function draw() {

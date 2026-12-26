@@ -1,6 +1,7 @@
 /* How each pop-up word looks: gold when it is good for your team and red when it is bad, the way its letters move and a small effect around it, all over by the time the
    word is. popups.js decides which words show and where. Everything here is drawing only, measured in the lettering's dots
    from the middle of the word, and `t` is the seconds the word has been up. */
+import { line, oval } from './pixel.js';
 import { clamp, ctx } from './constants.js';
 
 const INK = '#0a0e15',
@@ -94,11 +95,7 @@ const EFFECTS = {
     if (t >= 0.45) return;
     const u = t / 0.5;
     ctx.globalAlpha *= 1 - u;
-    ctx.strokeStyle = color;
-    ctx.lineWidth = 2;
-    ctx.beginPath();
-    ctx.ellipse(0, 0, half * (0.5 + u * 1.1), 6 + u * 18, 0, 0, Math.PI * 2);
-    ctx.stroke();
+    oval(ctx, 0, 0, half * (0.5 + u * 1.1), 6 + u * 18, color, { w: 2 });
   },
   sparkle(t, half, color) {
     for (let i = 0; i < 5; i++) {
@@ -110,12 +107,8 @@ const EFFECTS = {
     if (t >= 0.45) return;
     const k = clamp(t / 0.12, 0, 1);
     ctx.globalAlpha *= clamp((1 - t / 0.5) * 2, 0, 1);
-    ctx.strokeStyle = color;
-    ctx.lineWidth = 2;
-    ctx.beginPath();
-    ctx.moveTo(-half, 9);
-    ctx.lineTo(-half + 2 * half * k, 9 - 18 * k);
-    ctx.stroke();
+    const from = { x: -half, y: 9 };
+    line(ctx, [from, { x: -half + 2 * half * k, y: 9 - 18 * k }], color, 2);
   },
   lines(t, half, color) {
     if (t >= 0.5) return;

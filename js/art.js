@@ -1,4 +1,5 @@
 /* Play art: route lines, defensive assignment art and the cards in the play menu. */
+import * as pixel from './pixel.js';
 import { ROSTER } from './roster.js';
 import { CX, PPY, W, clamp, ctx } from './constants.js';
 import { defLayout } from './calls.js';
@@ -11,6 +12,7 @@ import { G, world } from './state.js';
 function strokeRoute(c, pts, o) {
   const q = pts.filter((p, i) => i === 0 || Math.hypot(p.x - pts[i - 1].x, p.y - pts[i - 1].y) > 0.5);
   if (q.length < 2) return;
+  if (o.pixel) return pixel.route(c, q, o); // the play card; on the field the lines stay smooth
   c.save();
   c.strokeStyle = c.fillStyle = o.color;
   c.lineWidth = o.w;
@@ -157,24 +159,27 @@ export function drawPlayArt(cvs, pl, five) {
   c.fillStyle = '#6cb6ff';
   c.fillRect(0, LOS, 108, 1);
   // defense shown as faint x marks
-  c.strokeStyle = 'rgba(255,255,255,.4)';
-  c.lineWidth = 1;
+  const faint = 'rgba(255,255,255,.4)';
   defLayout(pl).forEach(({ x, yd }) => {
-    const px = x * S,
-      py = LOS - yd * Y;
-    c.beginPath();
-    c.moveTo(px - 2, py - 2);
-    c.lineTo(px + 2, py + 2);
-    c.moveTo(px + 2, py - 2);
-    c.lineTo(px - 2, py + 2);
-    c.stroke();
+    const px = Math.round(x * S),
+      py = Math.round(LOS - yd * Y);
+    for (const s of [1, -1])
+      pixel.line(
+        c,
+        [
+          { x: px - 2, y: py - 2 * s },
+          { x: px + 2, y: py + 2 * s }
+        ],
+        faint
+      );
   });
   const cp = (x, yd) => ({ x: x * S, y: Math.max(4, LOS - yd * Y) });
   if (pl.qbPath)
     strokeRoute(c, [cp(CX, -pl.qbBack), ...pl.qbPath.map(([dx, dy]) => cp(CX + dx * PPY, dy - pl.qbBack))], {
       color: '#ffd23f',
       w: 2.2,
-      head: 5
+      head: 5,
+      pixel: true
     });
   pl.players.forEach((d, i) => {
     const pts = [cp(d.x, -d.back)];
@@ -183,16 +188,13 @@ export function drawPlayArt(cvs, pl, five) {
       const l = pts[pts.length - 1];
       pts.push({ x: l.x, y: Math.max(3, l.y - 8 * Y) });
     }
-    const fake = pl.fake && i === 1;
-    strokeRoute(
-      c,
-      pts,
-      d.handoff
+    const fake = pl.fake && i === 1,
+      style = d.handoff
         ? { color: '#ffd23f', w: 2.2, head: 5 }
         : fake
           ? { color: '#ffd23f', w: 1.6, dash: [2, 2], head: 4 }
-          : { color: '#ffffff', w: 1.3, head: 4 }
-    );
+          : { color: '#ffffff', w: 1.3, head: 4 };
+    strokeRoute(c, pts, { ...style, pixel: true });
   });
   pl.players.forEach((d, i) => {
     const p = cp(d.x, -d.back);
@@ -209,14 +211,8 @@ export function drawPlayArt(cvs, pl, five) {
     c.fillRect(Math.round(o.x) - 2, Math.round(o.y) - 1, 4, 3);
   });
   const q = cp(CX, -pl.qbBack);
-  c.fillStyle = '#0a0e15';
-  c.beginPath();
-  c.arc(q.x, q.y, 4.5, 0, 7);
-  c.fill();
-  c.fillStyle = '#ffd23f';
-  c.beginPath();
-  c.arc(q.x, q.y, 3.2, 0, 7);
-  c.fill();
+  pixel.disc(c, q.x, q.y, 4, '#0a0e15');
+  pixel.disc(c, q.x, q.y, 3, '#ffd23f');
   if (isKick(pl)) return;
   pl.players.forEach((d, i) => {
     const p = cp(d.x, -d.back),
