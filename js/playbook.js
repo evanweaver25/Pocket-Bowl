@@ -12,7 +12,7 @@ export const LINE = [-22, -11, 0, 11, 22];
 /* Formations. The five skill spots in every play are, in order: wide left (WR), backfield (RB), tight right (TE), right slot (WR), wide right (WR).
    A formation says who fills each spot (pos) and where a spot lines up when that changes it (move). */
 export const FORMATIONS = [
-  { id: '5wr', label: ['5 WR', 'EMPTY'], pos: ['WR', 'WR', 'WR', 'WR', 'WR'], move: { 1: { x: 62, back: .6 }, 2: { x: 176, back: .6 } } },
+  { id: '5wr', label: ['5 WIDE', 'EMPTY'], pos: ['WR', 'WR', 'WR', 'WR', 'WR'], move: { 1: { x: 62, back: .6 }, 2: { x: 176, back: .6 } } },
   { id: '4wr', label: ['4 WR', 'TE'], pos: ['WR', 'WR', 'TE', 'WR', 'WR'], move: { 1: { x: 62, back: .6 } } },
   { id: '3wr', label: ['3 WR', 'TE RB'], pos: ['WR', 'RB', 'TE', 'WR', 'WR'], move: {} },
   { id: '2te', label: ['2 WR', '2TE RB'], pos: ['WR', 'RB', 'TE', 'TE', 'WR'], move: { 3: { x: 190, back: 1.2 } } },

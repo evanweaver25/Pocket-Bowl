@@ -37,7 +37,7 @@ body{font-family:var(--pixel)}
 /* the two scoreboards, alike; under yours the man you control, and under theirs the clock, the down and the call */
 .lcd{position:absolute;left:calc((var(--side) - 91.5*var(--p))/2);top:var(--top);width:calc(83*var(--p));display:grid;gap:calc(4*var(--p));padding-bottom:calc(6*var(--p));overflow:hidden;background:#10203f;color:var(--chalk);border:calc(3*var(--p)) solid #55564a;border-radius:calc(6*var(--p));box-shadow:inset 0 0 calc(12*var(--p)) #000a;font-size:max(6px,7*var(--p));line-height:1.57;text-align:center;pointer-events:none}
 .lcd::after{content:"";position:absolute;inset:0;background:repeating-linear-gradient(#0000 0 2px,#0003 2px 3px),repeating-linear-gradient(90deg,#0000 0 2px,#0002 2px 3px)}
-.lcd.away,#info{left:auto;right:calc((var(--side) - 91.5*var(--p))/2)}
+.lcd.away,#man{left:auto;right:calc((var(--side) - 91.5*var(--p))/2)}
 #screen[data-mode="title"] :is(#hud,#pills){display:none}
 .team{--c:var(--home)}.team.away{--c:var(--away)}
 .team .tm{background:var(--c);color:#fff;font-size:max(6px,8*var(--p));line-height:1;padding:calc(6*var(--p)) 0 calc(5*var(--p));border-bottom:calc(3*var(--p)) solid var(--c);text-shadow:1px 1px #0008}
@@ -626,3 +626,27 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%} /* iPhones held sidewa
 #title #season.fran .hall .trow.mine{color:#4ade6a}
 #title #season.fran .books .srow{font-size:2cqh;padding:1.4cqh 0;column-gap:1cqh;white-space:nowrap}
 #title #season.fran .books .srow.mine{color:#4ade6a}
+/* ---------- the 28 spots and the practice squad ---------- */
+.tt.pay .tr2{grid-template-columns:calc(var(--u)*10) minmax(0,1fr) calc(var(--u)*11) calc(var(--u)*8) calc(var(--u)*14) calc(var(--u)*9) calc(var(--u)*12) calc(var(--u)*8) calc(var(--u)*22) calc(var(--u)*15)}
+.tt .c small,.tt .tr2 .c button{white-space:nowrap}
+.tr2.open{box-shadow:inset .8cqh 0 0 #ff9d2e}.tr2.open .nm{color:#ff9d2e}
+#title #season.fran .tt .c .swap{border-color:var(--gold);color:var(--gold)}
+#title #season.fran .fillb{border-color:#ff9d2e;color:#ff9d2e}
+.tr2 .sq{color:#7fc4ff}.fran .hole.ok{color:#56657b}
+#title #season.fran .nrow.ps{border-top:.5cqh solid #3a4658}.fran .card .nrow.ps small{color:#7fc4ff}
+#title #season.fran .nrow{grid-template-columns:8.4cqh minmax(0,1fr) 5cqh 9cqh}
+#pop .box.move{width:128cqh;gap:2cqh;padding:2.8cqh}
+.mrow{display:grid;grid-template-columns:1fr 1fr;gap:1.8cqh}
+.mcard{display:grid;gap:1.3cqh;border:.6cqh solid #3a4658;padding:1.8cqh;align-content:start}
+.mcard.in{border-color:#4ade6a}.mcard.off{border-color:#ff7a6b}
+#pop .mcard small{font-size:1.9cqh;color:#8d9bb0;line-height:1.5}
+.mcard>b{font-size:2.8cqh;line-height:1.4}.mcard .line{display:flex;justify-content:center;gap:2.4cqh;align-items:baseline;font-size:2.1cqh}.mcard .line b{font-size:3.6cqh}
+.mpick{display:flex;justify-content:center;gap:1cqh}
+#pop .mpick button{flex:1;display:grid;gap:1cqh;padding:1.6cqh .4cqh;font-size:2.4cqh}#pop .mpick small{font-size:1.7cqh;color:#8d9bb0}
+#pop .mpick .on{border-color:var(--gold);background:#2b2610}
+.mcap{display:flex;justify-content:center;gap:2cqh;font-size:2.3cqh}.mcap span{color:#8d9bb0}
+.macts{display:flex;gap:1.4cqh}.macts button{flex:1.3}.macts button:last-child{flex:.7}
+#pop .macts button{font-size:2.1cqh;padding:2.6cqh .6cqh;line-height:1.4}
+.tr2 .nm{overflow:hidden}.fran .nrow small{white-space:nowrap}
+#title #season.fran .nrow.ps{grid-template-columns:14.5cqh minmax(0,1fr) 0 10cqh;margin-top:.8cqh}
+.fran .capb b{white-space:nowrap}.fran .htop .capb{font-size:1.95cqh}

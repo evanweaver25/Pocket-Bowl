@@ -22,6 +22,9 @@ export const overall = p => {
   return Math.round(parts.reduce((sum, k) => sum + p[k], 0) / parts.length);
 };
 
+/* How good he would be at another position. */
+export const fit = (p, pos) => overall({ ...p, pos });
+
 /* A team's overall: the average of its starters' OVR, eleven on each side (the quarterback, five receivers and backs and
    five linemen; four linemen, three linebackers, two corners and two safeties on defense). The kicker is left out. */
 export const teamOverall = t => {

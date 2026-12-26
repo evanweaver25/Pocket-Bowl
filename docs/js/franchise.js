@@ -23,7 +23,9 @@ import { TEAMS, everyone, listed } from './roster.js';
 import { finish, newSeason, standings, played } from './season.js';
 
 export const CAP = 2000,
-  FULL = 32, // players a team may have signed
+  FULL = 28, // spots on the team, every one of them to be filled
+  SQUAD = 3, // and on the practice squad, which may stay empty
+  YOUNG = 26, // the age from which nobody may be on it
   LOWEST = 10; // the least anyone is paid
 const OPENING = 2080; // a strong team's opening payroll comes down to about this, so that it has someone to lose
 
@@ -31,13 +33,13 @@ const OPENING = 2080; // a strong team's opening payroll comes down to about thi
 export const GROUPS = {
   QB: { places: 1, start: 1, pay: [240, 120, 40] },
   RB: { places: 2, start: 1, pay: [90, 45, 15] },
-  WR: { places: 5, start: 3, pay: [160, 80, 20] },
+  WR: { places: 4, start: 3, pay: [160, 80, 20] },
   TE: { places: 2, start: 1, pay: [90, 45, 15] },
   OL: { places: 5, start: 5, pay: [120, 60, 15] },
   K: { places: 1, start: 1, pay: [40, 20, 10] },
-  DL: { places: 6, start: 4, pay: [160, 80, 20] },
+  DL: { places: 4, start: 4, pay: [160, 80, 20] },
   LB: { places: 4, start: 3, pay: [110, 55, 15] },
-  CB: { places: 4, start: 2, pay: [140, 70, 20] },
+  CB: { places: 3, start: 2, pay: [140, 70, 20] },
   S: { places: 2, start: 2, pay: [100, 50, 15] }
 };
 export const NAMES = Object.keys(GROUPS);
@@ -78,7 +80,38 @@ export const cutBill = ({ deal: d }) => (d.rising ? Math.max(0, Math.round(d.ser
 
 /* Its players at a position in the order of the depth chart. */
 export const at = (f, team, group) => f.depth[team][group].map(id => f.players[id]);
-export const signed = (f, team) => NAMES.flatMap(g => at(f, team, g));
+export const regulars = (f, team) => NAMES.flatMap(g => at(f, team, g));
+export const squad = (f, team) => (f.squad?.[team] || []).map(id => f.players[id]);
+export const signed = (f, team) => [...regulars(f, team), ...squad(f, team)];
+export const hasSpot = (f, team, p) => f.depth[team][groupOf(p.pos)].length < GROUPS[groupOf(p.pos)].places;
+export const maySquad = p => p.age < YOUNG;
+export const squadRoom = (f, team) => f.squad[team].length < SQUAD;
+const leave = (f, p) => {
+  for (const list of [f.depth[p.team][groupOf(p.pos)], f.squad[p.team]])
+    if (list.includes(p.id)) list.splice(list.indexOf(p.id), 1);
+};
+/* Up from the practice squad or down to it. `how`: { out, to } is who makes way and whether he is 'cut' or goes to the 'squad'. */
+function makeWay(f, how) {
+  if (!how?.out) return;
+  if (how.to === 'squad') sendDown(f, how.out);
+  else cut(f, how.out);
+}
+export function sendDown(f, id) {
+  const p = f.players[id];
+  leave(f, p);
+  f.squad[p.team].push(id);
+}
+export function promote(f, id, how) {
+  const p = f.players[id];
+  leave(f, p);
+  makeWay(f, how);
+  enter(f, p.team, p);
+}
+function enter(f, team, p) {
+  const order = f.depth[team][groupOf(p.pos)],
+    ahead = order.findIndex(x => overall(f.players[x]) < overall(p));
+  order.splice(ahead < 0 ? order.length : ahead, 0, p.id);
+}
 export const gaps = (f, team) => NAMES.reduce((n, g) => n + Math.max(0, GROUPS[g].places - f.depth[team][g].length), 0);
 /* This year's payroll: salaries and the bills for cuts. An empty place costs nothing. */
 export const payroll = (f, team) => signed(f, team).reduce((n, p) => n + p.deal.pay[0], 0) + f.bills[team];
@@ -94,21 +127,19 @@ export const held = (f, by) =>
     .sort((a, b) => overall(b) - overall(a));
 
 export function cut(f, id) {
-  const p = f.players[id],
-    order = f.depth[p.team][groupOf(p.pos)];
+  const p = f.players[id];
   f.bills[p.team] += cutBill(p);
-  order.splice(order.indexOf(id), 1);
+  leave(f, p);
   p.team = null;
   p.deal = null;
 }
 /* He joins ahead of the first man at his position who is not as good. */
-export function sign(f, team, id, years, rising) {
-  join(f, team, id, deal(worth(f.players[id]), years, rising));
+export function sign(f, team, id, years, rising, how) {
+  join(f, team, id, deal(worth(f.players[id]), years, rising), how);
 }
-function join(f, team, id, terms) {
-  const p = f.players[id],
-    order = f.depth[team][groupOf(p.pos)],
-    ahead = order.findIndex(x => overall(f.players[x]) < overall(p));
+function join(f, team, id, terms, how) {
+  const p = f.players[id];
+  makeWay(f, how);
   p.no = freeNumber(
     p,
     signed(f, team).map(x => x.no)
@@ -116,13 +147,13 @@ function join(f, team, id, terms) {
   p.team = team;
   p.held = null;
   p.deal = terms;
-  order.splice(ahead < 0 ? order.length : ahead, 0, id);
+  if (how?.squad) f.squad[team].push(id);
+  else enter(f, team, p);
 }
 /* What you have to sign players with: how many you have, and the room under the cap. */
-export const means = f => ({ count: signed(f, f.team).length, left: room(f, f.team) });
+export const means = f => ({ left: room(f, f.team) });
 /* Why your team cannot sign him on these terms, or ''. */
-export function refusal(f, p, years, rising, { count, left } = means(f)) {
-  if (count >= FULL) return 'ROSTER FULL: CUT A PLAYER FIRST';
+export function refusal(f, p, years, rising, { left } = means(f)) {
   return left < deal(worth(p), years, rising).pay[0] ? 'NOT ENOUGH CAP ROOM' : '';
 }
 /* Swap a man with the one above or below him. */
@@ -132,8 +163,8 @@ export function move(f, team, group, i, by) {
   [order[i], order[i + by]] = [order[i + by], order[i]];
 }
 
-/* An empty place on the field is taken by a stand-in, who is not good at anything. He is there for the plays only: he costs
-   nothing and no list of players shows him. */
+/* An empty place, which there can only be in the offseason, counts as a man who is not good at anything (`standIn`). He
+   is there for the sums only: he never plays and no list of players shows him. */
 const WEAK = 50;
 function standIn(team, pos, i) {
   const words = team + pos + i,
@@ -148,7 +179,7 @@ export function clubs(f) {
         NAMES.map(g => [
           g,
           Array.from(
-            { length: GROUPS[g].places },
+            { length: Math.max(GROUPS[g].places, f.depth[id][g].length) },
             (_, i) => f.players[f.depth[id][g][i]] || standIn(id, g === 'OL' ? LINEMEN[i] : g, i)
           )
         ])
@@ -162,7 +193,7 @@ export function clubs(f) {
           style: COACHES[coachOfClub(f, id)].style,
           qb: QB[0],
           skill: [WR[0], RB[0], TE[0], WR[1], WR[2]],
-          bench: [WR[3], WR[4], TE[1], RB[1]],
+          bench: [...WR.slice(3), ...TE.slice(1), ...RB.slice(1)],
           ol: OL,
           k: K[0],
           def: [...DL.slice(0, 4), ...LB, ...CB, ...S, ...DL.slice(4)]
@@ -215,6 +246,28 @@ function opening(p) {
   return deal(rate, Math.min(longest(p), rate >= 80 ? Math.max(2, years) : years), false);
 }
 
+/* Those beyond the places at a position, the least promising first: onto the practice squad if they may, or else off the
+   team if `out`. */
+function squeeze(f, team, out) {
+  for (const g of NAMES)
+    while (f.depth[team][g].length > GROUPS[g].places) {
+      const p = at(f, team, g).reduce(lesser);
+      if (maySquad(p) && squadRoom(f, team)) sendDown(f, p.id);
+      else if (out) cut(f, p.id);
+      else break;
+    }
+}
+/* A franchise from before the 28 spots. In midseason everyone it has plays on and the empty spots are filled; in the
+   offseason your own team keeps those it has too many of until you have chosen (`illegal`). */
+export function upgrade(f) {
+  traits(f);
+  if (f.squad) return;
+  const teams = Object.keys(f.depth);
+  f.squad = Object.fromEntries(teams.map(id => [id, []]));
+  if (f.phase === 'season') fillAll(f);
+  else for (const id of teams) squeeze(f, id, id !== f.team);
+}
+
 export function newFranchise(team, rng = Math.random) {
   const f = {
     v: 1,
@@ -224,6 +277,7 @@ export function newFranchise(team, rng = Math.random) {
     phase: 'cuts', // then 'market', from the second year 'draft' and 'market' again, 'ready' and 'season'
     players: {},
     depth: {}, // team -> position -> player ids, best first
+    squad: {}, // team -> the practice squad's player ids
     bills: {}, // team -> what its cuts cost this year
     coaches: {}, // team -> its coach, where he is not today's (coaches.js)
     missed: {}, // team -> years in a row without the playoffs
@@ -236,10 +290,12 @@ export function newFranchise(team, rng = Math.random) {
   for (const [id, t] of Object.entries(TEAMS)) {
     f.depth[id] = Object.fromEntries(NAMES.map(g => [g, []]));
     f.bills[id] = 0;
+    f.squad[id] = [];
     for (const p of everyone(t)) {
       f.players[p.id] = { ...aged(p), team: id, deal: opening(p), past: [] };
       f.depth[id][groupOf(p.pos)].push(p.id);
     }
+    squeeze(f, id, true);
     // a payroll far over the cap is brought down with rising deals, the dearest first: the bill comes later
     const dear = signed(f, id)
       .filter(p => p.deal.pay.length > 1)
@@ -292,21 +348,23 @@ const loss = (f, team, p) => {
   return strength(g, ovrsAt(f, team, g)) - strength(g, ovrsAt(f, team, g, p));
 };
 
+const CHEAP = 20; // what a man signed only to fill a spot asks at most, and so what a computer's team keeps for each empty one
+const spare = (f, team) => room(f, team) - CHEAP * gaps(f, team);
 /* What cutting each of a team's players would save, and how much he would be missed. */
 const costs = (f, team) =>
   signed(f, team).map(p => ({
     p,
-    saves: p.deal.pay[0] - cutBill(p),
-    lost: Math.max(0.5, loss(f, team, p))
+    saves: p.deal.pay[0] - cutBill(p) - (f.squad[team].includes(p.id) ? 0 : CHEAP),
+    lost: f.squad[team].includes(p.id) ? Math.max(0.5, (promise(p) - 66) / 3) : Math.max(0.5, loss(f, team, p))
   }));
 const leastMissed = (list, short) =>
   list.filter(x => x.saves >= short).reduce((a, b) => (a && a.lost <= b.lost ? a : b), null);
 
 /* Over the cap: the least missed man whose salary is enough goes, or else the one who saves most for what he is worth. */
-function trim(f, team) {
-  while (room(f, team) < 0) {
+export function trim(f, team) {
+  while (spare(f, team) < 0) {
     const list = costs(f, team),
-      out = leastMissed(list, -room(f, team)) || list.sort((a, b) => b.saves / b.lost - a.saves / a.lost)[0];
+      out = leastMissed(list, -spare(f, team)) || list.sort((a, b) => b.saves / b.lost - a.saves / a.lost)[0];
     if (out.saves <= 0) return;
     news(f, team, 'CUT', out.p);
     cut(f, out.p.id);
@@ -316,8 +374,8 @@ function trim(f, team) {
 const WANTED = 2; // the least improvement worth a signing
 /* One signing from `list`: the one who would help most and fits under the cap, in place of the last man there if the
    position is full. If need be, someone who would be missed less goes to make room. True if someone was signed. */
-function shop(f, team, list = pool(f), what = 'SIGNED') {
-  const spare = f.phase === 'market' && f.draft && !f.market.late ? ROOKIES : 0;
+export function shop(f, team, list = pool(f), what = 'SIGNED') {
+  const picks = f.phase === 'market' && f.draft && !f.market.late ? ROOKIES : 0;
   const others = costs(f, team);
   let best = null;
   for (const p of list) {
@@ -326,7 +384,7 @@ function shop(f, team, list = pool(f), what = 'SIGNED') {
       out = now.length < GROUPS[g].places ? null : now.reduce(lesser),
       gain = strength(g, [...ovrsAt(f, team, g, out), promise(p)]) - strength(g, ovrsAt(f, team, g));
     if (gain < WANTED || (best && gain <= best.gain)) continue;
-    const have = room(f, team) - spare + (out ? out.deal.pay[0] - cutBill(out) : 0),
+    const have = spare(f, team) - picks + (out ? out.deal.pay[0] - cutBill(out) : CHEAP),
       rising = worth(p) > have,
       years = Math.min(longest(p), rising || overall(p) >= 75 ? 3 : 1),
       short = deal(worth(p), years, rising).pay[0] - have,
@@ -363,6 +421,7 @@ function news(f, team, what, p) {
 export function openMarket(f) {
   const total = id => signed(f, id).reduce((n, p) => n + overall(p), 0);
   const late = f.phase === 'draft';
+  stock(f);
   f.phase = 'market';
   f.market = {
     order: f.draft ? f.draft.order : Object.keys(TEAMS).sort((a, b) => total(a) - total(b)),
@@ -396,14 +455,82 @@ function play(f) {
     next(f, team !== f.team && shop(f, team));
   }
   f.phase = f.draft && !m.late ? 'draft' : 'ready';
+  if (f.phase === 'ready') {
+    for (const team of m.order)
+      if (team !== f.team) {
+        stock(f);
+        trim(f, team);
+        fill(f, team);
+      }
+    stock(f);
+  }
   if (f.phase === 'draft') pickOn(f);
 }
+/* There is always someone at every position who plays for little, so that no spot has to stay empty. */
+function stock(f) {
+  const cheap = g => pool(f).filter(p => groupOf(p.pos) === g && worth(p) <= CHEAP).length;
+  f.stocked = (f.stocked || 0) + 1;
+  arrive(
+    f,
+    'w' + f.stocked + '-',
+    Object.fromEntries(NAMES.map(g => [g, Math.max(0, GROUPS[g].places + 1 - cheap(g))])),
+    () => 52 + Math.random() * 7,
+    Math.random
+  );
+  traits(f);
+}
+function fillAll(f) {
+  for (const team of Object.keys(f.depth)) {
+    if (!gaps(f, team)) continue;
+    stock(f);
+    fill(f, team);
+  }
+}
+/* The cheapest free agent for every empty spot, the best of those who ask the same. */
+export function fillers(f, team) {
+  const used = new Set(),
+    list = [];
+  for (const g of NAMES)
+    for (let n = f.depth[team][g].length; n < GROUPS[g].places; n++) {
+      const p = pool(f)
+        .filter(p => groupOf(p.pos) === g && !used.has(p))
+        .reduce((a, b) => (a && worth(a) <= worth(b) ? a : b), null);
+      if (p) list.push({ p, g, n: n + 1 });
+      used.add(p);
+    }
+  return list;
+}
+export function fill(f, team) {
+  for (const { p } of fillers(f, team)) sign(f, team, p.id, 1, false);
+}
+/* The computer's practice squad after a winter: up goes whoever is better than a regular, and nobody stays too long. */
+function tend(f, team) {
+  for (const p of squad(f, team)) {
+    if (hasSpot(f, team, p)) {
+      promote(f, p.id);
+      continue;
+    }
+    const last = at(f, team, groupOf(p.pos)).reduce((a, b) => (overall(b) < overall(a) ? b : a));
+    if (overall(p) > overall(last)) promote(f, p.id, { out: last.id, to: maySquad(last) ? 'squad' : 'cut' });
+    else if (!maySquad(p)) cut(f, p.id);
+  }
+}
+/* Where the computer puts a new man, and who makes way. */
+function wayFor(f, team, p) {
+  if (hasSpot(f, team, p)) return null;
+  const last = at(f, team, groupOf(p.pos)).reduce(lesser),
+    stash = maySquad(p) && squadRoom(f, team);
+  if (overall(p) <= overall(last) && stash) return { squad: true };
+  if (maySquad(last) && squadRoom(f, team)) return { out: last.id, to: 'squad' };
+  return { out: last.id, to: 'cut' };
+}
 /* Your turn: sign him, pass, or leave the rest to the others. */
-export function takeTurn(f, { id, years, rising, done } = {}) {
-  if (id) sign(f, f.team, id, years, rising);
+export function takeTurn(f, { id, years, rising, done, how, filled } = {}) {
+  if (id) sign(f, f.team, id, years, rising, how);
+  if (filled) fill(f, f.team);
   f.market.out ||= !!done;
   f.market.news = [];
-  next(f, !!id);
+  next(f, !!id || !!filled);
   play(f);
 }
 
@@ -434,9 +561,9 @@ export function onClock(f) {
 }
 export const myPicks = f =>
   ROUNDS.map((_, r) => r * f.draft.order.length + f.draft.order.indexOf(f.team) + 1).filter(n => n > f.draft.pick);
-function take(f, id) {
+function take(f, id, how) {
   const { team, round, number } = onClock(f);
-  join(f, team, id, deal(ROUNDS[round], TERM, false));
+  join(f, team, id, deal(ROUNDS[round], TERM, false), how);
   f.draft.news.push({ team, id, number });
   (f.draft.log ||= []).push({ team, id, number });
   f.draft.pick++;
@@ -454,25 +581,26 @@ function choose(f, team) {
 function pickOn(f) {
   for (let now = onClock(f); now; now = onClock(f)) {
     if (now.team === f.team) return;
-    take(f, choose(f, now.team));
+    const id = choose(f, now.team);
+    take(f, id, wayFor(f, now.team, f.players[id]));
   }
   for (const p of held(f, 'draft')) p.held = null; // the undrafted can be signed by anyone
-  for (const team of f.draft.order)
-    if (team !== f.team)
-      for (const g of NAMES)
-        while (f.depth[team][g].length > GROUPS[g].places) cut(f, at(f, team, g).reduce(lesser).id);
 }
-export function draftHim(f, id) {
+export function draftHim(f, id, how) {
   f.draft.news = [];
-  take(f, id);
+  take(f, id, how);
   pickOn(f);
 }
 
 /* ---------- the year ---------- */
 
 /* Why your team cannot go on as it is, or ''. */
-export const illegal = f =>
-  room(f, f.team) < 0 ? 'OVER THE CAP' : signed(f, f.team).length > FULL ? 'OVER ' + FULL + ' PLAYERS' : '';
+export function illegal(f) {
+  if (room(f, f.team) < 0) return 'OVER THE CAP';
+  const over = NAMES.find(g => f.depth[f.team][g].length > GROUPS[g].places);
+  if (over) return 'TOO MANY ' + over;
+  return squad(f, f.team).some(p => !maySquad(p)) ? 'P SQUAD: OVER ' + (YOUNG - 1) : '';
+}
 
 /* The season is behind you: some retire, everyone is a year older, contracts run down and a new class is ready. */
 export function nextOffseason(f, rng = Math.random) {
@@ -517,17 +645,23 @@ export function nextOffseason(f, rng = Math.random) {
   }
   for (const team of Object.keys(f.depth)) {
     f.bills[team] = 0;
+    f.squad[team] = f.squad[team].filter(id => f.players[id]?.team === team);
     for (const g of NAMES)
       f.depth[team][g] = f.depth[team][g]
         .filter(id => f.players[id]?.team === team)
         .sort((a, b) => overall(f.players[b]) - overall(f.players[a]));
   }
   f.news = { retired: retired.sort((a, b) => b.ovr - a.ovr), changes, seen: false };
+  for (const team of Object.keys(f.squad)) {
+    if (team !== f.team) tend(f, team);
+    squeeze(f, team, team !== f.team);
+  }
   f.news.coaches = coachMoves(f, f.draft.order, seeds);
   draftClass(f, rng);
 }
 
 export function startSeason(f) {
+  fillAll(f);
   f.season = newSeason(f.team, Object.keys(TEAMS), f.year);
   f.phase = 'season';
 }
@@ -577,6 +711,6 @@ export function needs(f) {
     const avg = mean(f.team, g),
       men = at(f, f.team, g).slice(0, GROUPS[g].places),
       better = Object.keys(TEAMS).filter(t => t !== f.team && mean(t, g) > avg).length;
-    return { g, avg: Math.round(avg), men, need: better >= 5 || men.length < GROUPS[g].start };
+    return { g, avg: Math.round(avg), men, need: better >= 5 || men.length < GROUPS[g].places };
   });
 }

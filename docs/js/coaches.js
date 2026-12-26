@@ -416,7 +416,7 @@ export function defCall(coach, when, dice, def) {
 export function describe(coach) {
   const pct = v => Math.round(v * 100) + '%',
     w = passShares(coach);
-  const SETS = { '5wr': 'EMPTY, 5 WR', '4wr': '4 WR', '3wr': '3 WR', '2te': '2 TIGHT ENDS', '2rb': '2 BACKS' };
+  const SETS = { '5wr': 'EMPTY, 5 WIDE', '4wr': '4 WR', '3wr': '3 WR', '2te': '2 TIGHT ENDS', '2rb': '2 BACKS' };
   return [
     ['1ST DOWN', 'RUN ' + pct(coach.run) + '  PASS ' + pct(1 - coach.run)],
     ['QB RUNS', pct(coach.qbRun) + ' OF RUNS'],

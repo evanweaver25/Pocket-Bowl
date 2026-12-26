@@ -2,7 +2,7 @@
 import { archetype } from './archetypes.js';
 import { badge } from './badges.js';
 import { el } from './constants.js';
-import { onClock, yearOf } from './franchise.js';
+import { maySquad, onClock, squad, yearOf } from './franchise.js';
 import { lockPct } from './awards.js';
 import { overall } from './overall.js';
 import { defends, grade, groupOf } from './people.js';
@@ -10,7 +10,7 @@ import { ratingsOf } from './roster-ui.js';
 import { button, go, name, view } from './season-ui.js';
 import { playerStats } from './season-stats.js';
 import { LONGEST } from './stats.js';
-import { pop, quick } from './deal-ui.js';
+import { down, pop, quick, up } from './deal-ui.js';
 import { top } from './office-ui.js';
 import { box, cells, payYears, rated, tabs } from './parts-ui.js';
 import { traitOf } from './traits.js';
@@ -219,7 +219,10 @@ export function playerPage(host, f) {
     ask = kind => () => pop({ kind, id: p.id }),
     does =
       p.team === f.team && f.phase !== 'season'
-        ? [button('cut', 'CUT', ask('cut'))]
+        ? [
+            ...(squad(f, f.team).includes(p) ? [up(f, p)] : maySquad(p) ? [down(f, p)] : []),
+            button('cut', 'CUT', ask('cut'))
+          ]
         : !p.team && mayOffer(f, p)
           ? [quick(f, p), button('', 'CONTRACT', ask('deal'))]
           : p.held === 'draft' && f.phase === 'draft' && onClock(f)

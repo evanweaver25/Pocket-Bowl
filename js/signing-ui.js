@@ -2,7 +2,24 @@
 import { el } from './constants.js';
 import { TERM, pop, quick } from './deal-ui.js';
 import { saveFranchise } from './franchise-store.js';
-import { FULL, GROUPS, at, held, means, needs, onClock, pool, signed, takeTurn, worth } from './franchise.js';
+import {
+  FULL,
+  GROUPS,
+  SQUAD,
+  at,
+  gaps,
+  held,
+  maySquad,
+  means,
+  needs,
+  onClock,
+  pool,
+  regulars,
+  squad,
+  squadRoom,
+  takeTurn,
+  worth
+} from './franchise.js';
 import { isLate, top } from './office-ui.js';
 import { overall } from './overall.js';
 import { LONG, box, cells, kit, money, nameOf, person, rated, slot, tableRow } from './parts-ui.js';
@@ -26,6 +43,19 @@ function teamBeside(f, pos, set) {
     );
     side.appendChild(r);
   }
+  const kids = squad(f, f.team),
+    r = button('nrow ps', '', () => go('pay', { tab: view.page === 'draft' ? '' : 'pay', def: 'squad' }));
+  r.append(
+    el('span', '', 'P SQUAD'),
+    box(
+      'men',
+      ...kids.map(p => rated(overall(p))),
+      ...Array.from({ length: SQUAD - kids.length }, () => el('b', 'hole ok', '_'))
+    ),
+    el('span'),
+    el('small', '', kids.length + ' OF ' + SQUAD)
+  );
+  side.appendChild(r);
   return side;
 }
 /* Where he would stand on your depth chart. */
@@ -36,7 +66,9 @@ function spot(f, p) {
     ? el('b', 'tier4', 'STARTS')
     : i < GROUPS[g].places
       ? el('b', '', 'BACKUP')
-      : el('b', 'dim', 'NO SPOT');
+      : maySquad(p) && squadRoom(f, f.team)
+        ? el('b', 'sq', 'P SQUAD')
+        : el('b', 'dim', 'NO SPOT');
 }
 /* What the others did since your last turn, in one line to swipe. */
 function news(f, drafting) {
@@ -66,7 +98,9 @@ function news(f, drafting) {
 }
 function pickPage(host, f, drafting) {
   const now = drafting && onClock(f),
-    live = drafting ? f.phase === 'draft' && !!now : f.phase === 'market',
+    live = drafting
+      ? f.phase === 'draft' && !!now
+      : f.phase === 'market' || (f.phase === 'ready' && gaps(f, f.team) > 0),
     pos = view.pos || 'ALL',
     found = (drafting ? held(f, 'draft') : pool(f)).filter(p => pos === 'ALL' || groupOf(p.pos) === pos),
     set = g => {
@@ -82,11 +116,15 @@ function pickPage(host, f, drafting) {
     sub: now
       ? 'ROUND ' + (now.round + 1) + ', PICK ' + now.number
       : live
-        ? signed(f, f.team).length + ' OF ' + FULL + ' SIGNED'
+        ? regulars(f, f.team).length + ' OF ' + FULL + ' SPOTS'
         : 'OVER',
     also:
       !drafting && live
-        ? box('pass', button('', 'SKIP TURN', turn(false)), button('', 'STOP SIGNING', turn(true)))
+        ? box(
+            'pass',
+            gaps(f, f.team) ? button('fillb', 'FILL ' + gaps(f, f.team), () => pop({ kind: 'fill' })) : null,
+            ...(f.phase === 'market' ? [button('', 'SKIP', turn(false)), button('', 'STOP', turn(true))] : [])
+          )
         : null
   });
   const line = drafting || f.market ? news(f, drafting) : null;

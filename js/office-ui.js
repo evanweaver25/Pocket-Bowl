@@ -6,6 +6,9 @@ import { saveFranchise } from './franchise-store.js';
 import {
   CAP,
   FULL,
+  SQUAD,
+  regulars,
+  squad,
   coachOfClub,
   gaps,
   held,
@@ -17,7 +20,6 @@ import {
   payroll,
   pool,
   room,
-  signed,
   startSeason
 } from './franchise.js';
 import { box, kit, money, some } from './parts-ui.js';
@@ -26,13 +28,13 @@ import { standings } from './season.js';
 
 /* ---------- the top of every page ---------- */
 
-function capBar(f) {
+function capBar(f, label = ' CAP SPACE') {
   const left = room(f, f.team),
     used = el('i');
   used.style.width = Math.min(100, (100 * payroll(f, f.team)) / CAP) + '%';
   return box(
     'capb' + (left < 0 ? ' over' : ''),
-    el('b', '', left < 0 ? money(-left) + ' OVER' : money(left) + ' TO SPEND'),
+    el('b', '', left < 0 ? money(-left) + ' OVER' : money(left) + label),
     box('track', used),
     el('small', '', money(payroll(f, f.team)) + ' OF ' + money(CAP))
   );
@@ -95,7 +97,7 @@ function steps(f) {
       page: 'pay',
       title: 'KEEP OR CUT',
       tag: 'KEEP/CUT',
-      fact: [over || money(room(f, f.team)) + ' TO SPEND', up ? some(up, 'DEAL') + ' UP' : '']
+      fact: [over || money(room(f, f.team)) + ' CAP SPACE REMAINING', up ? some(up, 'DEAL') + ' UP' : '']
         .filter(Boolean)
         .join(', '),
       bad: !!over,
@@ -103,7 +105,9 @@ function steps(f) {
       go: toPay,
       next: () =>
         f.phase === 'ready'
-          ? { text: 'START SEASON', off: !!wrong, open: () => begin(f) }
+          ? !wrong && gaps(f, f.team)
+            ? { text: 'FILL ' + some(gaps(f, f.team), 'SPOT'), open: () => pop({ kind: 'fill' }) }
+            : { text: 'START SEASON', off: !!wrong, open: () => begin(f) }
           : wrong
             ? { text: 'CUT MORE', off: true }
             : { open: () => (late ? toMarket(f) : !early ? jump('hub') : up ? pop({ kind: 'release' }) : toMarket(f)) }
@@ -143,7 +147,7 @@ function steps(f) {
       page: 'start',
       title: 'START THE SEASON',
       tag: 'START',
-      fact: gaps(f, f.team) ? some(gaps(f, f.team), 'EMPTY SPOT') : 'EVERY SPOT FILLED',
+      fact: gaps(f, f.team) ? some(gaps(f, f.team), 'SPOT') + ' TO FILL' : 'EVERY SPOT FILLED',
       done: false,
       locked: f.phase !== 'ready',
       go: toTeam
@@ -196,14 +200,22 @@ export function offHome(host, f) {
         box(
           'acts',
           button('gold big', now.page === 'start' ? 'SET YOUR TEAM' : 'GO', now.go),
-          now.page === 'start' ? button('gold2', 'START', () => begin(f)) : null
+          now.page !== 'start'
+            ? null
+            : gaps(f, f.team)
+              ? button('gold2', 'FILL', () => pop({ kind: 'fill' }))
+              : button('gold2', 'START', () => begin(f))
         )
       ),
       box(
         'card facts',
         el('h3', '', 'YOUR TEAM'),
-        capBar(f),
-        line('SIGNED', el('b', '', signed(f, f.team).length + ' OF ' + FULL)),
+        capBar(f, ' CAP SPACE REMAINING'),
+        line(
+          'SPOTS',
+          el('b', regulars(f, f.team).length !== FULL ? 'tier2' : 'tier4', regulars(f, f.team).length + ' OF ' + FULL)
+        ),
+        line('PRACTICE SQUAD', el('b', '', squad(f, f.team).length + ' OF ' + SQUAD)),
         line('NEEDS', el('b', weak.length ? 'tier2' : 'tier4', weak.map(n => n.g).join(' ') || 'NONE'))
       )
     ),

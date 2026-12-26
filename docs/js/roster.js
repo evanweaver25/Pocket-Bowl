@@ -4,6 +4,7 @@
    another so banners stay clear. */
 
 import { COACHES } from './coaches.js';
+import { fit } from './overall.js';
 
 // STA stamina cap, STR strength and ACC accuracy go by position unless a player lists his own. Every quarterback and
 // kicker lists his own STR (arm or leg) and ACC, and every lineman his own STR; in contact they count as the STR_POS value here (players.js).
@@ -224,9 +225,11 @@ export function setTeams(mine, theirs, clubs = TEAMS) {
 /* The five skill players for a formation (pos lists the position at each spot). A starter keeps his own spot when it still calls for his position; any other spot takes the next man at that position. */
 export function personnel(team, pos) {
   const { skill, bench } = ROSTER[team], used = new Set(skill.filter((r, i) => r.pos === pos[i]));
+  // short of receivers, the back or the tight end who would be best at it
+  const left = () => [...skill, ...bench].filter(r => !pos.includes(r.pos) && !used.has(r)).reduce((a, b) => fit(b, 'WR') > fit(a, 'WR') ? b : a);
   return pos.map((p, i) => {
     if (skill[i].pos === p) return skill[i];
-    const next = [...skill, ...bench].find(r => r.pos === p && !used.has(r));
+    const next = [...skill, ...bench].find(r => r.pos === p && !used.has(r)) || left();
     used.add(next);
     return next;
   });
@@ -234,14 +237,19 @@ export function personnel(team, pos) {
 
 // every player on a team's books, backups too
 export const everyone = t => [t.qb, ...t.skill, ...t.bench, ...t.ol, t.k, ...t.def];
-// those a list shows: the stand-ins of a franchise (franchise.js) are only there for the plays
+// those a list shows, without the empty places of a franchise in the offseason (franchise.js)
 export const listed = t => everyone(t).filter(p => !p.standIn);
 
 // the coach of the team playing on a side
 export const coachOf = side => COACHES[ROSTER[side].coach];
 
-// the n-th best at a defensive position
-export const pickDef = (team, role, n) => ROSTER[team].def.filter(p => p.pos === role)[n];
+// the men for a defensive layout (calls.js), the n-th best at each position. Where a team has too few, the one of the others
+// who would be best there comes on.
+export function eleven(team, layout) {
+  const { def } = ROSTER[team], men = layout.map(L => L.role === 'S' ? safety(team, L.ss) : def.filter(p => p.pos === L.role)[L.n]);
+  layout.forEach((L, i) => men[i] ||= def.filter(p => !men.includes(p)).reduce((a, b) => fit(b, L.role) > fit(a, L.role) ? b : a));
+  return men;
+}
 // the strong safety, or the free one: whichever of the two covers better stays deep
 export const safety = (team, strong) => {
   const two = ROSTER[team].def.filter(p => p.pos === 'S').sort((a, b) => b.cov - a.cov);

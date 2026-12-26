@@ -12,7 +12,7 @@ import { PLAYS, formationOf, isKick, LINE, lineUp, playable, tooLong } from './p
 import { defCall } from './coaches.js';
 import { lineUpFor } from './adapt.js';
 import { mk, setRoute } from './players.js';
-import { ROSTER, coachOf, other, personnel, pickDef, safety } from './roster.js';
+import { ROSTER, coachOf, other, eleven, personnel } from './roster.js';
 import { G, ball, userDef, userOff, world, yardsToGo } from './state.js';
 
 const PRESS = 0.5, // share of his usual cushion a man leaves in press coverage
@@ -62,8 +62,10 @@ export function setupPlay() {
 
   const readRun = pl.kind === 'run' && pl.qbRun !== 'draw' ? 0.8 : 1, // the defense reads a run a bit faster
     at = yd => Math.max(4, y0 - yd * PPY);
-  world.defs = defLayout(pl, G.pkg, G.call, coachOf(DT)).map(L => {
-    const d = mk(DT, L.role, L.x, at(L.yd), L.role === 'S' ? safety(DT, L.ss) : pickDef(DT, L.role, L.n));
+  const layout = defLayout(pl, G.pkg, G.call, coachOf(DT)),
+    men = eleven(DT, layout);
+  world.defs = layout.map((L, i) => {
+    const d = mk(DT, L.role, L.x, at(L.yd), men[i]);
     d.homeX = d.x;
     d.homeY = d.y;
     if (L.cover !== undefined) d.cover = world.recv[L.cover];

@@ -1,6 +1,6 @@
 /* Keeping the franchise between visits. There is one, written to the browser's storage at once and, where the page has a
    database, to the viewer's private space. The newer copy wins. */
-import { traits } from './franchise.js';
+import { upgrade } from './franchise.js';
 import { forget, openStore, recallJson, remember } from './store.js';
 
 const KEY = 'pocketbowl.franchise',
@@ -69,7 +69,7 @@ async function connect() {
     theirs = snap.exists ? snap.data() : null;
   if (theirs && theirs.savedAt > savedAt) {
     franchise = await unpack(theirs);
-    traits(franchise);
+    upgrade(franchise);
     savedAt = theirs.savedAt;
     local();
   }
@@ -89,7 +89,7 @@ export function loadFranchise(onChange) {
   const kept = recallJson(KEY);
   if (kept && kept.data) {
     franchise = kept.data;
-    traits(franchise);
+    upgrade(franchise);
     savedAt = kept.savedAt || 0;
   }
   const settle = () => {
