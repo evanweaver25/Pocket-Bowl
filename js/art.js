@@ -100,6 +100,12 @@ export function drawDefArt(cy) {
   }
 }
 
+/* A tight end told to block: a short line ahead of him with a bar across its end. */
+function blockMark(x, y) {
+  ctx.fillStyle = '#ffd23f';
+  ctx.fillRect(Math.round(x) - 1, Math.round(y) - 17, 2, 6);
+  ctx.fillRect(Math.round(x) - 6, Math.round(y) - 19, 12, 2);
+}
 export function drawFieldRoutes(cy) {
   if (G.play.qbPath) {
     const q = world.qb;
@@ -120,6 +126,7 @@ export function drawFieldRoutes(cy) {
     );
   }
   for (const r of world.recv) {
+    if (r.stays) blockMark(r.x, r.y - cy);
     if (!r.route || r.stays) continue;
     const fake = G.play.fake && r === world.recv[1];
     strokeRoute(

@@ -129,7 +129,7 @@ export function buildCalls() {
     $('forms').appendChild(b);
   });
   TABS.forEach((name, t) => $('ptabs').appendChild(btn('ptab', name, () => showTab(t))));
-  $('back').addEventListener('click', () => (G.mode === 'dcall' ? leaveDefCall() : closeCall()));
+  $('back').addEventListener('click', () => settled() && (G.mode === 'dcall' ? leaveDefCall() : closeCall()));
   $('testBtn').addEventListener('click', () => showTitle('tests'));
   $('resumeBtn').addEventListener('click', resumeGame);
   $('drill').addEventListener('change', e => (G.drill = e.target.value)); // also changes a game you go back to, from its next play
@@ -142,9 +142,8 @@ export function buildCalls() {
   $('gclose').addEventListener('click', () => toggleGuide(false));
   $('sclose').addEventListener('click', () => toggleStats(false));
   STAB.forEach((t, i) => $('stabs').appendChild(btn('stab', t.name, () => setStatTab(i))));
-  $('chg').addEventListener('pointerdown', e => {
-    e.stopPropagation();
-    e.preventDefault();
+  $('chg').addEventListener('click', () => {
+    // not on the way down: BACK takes this spot, and the same tap would press it
     if (userDef()) openDefCall();
     else openCall();
   });
@@ -160,7 +159,6 @@ export function syncTimeouts() {
   $('tobar').hidden = !running && !G.tookTimeout;
   $('tobar').firstElementChild.textContent = running ? 'CLOCK IS RUNNING' : 'TIMEOUT. CLOCK STOPPED';
   $('tobar').lastElementChild.textContent = 'TIMEOUT (' + left + ')';
-  $('pills').lastElementChild.hidden = !running;
   for (const b of document.querySelectorAll('.tobtn')) b.disabled = !canTimeout('home');
 }
 

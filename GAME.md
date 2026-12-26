@@ -13,7 +13,7 @@ Five formations, handoffs, quarterback runs and scrambles, passes, play action, 
 quarters, three timeouts a half and overtime; fumbles, interceptions and stamina; a chip-tune crowd and music. There are eight
 teams, each with its own coach: pick yours and the computer's, then play both offense and defense, calling your own defense.
 
-Before a pass, tap a receiver to give one man a hot route: go, slant, hitch or out.
+Before a pass, tap a receiver to give one man a hot route: go, slant, hitch or out. A tight end can also be told to block.
 
 Franchise mode: pick a team, choose a coach, cut it down to a $200M salary cap, take turns signing free agents, set the depth chart, then play
 sixteen weeks and the playoffs. Every other game is simulated with the real game engine. Everyone has an age, a potential and a
@@ -52,7 +52,7 @@ The defensive alignment shown under your score, and the test scenarios behind th
 | `js/zoom.js` | The player's own zoom setting, the - and + in the menu |
 | `js/speed.js` | The player's own game speed, the slider in the menu |
 | `js/menu.js` | The MENU button's panel: your settings and the way to the main menu |
-| `js/setup.js` | Lining both teams up for a play, and the TE BLOCK button (tight ends stay in to protect on that pass) |
+| `js/setup.js` | Lining both teams up for a play |
 | `js/hot.js`, `js/pump.js` | Hot routes before the snap; pump fakes and who buys them |
 | `js/sim.js` | Per-frame simulation of a live play |
 | `js/defense.js` | Defensive AI: rush, man, zone, deep safeties, jumps and dashes |

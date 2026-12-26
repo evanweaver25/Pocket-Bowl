@@ -46,8 +46,6 @@ export function overPicture() {
         h: 999 + (y + e.offsetTop + e.offsetHeight - box.offsetTop) * k + CROP
       });
   };
-  const te = $('teblock');
-  if (te.offsetWidth) add(te, 0, 0); // the TE BLOCK button, while it is up
   if (banner.classList.contains('show'))
     for (const id of ['bt', 'bs', 'bg']) add($(id), banner.offsetLeft, banner.offsetTop);
   if (!$('toast').hidden) add($('toastText'), $('toast').offsetLeft, $('toast').offsetTop);

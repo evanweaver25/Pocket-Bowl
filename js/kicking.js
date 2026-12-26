@@ -114,7 +114,8 @@ export function setupKick(kind) {
   K.cfY = K.spotY;
   screenEl.dataset.kind = 'kick';
   screenEl.dataset.side = 'off';
-  $('chg').hidden = kind === 'xp' || kind === 'kickoff' || G.only === 'punt' || G.only === 'fg' || G.only === 'kickoff';
+  $('chg').disabled =
+    kind === 'xp' || kind === 'kickoff' || G.only === 'punt' || G.only === 'fg' || G.only === 'kickoff';
   $('pname').textContent =
     kind === 'kickoff'
       ? 'KICKOFF'

@@ -115,7 +115,7 @@ function fieldKey(e) {
   if (pre && userDef() && (e.code === 'KeyQ' || e.code === 'KeyE')) switchDef(e.code === 'KeyE' ? 1 : -1);
   else if (pre && (e.code === 'KeyC' || e.code === 'Escape')) {
     // same rule as the CHANGE button: not on extra points or kickoffs
-    if ($('chg').hidden) return;
+    if ($('chg').disabled) return;
     if (userDef()) openDefCall();
     else openCall();
   } else if (isGo(e)) {

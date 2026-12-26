@@ -4,7 +4,7 @@ import { sendWeight } from './archetypes.js';
 import { camAt, resetCamera } from './camera.js';
 import { $, CX, PPY, TOP_GOAL, W, screenEl } from './constants.js';
 import { K, setupKick } from './kicking.js';
-import { clearHot, closeHot, resetHot } from './hot.js';
+import { resetHot } from './hot.js';
 import { resetPumps } from './pump.js';
 import { resetMoves } from './moves.js';
 import { callName, defLayout, isMan } from './calls.js';
@@ -39,7 +39,7 @@ export function setupPlay() {
   G.flip = userDef();
   G.play = pl;
   K.active = false;
-  $('chg').hidden = false;
+  $('chg').disabled = false;
   if (isKick(pl)) {
     setupKick(pl.kind);
     return;
@@ -116,27 +116,7 @@ export function setupPlay() {
   $('pname').textContent = userDef() ? '' : pl.name;
   showDefense();
   resetMoves();
-  // TE BLOCK is only offered with a tight end out there, and never carries over from the play before
-  screenEl.dataset.te = world.recv.some(p => p.pos === 'TE') ? 'yes' : '';
-  $('teblock').setAttribute('aria-pressed', 'false');
 }
-
-/* TE BLOCK, before the snap of your pass or play action: every tight end stays in and protects like a sixth lineman,
-   runs no route and cannot be thrown to. */
-function toggleTeBlock() {
-  if (G.mode !== 'pre' || !userOff() || G.play.kind !== 'pass') return;
-  const on = $('teblock').getAttribute('aria-pressed') !== 'true';
-  $('teblock').setAttribute('aria-pressed', on);
-  for (const p of world.recv)
-    if (p.pos === 'TE') {
-      p.stays = on;
-      p.hx = p.x; // where he protects from
-      p.hy = p.y;
-    }
-  closeHot();
-  if (G.hot?.r.stays) clearHot(); // he is not running it after all
-}
-export const initTeBlock = () => $('teblock').addEventListener('click', toggleTeBlock);
 
 /* Showing blitz: one man of this position creeps up to the line. If he is `coming` he goes after the quarterback; if not it is a fake,
    and at the snap he drops to the man or the zone he had all along. The two line up exactly alike, the other safety's help

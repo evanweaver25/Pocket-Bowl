@@ -13,7 +13,7 @@
 <body>
 <div id="stage">
   <div id="screen" data-mode="title">
-    <div id="shell" aria-hidden="true"><div class="bezel"></div><div class="dpad"><b id="dpad"></b></div><div class="knob"><b id="knob"></b></div><div class="slots"><u></u><u></u><u></u></div></div>
+    <div id="shell" aria-hidden="true"><div class="bezel"></div><div class="dpad"><b id="dpad"></b></div><div class="knob"><b id="knob"></b></div></div>
     <div id="field"><canvas id="cv" width="270" height="164" aria-label="Football field"></canvas></div>
 
     <div id="hud">
@@ -26,20 +26,19 @@
     <div id="toast" hidden><span id="toastText"></span></div>
     <div id="banner"><div class="t" id="bt"></div><div class="s" id="bs"></div><div class="g" id="bg"></div></div>
 
-    <button type="button" id="teblock" data-ui aria-pressed="false">TE BLOCK</button>
     <div id="hot" data-ui hidden></div>
     <div id="prompt">
       <div class="go"><span class="touch">TAP TO SNAP</span><span class="kbd">SPACE OR CLICK TO SNAP</span></div>
       <div class="hint khint"><span class="touch">AFTER THE SNAP, TAP TO STOP THE SWAYING ARROW STRAIGHT, THEN TAP AGAIN TO STOP THE POWER BAR.</span><span class="kbd">PRESS SPACE OR CLICK TO STOP THE ARROW, THEN AGAIN FOR POWER.</span></div>
-      <div class="hint"><span class="touch">TAP A RECEIVER FOR A HOT ROUTE. TOUCH EITHER SIDE TO SNAP. LEFT THUMB MOVES. RIGHT THUMB: PULL BACK TO LOB, PUSH UP FOR A BULLET. CARRYING IT: FLICK SIDEWAYS TO JUKE, UP TO DIVE, DOWN TO STIFF ARM.</span><span class="kbd">CLICK A RECEIVER FOR A HOT ROUTE. ARROWS OR WASD MOVE. DRAG THE MOUSE BACK TO LOB OR FORWARD FOR A BULLET. KEYS 1-5 AUTO-THROW, 1 BEING THE FAR LEFT RECEIVER AND 5 THE FAR RIGHT (SHIFT FOR A BULLET). Q E SIDE STEP, F DIVE, G STIFF ARM.</span></div>
+      <div class="hint"><span class="touch">TAP A RECEIVER FOR A HOT ROUTE, OR A TIGHT END TO HAVE HIM BLOCK. TOUCH EITHER SIDE TO SNAP. LEFT THUMB MOVES. RIGHT THUMB: PULL BACK TO LOB, PUSH UP FOR A BULLET. CARRYING IT: FLICK SIDEWAYS TO JUKE, UP TO DIVE, DOWN TO STIFF ARM.</span><span class="kbd">CLICK A RECEIVER FOR A HOT ROUTE, OR A TIGHT END TO HAVE HIM BLOCK. ARROWS OR WASD MOVE. DRAG THE MOUSE BACK TO LOB OR FORWARD FOR A BULLET. KEYS 1-5 AUTO-THROW, 1 BEING THE FAR LEFT RECEIVER AND 5 THE FAR RIGHT (SHIFT FOR A BULLET). Q E SIDE STEP, F DIVE, G STIFF ARM.</span></div>
       <div class="hint dhint"><span class="touch">TAP A DEFENDER TO PICK HIM, THEN TOUCH EITHER SIDE TO SNAP. LEFT THUMB MOVES HIM. RIGHT THUMB: DRAG ANY WAY TO DASH AND HIT. TAP TO JUMP FOR THE BALL.</span><span class="kbd">Q E (OR CLICK A DEFENDER) PICK YOUR PLAYER, SPACE TO SNAP. ARROWS OR WASD MOVE. F DASH AT THE BALL CARRIER. G JUMP.</span></div>
     </div>
 
     <div id="pills" data-ui>
-      <button type="button" id="chg">CHANGE<span class="kbd"> (C)</span></button>
+      <button type="button" id="chg">CHANGE</button>
       <button type="button" id="back">BACK</button>
       <button type="button" id="menuBtn">MENU</button>
-      <button type="button" class="tobtn" hidden>TIMEOUT</button>
+      <button type="button" class="tobtn" disabled>TIMEOUT</button>
     </div>
 
     <div id="dcall" data-ui>

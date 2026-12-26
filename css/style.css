@@ -13,19 +13,19 @@
 html,body{height:100%;background:var(--night);color:var(--chalk);overflow:hidden;overscroll-behavior:none;color-scheme:dark}
 body{font-family:var(--pixel)}
 #stage{height:100%;display:flex;align-items:center;justify-content:center;background:radial-gradient(ellipse at 50% 0%,#18222f 0%,var(--night) 70%)}
-#screen{--side:12.5cqw;--bz:1.15cqh;--top:2.3cqh;--p:min(.1185cqw,.2564cqh);position:relative;flex:none;width:100vw;height:min(100vh,59vw);width:100dvw;height:min(100dvh,59dvw);container-type:size;overflow:hidden;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;background:#000}
+#screen{--side:12.5cqw;--bz:1.15cqh;--top:2.3cqh;--pad:max(48.5cqh,210*var(--p));--p:min(.1185cqw,.2564cqh);position:relative;flex:none;width:100vw;height:min(100vh,59vw);width:100dvw;height:min(100dvh,59dvw);container-type:size;overflow:hidden;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;background:#000}
 /* a phone held (or locked) upright: the whole screen is turned a quarter, to be played sideways (view.js does the same for touches) */
 @media (orientation:portrait) and (pointer:coarse){#screen{width:100vh;height:min(100vw,59vh);width:100dvh;height:min(100dvw,59dvh);transform:rotate(90deg)}}
 /* the picture runs 3px past each edge of its window, so a shake never shows an edge; view.js sizes it */
 #field{position:absolute;left:var(--side);right:var(--side);top:var(--bz);bottom:var(--bz);overflow:hidden;background:#0d131c}
 #cv{position:absolute}
 
-/* the console: its shell, the dark frame round the screen, the pad, the button and the speaker. --p is a px of the design, which was drawn for a strip 105.5 wide and a screen 390 high */
+/* the console: its shell, the dark frame round the screen, the pad and the button. --p is a px of the design, which was drawn for a strip 105.5 wide and a screen 390 high */
 #shell{position:absolute;inset:0;overflow:hidden;background:linear-gradient(160deg,#cfccc0,#aaa69a);pointer-events:none}
 #shell>*{position:absolute}
 .bezel{left:calc(var(--side) - 4.5*var(--p));right:calc(var(--side) - 4.5*var(--p));top:0;bottom:0;background:#4a4a55;border-radius:calc(4*var(--p))}
 #field{box-shadow:0 0 0 calc(1.5*var(--p)) #22222a}
-.dpad,.knob{top:53cqh}
+.dpad,.knob{top:var(--pad)}
 .dpad{left:calc((var(--side) - 86*var(--p))/2);width:calc(78*var(--p));height:calc(78*var(--p))}
 .dpad b{position:absolute;inset:0;filter:drop-shadow(0 calc(3*var(--p)) 0 #0006)}
 .dpad b::before,.dpad b::after{content:"";position:absolute;background:#26262e;border-radius:calc(5*var(--p))}
@@ -33,10 +33,8 @@ body{font-family:var(--pixel)}
 .dpad b::after{top:33.3%;bottom:33.3%;left:0;right:0;background:radial-gradient(circle,#3a3a46 calc(9*var(--p)),#26262e calc(9.5*var(--p)))}
 .knob{right:calc((var(--side) - 71*var(--p))/2);width:calc(62*var(--p));height:calc(62*var(--p));margin-top:calc(8*var(--p))}
 .knob b{position:absolute;inset:0;border-radius:50%;background:radial-gradient(circle at 35% 30%,#b63a6a,#7c1c45);box-shadow:0 calc(4*var(--p)) 0 #0006}
-.slots{right:calc((var(--side) - 71*var(--p))/2);bottom:3cqh;width:calc(66*var(--p));transform:rotate(-30deg)}
-.slots u{display:block;height:calc(4*var(--p));margin:calc(5*var(--p)) 0;border-radius:calc(2*var(--p));background:#0003}
 
-/* the two scoreboards, alike; under yours the man you control, during a play, and under theirs the clock, the down and the call */
+/* the two scoreboards, alike; under yours the man you control, and under theirs the clock, the down and the call */
 .lcd{position:absolute;left:calc((var(--side) - 91.5*var(--p))/2);top:var(--top);width:calc(83*var(--p));display:grid;gap:calc(4*var(--p));padding-bottom:calc(6*var(--p));overflow:hidden;background:#10203f;color:var(--chalk);border:calc(3*var(--p)) solid #55564a;border-radius:calc(6*var(--p));box-shadow:inset 0 0 calc(12*var(--p)) #000a;font-size:max(6px,7*var(--p));line-height:1.57;text-align:center;pointer-events:none}
 .lcd::after{content:"";position:absolute;inset:0;background:repeating-linear-gradient(#0000 0 2px,#0003 2px 3px),repeating-linear-gradient(90deg,#0000 0 2px,#0002 2px 3px)}
 .lcd.away,#info{left:auto;right:calc((var(--side) - 91.5*var(--p))/2)}
@@ -56,27 +54,31 @@ body{font-family:var(--pixel)}
 #pdef,#pname{display:none;color:#7dff7d}
 #screen:is([data-mode="pre"],[data-mode="live"],[data-mode="dead"]) #pdef:not(:empty),#screen:is([data-mode="pre"],[data-mode="live"],[data-mode="dead"]) #pname:not(:empty){display:block}
 #man,#info{top:calc(var(--top) + 88*var(--p));padding:calc(6*var(--p)) 0}
-#man{display:none}
-#screen[data-mode="live"] #man{display:grid}
+/* as tall with one line of a name or a play as with two */
+#man{align-content:center;min-height:calc(6*1.57em + 1.57*max(5px,6*var(--p)) + 29*var(--p))}
+#info{align-content:start;min-height:calc(5*1.57em + 26*var(--p))}
 #who{white-space:pre-line}
 #who .arrow{width:1em;height:1em;margin-left:.45em;vertical-align:-.12em;shape-rendering:crispEdges}
 #who b{font-weight:400;color:var(--gold)}
-#sta{display:none;font-size:max(5px,6*var(--p));padding:0 calc(5*var(--p))}
-#sta.on{display:block}
+#sta{visibility:hidden;font-size:max(5px,6*var(--p));padding:0 calc(5*var(--p))}
+#sta.on{visibility:visible}
 #sta i{display:block;height:calc(5*var(--p));background:#2c3a50;margin-top:calc(2*var(--p))}
 #sta i b{display:block;height:100%;width:100%;background:#7dff7d}
 
-/* the console's small buttons, on a slant with their names */
-#pills{position:absolute;left:0;top:calc(var(--top) + 88*var(--p));width:var(--side);display:grid;gap:calc(8*var(--p))}
-#screen:is([data-mode="call"],[data-mode="dcall"]) #pills{gap:calc(2*var(--p));margin-top:calc(-4*var(--p))} /* room for a third */
-#screen:is(.stats,.guide) #pills{display:none}
-#pills button{display:none;font-family:var(--pixel);font-size:max(6px,7*var(--p));line-height:1.2;color:#3b2f7a;background:none;border:0;padding:calc(4*var(--p)) 0 calc(4*var(--p)) calc(12*var(--p));margin-right:calc(9*var(--p));white-space:nowrap;transform:rotate(20deg);transform-origin:50% calc(11.5*var(--p));cursor:pointer;-webkit-tap-highlight-color:transparent}
-#pills button::before{content:"";display:block;position:relative;left:calc(-6*var(--p));width:calc(52*var(--p));height:calc(15*var(--p));margin:0 auto calc(5*var(--p));border-radius:calc(8*var(--p));background:#5b5b64;box-shadow:0 calc(2*var(--p)) 0 #0005}
-#pills button:active::before{translate:0 calc(2*var(--p));box-shadow:none}
-#pills button:focus-visible{outline:calc(2*var(--p)) solid #3b2f7a}
-#screen[data-mode="pre"] #chg:not([hidden]),#screen[data-mode="call"] #back,#screen.mayBack[data-mode="dcall"] #back,#screen:is([data-mode="pre"],[data-mode="huddle"],[data-mode="call"],[data-mode="dcall"]) #menuBtn,#screen:is([data-mode="call"],[data-mode="dcall"]) #pills .tobtn:not([hidden]){display:block}
-#pills .tobtn::before{background:#7c1c45}
-#pills .tobtn:disabled{opacity:.45}
+/* the console's small buttons, always in the same places: only their names change, and one with nothing to do is faded */
+#pills{position:absolute;inset:0;pointer-events:none}
+#pills button{position:absolute;top:max(80cqh,calc(var(--pad) + 115*var(--p)));bottom:0;width:calc(var(--side)/2);display:grid;justify-items:center;align-content:start;gap:calc(9*var(--p));font-family:var(--pixel);font-size:max(6px,7*var(--p));line-height:1.2;color:#3b2f7a;background:none;border:0;padding:0;white-space:nowrap;opacity:.38;cursor:pointer;-webkit-tap-highlight-color:transparent}
+#pills button::before{content:"";width:calc(41*var(--p));height:calc(41*var(--p));border-radius:50%;background:radial-gradient(circle at 35% 30%,#74747e,#4a4a55);box-shadow:0 calc(4*var(--p)) 0 #0006}
+#chg,#back{left:0}
+#menuBtn{left:calc(var(--side)/2 - 2*var(--p))}
+#pills .tobtn{right:0;width:var(--side)}
+#pills .tobtn::before{background:radial-gradient(circle at 35% 30%,#b63a6a,#7c1c45)}
+#pills button:active::before{translate:0 calc(2*var(--p));box-shadow:0 calc(2*var(--p)) 0 #0006}
+#pills button:focus-visible{outline:calc(2*var(--p)) solid #3b2f7a;outline-offset:calc(-2*var(--p))}
+#screen:not(:is([data-mode="call"],[data-mode="dcall"])) #back,#screen:is([data-mode="call"],[data-mode="dcall"]) #chg{display:none}
+/* at the line and between plays they take touches, even faded, so that a near miss does not snap the ball; during a play the thumbs have the whole side */
+#screen:is([data-mode="pre"],[data-mode="huddle"],[data-mode="call"],[data-mode="dcall"]):not(.stats,.guide) #pills button{pointer-events:auto}
+#screen:not(.stats,.guide)[data-mode="pre"] #pills #chg:enabled,#screen:not(.stats,.guide)[data-mode="call"] #pills #back,#screen:not(.stats,.guide).mayBack[data-mode="dcall"] #pills #back,#screen:not(.stats,.guide):is([data-mode="pre"],[data-mode="huddle"],[data-mode="call"],[data-mode="dcall"]) #menuBtn,#screen:not(.stats,.guide):is([data-mode="huddle"],[data-mode="call"],[data-mode="dcall"]) #pills .tobtn:enabled{opacity:1}
 
 #toast{position:absolute;z-index:7;left:var(--side);right:var(--side);top:7cqh;text-align:center;font-size:max(7px,2.6cqh);color:var(--ink);pointer-events:none}
 #toast span{display:inline-block;background:var(--gold);padding:1.4cqh 2.4cqh;box-shadow:.8cqh .8cqh 0 #000}
@@ -234,7 +236,7 @@ body{font-family:var(--pixel)}
 #astick.mvs i{background:rgba(120,205,255,.85)}
 #astick i{position:absolute;left:50%;top:50%;width:8cqh;height:8cqh;margin:-4cqh 0 0 -4cqh;border-radius:50%;background:rgba(255,210,63,.75)}
 /* what each thumb does, under the pad and under the button */
-.ring{position:absolute;top:calc(53cqh + 87*var(--p));width:calc(var(--side) - 9*var(--p));display:none;text-align:center;white-space:pre-line;line-height:1.6;font-size:max(6px,8*var(--p));color:#3b2f7a;pointer-events:none}
+.ring{position:absolute;top:calc(var(--pad) + 87*var(--p));width:calc(var(--side) - 9*var(--p));display:none;text-align:center;white-space:pre-line;line-height:1.6;font-size:max(6px,8*var(--p));color:#3b2f7a;pointer-events:none}
 #ringL{left:0}#ringR{right:0}
 #sounds{position:absolute;right:calc(var(--side) + 2cqh);bottom:4.3cqh;display:none;gap:.9cqh}
 #screen[data-mode="huddle"] #sounds{display:flex}
@@ -268,10 +270,6 @@ body{font-family:var(--pixel)}
 #sounds button:focus-visible{outline:.7cqh solid var(--chalk);outline-offset:.4cqh}
 
 .touch{display:none}
-#teblock{position:absolute;z-index:3;left:calc(var(--side) + 2cqh);top:4.3cqh;display:none;font-family:var(--pixel);font-size:max(8px,2.8cqh);color:var(--chalk);background:rgba(10,14,21,.85);border:.7cqh solid #8a94a3;padding:2.4cqh 2.8cqh;cursor:pointer;-webkit-tap-highlight-color:transparent}
-#teblock[aria-pressed="true"]{color:var(--ink);background:var(--gold);border-color:var(--chalk);box-shadow:0 0 0 .6cqh var(--gold)}
-#screen[data-mode="pre"][data-side="off"][data-kind="pass"][data-te="yes"] #teblock{display:block}
-#screen[data-mode="pre"][data-side="off"][data-kind="pass"][data-te="yes"] #prompt .hint{margin-left:32cqh} /* the first-time hint keeps clear of it */
 #hot{position:absolute;z-index:4;display:none;flex-direction:column;gap:1cqh}
 #screen[data-mode="pre"] #hot:not([hidden]){display:flex}
 #hot button{font-family:var(--pixel);font-size:max(8px,2.8cqh);color:var(--chalk);background:rgba(10,14,21,.9);border:.7cqh solid var(--gold);padding:2cqh 2.8cqh;cursor:pointer;-webkit-tap-highlight-color:transparent}
