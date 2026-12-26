@@ -81,11 +81,11 @@ export function mk(team, role, x, y, him) {
     down: 0, // s he is still on the ground
     stunT: 1.3 - r.tkl * 0.007, // seconds a juked tackler stumbles
     reach: 4 + (r.bsk || 0) * 0.075, // break-up radius, px
-    cushion: clamp(21 - r.cov * 0.13, 9, 17), // the gap he leaves his man, px
-    cutLag: Math.min(0.58, clamp(0.8 - r.cov * 0.008, 0.05, 0.55) * (G.sky === 'snow' ? SNOW.slip : 1)), // how long he goes on the old way when his man cuts, s
+    cushion: clamp(15.75 - r.cov * 0.0975, 6.75, 12.75), // the gap he leaves his man, px
+    cutLag: Math.min(0.58, clamp(0.56 - r.cov * 0.0056, 0.035, 0.385) * (G.sky === 'snow' ? SNOW.slip : 1)), // how long he goes on the old way when his man cuts, s
     react: Math.max(0.08, 0.45 - r.cov * 0.0035), // reaction delay after the snap, s
     brk: Math.min(0.9, 1.15 * Math.pow((r.bsk || 0) / 100, 2)), // chance a defender in position actually breaks the pass up
-    ballDelay: clamp(0.7 - r.awr * 0.0065, 0.12, 0.6), // how long after the throw before he reads the ball and breaks for it, s
+    ballDelay: clamp(0.455 - r.awr * 0.004225, 0.078, 0.39), // how long after the throw before he reads the ball and breaks for it, s
     jukeD: 8 + r.juk * 0.13, // side step distance, px
     jukeCd: 1.1 - r.juk * 0.004 // side step recharge, s
   };

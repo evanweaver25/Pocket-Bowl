@@ -363,7 +363,7 @@ const RATINGS = [
         'Hit him in stride (LAB)',
         'A receiver on the run keeps his speed if the ball comes down on him or up to a yard ahead. Behind him or wide of him he has to break stride and loses up to ' +
           Math.round(MOST * 100) +
-          '% of his speed, which he gets back within a second.'
+          '% of his speed, which he gets back within a second. He also drops more of them, the worse his CTH the more.'
       ],
       [
         'Pump fake (LAB)',

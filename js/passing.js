@@ -1,6 +1,6 @@
 /* Throwing: aiming, launching, the ball in flight, catches and break-ups. */
 import { MEANT } from './coverage.js';
-import { KNOWS_WIND, LAB, RAIN, TOUGH, broken, catchChance, drift, reachFor, traffic } from './lab.js';
+import { KNOWS_WIND, LAB, RAIN, TOUGH, broken, catchChance, drift, reachFor, traffic, twisted } from './lab.js';
 import { OB, W, WORLD_H, airTime, clamp, gauss, nearest, peakFor } from './constants.js';
 import { endPlay } from './play-end.js';
 import { movesMode } from './moves.js';
@@ -320,7 +320,7 @@ export function updateBall(dt) {
   }
   if (LAB.hands) {
     const busy = traffic(best, world.defs, open),
-      odds = catchChance(best, busy, bd);
+      odds = Math.max(0.05, catchChance(best, busy, bd) - twisted(best));
     if (Math.random() < odds) {
       if (odds < TOUGH) pop(best, 'tough');
       caught(best);

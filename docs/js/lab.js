@@ -20,7 +20,10 @@ const ABOUT = {
   smart: ['SMARTER DEFENSE', 'THE ROBBER JUMPS CROSSERS. MAN COVERAGE AND DEEP SAFETIES SEE A HANDOFF LATER.'],
   hands: ['OPEN MEN CATCH IT', 'SPACE HELPS THE CATCH. GOOD HANDS COUNT MOST IN TRAFFIC.'],
   square: ['ARM TACKLES', 'SQUARE HITS ARE HARD TO BREAK. MAKE HIM REACH AND YOU CAN RUN THROUGH HIS ARMS.'],
-  stride: ['HIT HIM IN STRIDE', 'LEAD A RECEIVER AND HE KEEPS HIS SPEED. THROW BEHIND OR WIDE AND HE SLOWS DOWN.'],
+  stride: [
+    'HIT HIM IN STRIDE',
+    'LEAD A RECEIVER AND HE KEEPS HIS SPEED. THROW BEHIND OR WIDE AND HE MAY DROP IT, OR SLOW DOWN.'
+  ],
   pump: ['PUMP FAKES', 'FLICK THE THROW STICK LEFT, RIGHT OR UP. SOME DEFENDERS BITE.'],
   weather: ['WEATHER', 'SOME GAMES HAVE RAIN, SNOW OR WIND. PICK IT WHEN YOU PICK TEAMS.']
 };
@@ -186,6 +189,9 @@ export function broken(dx, dy, hx, hy) {
   }
   return Math.min(MOST, extra / FULL);
 }
+
+/* And how much less likely he is to hold on to it, with his body going one way and the ball the other. Good hands help. */
+export const twisted = r => (LAB.stride ? (r.brokenBy || 0) * (0.75 - r.cth * 0.004) : 0);
 
 /* WEATHER. Settled once a game, the same for both sides. Rain: the ball is slick. Snow: everybody is slower and slips on a cut.
    Wind: whatever hangs in the air drifts across the field, so a bullet cuts through it and a lob does not. */
