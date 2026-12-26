@@ -195,7 +195,10 @@ export function updateHud() {
   if (G.clockOn) {
     const s = Math.ceil(G.clock);
     const late = (G.q === 2 || G.q === 4) && s > 0 && s <= 30; // the half or the game is about to end
-    $('dd').textContent = 'Q' + G.q + (late ? ' ' : '  ') + Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0');
+    const time = Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0');
+    // late on, the quarter goes in beside the time by CSS, so that only the time flashes
+    $('dd').dataset.q = 'Q' + G.q + ' ';
+    $('dd').textContent = late ? time : 'Q' + G.q + '  ' + time;
     $('dd').classList.toggle('late', late);
     $('bo').textContent = trying ? dn : dn + '\n' + spot;
   } else {

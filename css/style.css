@@ -48,8 +48,10 @@ body{font-family:var(--pixel)}
 .team u em{width:calc(12*var(--p));height:calc(3*var(--p));background:var(--gold);box-shadow:0 0 calc(4*var(--p)) var(--gold)}
 .team u em.used{background:#33415f;box-shadow:none}
 #dd{color:#5cf0ff}
-#dd.late::after{content:"";display:inline-block;width:1em;height:1em;margin-left:.45em;vertical-align:-.1em;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 7 7' fill='%23ff3b30' shape-rendering='crispEdges'%3E%3Crect x='2' y='0' width='3' height='1'/%3E%3Crect x='1' y='1' width='5' height='1'/%3E%3Crect x='0' y='2' width='7' height='1'/%3E%3Crect x='0' y='3' width='7' height='1'/%3E%3Crect x='0' y='4' width='7' height='1'/%3E%3Crect x='1' y='5' width='5' height='1'/%3E%3Crect x='2' y='6' width='3' height='1'/%3E%3C/svg%3E") center/contain no-repeat;animation:lateFlash .8s steps(1) infinite}
-@keyframes lateFlash{50%{opacity:0}}
+/* the last 30 seconds of a half: the time turns red and white by the second, the quarter stays as it was */
+#dd.late{animation:lateFlash 2s steps(1) infinite}
+#dd.late::before{content:attr(data-q);color:#5cf0ff}
+@keyframes lateFlash{0%{color:#ff3b30}50%{color:#fff}}
 #bo,#pdef,#pname{white-space:pre-line}
 #pdef,#pname{display:none;color:#7dff7d}
 #screen:is([data-mode="pre"],[data-mode="live"],[data-mode="dead"]) #pdef:not(:empty),#screen:is([data-mode="pre"],[data-mode="live"],[data-mode="dead"]) #pname:not(:empty){display:block}
