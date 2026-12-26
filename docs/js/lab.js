@@ -10,30 +10,19 @@ export const LAB = {
   smart: true,
   weather: true,
   hands: true,
-  pump: true
+  pump: true,
+  square: true,
+  stride: true
 };
 
 const ABOUT = {
-  adapt: [
-    'THEY ADAPT',
-    'LEAN ON ONE KIND OF PLAY AND THE DEFENSE LINES UP TO STOP IT. THAT LEAVES SOMETHING ELSE OPEN.'
-  ],
-  smart: [
-    'SMARTER DEFENSE',
-    'THE ROBBER JUMPS CROSSING ROUTES. MAN COVERAGE AND DEEP SAFETIES SEE A HANDOFF LATER. COVER 1 CORNERS PLAY CLOSE.'
-  ],
-  hands: [
-    'OPEN MEN CATCH IT',
-    'EVERY STEP OF SPACE HELPS THE CATCH. AN OPEN MAN CAN REACH FOR A BAD THROW. GOOD HANDS COUNT MOST IN TRAFFIC.'
-  ],
-  pump: [
-    'PUMP FAKES',
-    'FLICK THE THROW STICK FAST, LEFT, RIGHT OR UP. SOME DEFENDERS BITE. COMPUTER QUARTERBACKS DO IT TOO.'
-  ],
-  weather: [
-    'WEATHER',
-    'SOME GAMES HAVE RAIN, SNOW OR WIND. PICK IT WHEN YOU PICK TEAMS. IN A FRANCHISE IT IS UP TO THE SKY.'
-  ]
+  adapt: ['THEY ADAPT', 'LEAN ON ONE KIND OF PLAY AND THEY LINE UP TO STOP IT, LEAVING SOMETHING ELSE OPEN.'],
+  smart: ['SMARTER DEFENSE', 'THE ROBBER JUMPS CROSSERS. MAN COVERAGE AND DEEP SAFETIES SEE A HANDOFF LATER.'],
+  hands: ['OPEN MEN CATCH IT', 'SPACE HELPS THE CATCH. GOOD HANDS COUNT MOST IN TRAFFIC.'],
+  square: ['ARM TACKLES', 'SQUARE HITS ARE HARD TO BREAK. MAKE HIM REACH AND YOU CAN RUN THROUGH HIS ARMS.'],
+  stride: ['HIT HIM IN STRIDE', 'LEAD A RECEIVER AND HE KEEPS HIS SPEED. THROW BEHIND OR WIDE AND HE SLOWS DOWN.'],
+  pump: ['PUMP FAKES', 'FLICK THE THROW STICK LEFT, RIGHT OR UP. SOME DEFENDERS BITE.'],
+  weather: ['WEATHER', 'SOME GAMES HAVE RAIN, SNOW OR WIND. PICK IT WHEN YOU PICK TEAMS.']
 };
 
 const KEY = 'pocket-bowl-lab-';
@@ -169,6 +158,32 @@ export function catchChance(r, busy, off) {
   return Math.min(0.99, Math.max(0.05, clean - fight - stretch));
 }
 export const TOUGH = 0.55; // a catch with less of a chance than this is worth a word
+
+/* ARM TACKLES. `off` is how far from the runner's middle the tackler's way passes, as a share of his reach: 0 is chest to
+   chest, 1 is fingertips. It scales the usual chance to break the tackle, STR against TKL. */
+export const SQUARE = 0.3,
+  ARMS = 1.9;
+export const breakBy = off => SQUARE + (ARMS - SQUARE) * Math.min(1, off);
+export const SOLID = 0.6; // a big hit has to land nearer the middle than this
+
+/* HIT HIM IN STRIDE. A receiver on the run has an EASY window around where his route takes him: a step ahead is fine, behind is not.
+   What the ball makes him do beyond it costs him that share of his speed at the catch, and he gets it back over GATHER seconds.
+   (dx, dy) is from where he would have been to where the ball comes down, px, and (hx, hy) his heading, 0 for a man standing still. */
+export const MOST = 0.65; // the most of his speed it can cost him
+const EASY = { behind: 2, ahead: 9, wide: 4, still: 6 },
+  FULL = 22; // px beyond it that would stop him
+export const GATHER = 0.8;
+export function broken(dx, dy, hx, hy) {
+  let extra;
+  if (!hx && !hy) extra = Math.max(0, Math.hypot(dx, dy) - EASY.still);
+  else {
+    const along = dx * hx + dy * hy,
+      wide = Math.abs(dx * hy - dy * hx);
+    extra =
+      1.3 * Math.max(0, -along - EASY.behind) + 0.5 * Math.max(0, along - EASY.ahead) + Math.max(0, wide - EASY.wide);
+  }
+  return Math.min(MOST, extra / FULL);
+}
 
 /* WEATHER. Settled once a game, the same for both sides. Rain: the ball is slick. Snow: everybody is slower and slips on a cut.
    Wind: whatever hangs in the air drifts across the field, so a bullet cuts through it and a lob does not. */

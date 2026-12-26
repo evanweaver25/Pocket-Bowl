@@ -417,11 +417,11 @@ body{font-family:var(--pixel)}
 #skyRow{grid-area:1/1;justify-self:end;align-self:center;font-size:2.3cqh;color:var(--chalk)}
 #skyRow[hidden]{display:none}
 #skyRow select{font-family:var(--pixel);font-size:max(8px,2.6cqh);color:var(--gold);background:#1d2735;border:.5cqh solid var(--gold);padding:1.2cqh;margin-left:1cqh;cursor:pointer}
-#labs{display:none;width:180cqh;max-width:94cqw}
+#labs{display:none;width:200cqh;max-width:96cqw}
 #title[data-view="labs"] :is(header,#home,#tests,#teams,#season){display:none}
 #title[data-view="labs"] #labs{display:block}
 #labs h2{font-weight:400;font-size:4.4cqh;color:var(--chalk);margin-bottom:3cqh;text-align:center}
-#labList{display:grid;grid-template-columns:1fr 1fr 1fr;gap:2.4cqh}
+#labList{display:grid;grid-template-columns:repeat(4,1fr);gap:2cqh}
 #title #labs .labSwitch{display:grid;grid-template-columns:1fr auto;gap:2cqh 1cqh;align-content:start;text-align:left;font-size:2.8cqh;padding:2.6cqh;margin:0;width:auto;color:var(--chalk);background:#1d2735;border:.5cqh solid #3a4658}
 #title #labs .labSwitch b{font-weight:400;color:#8a94a3}
 #title #labs .labSwitch[aria-pressed="true"]{border-color:#7dff7d}

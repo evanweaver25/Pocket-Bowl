@@ -22,6 +22,8 @@ const STYLES = {
   juked: ['zig', 'ghost'],
   whiff: ['pop'],
   first: ['hop', 'arrows'],
+  stride: ['hop', 'lines'],
+  slowed: ['sag'],
   tired: ['sag', 'sweat'],
   hurried: ['jitter', 'sweat'],
   confused: ['wave'],

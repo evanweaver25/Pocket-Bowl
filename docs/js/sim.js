@@ -24,12 +24,13 @@ import {
   jukeChance,
   stiffChance
 } from './players.js';
+import { GATHER, LAB, SOLID, breakBy } from './lab.js';
 import { pop } from './popups.js';
 import { stat } from './stats.js';
 import { updateScramble } from './scramble.js';
 import { sfx } from './sound.js';
 import { G, ball, ptr, userDef, userOff, world } from './state.js';
-import { byHand, fall, impact } from './tackle.js';
+import { byHand, fall, impact, offCenter } from './tackle.js';
 import { updateUserDef } from './userdef.js';
 import { say } from './ui.js';
 
@@ -56,11 +57,12 @@ export function updateLive(dt) {
     // aiming a throw slows the QB to half speed; a juke is mostly sideways, so forward/back speed is halved while it lasts
     steer(
       c,
-      c.speed * tired(c) * (c === world.qb && uo && ptr.aim ? 0.5 : 1),
+      c.speed * tired(c) * (1 - (c.lost || 0)) * (c === world.qb && uo && ptr.aim ? 0.5 : 1),
       dt,
       c.evade > 0 ? { x: inp.x, y: inp.y * 0.5 } : inp
     );
     applyMove(c, dt);
+    if (c.lost > 0) c.lost = Math.max(0, c.lost - dt / GATHER); // getting back up to speed after an awkward catch
   }
   const holding = G.play.kind === 'pass' && c === world.qb; // the quarterback still has it: finished routes work to get open
   for (const r of world.recv) {
@@ -186,7 +188,8 @@ function checkTackles() {
         if (missed(d, cc, G.t)) continue; // he has only just been run through
         if (d.fooled > 0 && cc === world.qb && !(userDef() && d === world.ctrl)) continue; // he thinks someone else has the ball (your own man tackles whoever you run him into)
         const faked = cc.evade > 0, // mid juke
-          hit = byHand(d) ? d.lunge > 0 : impact(d, cc) > BIG_HIT;
+          off = LAB.square && !byHand(d) ? offCenter(d, cc) : null, // null: every hit counts the same
+          hit = byHand(d) ? d.lunge > 0 : impact(d, cc) > BIG_HIT && !(off > SOLID);
         if (faked && byHand(d) && Math.random() < jukeChance(cc, d)) {
           // juked: he misses and stumbles
           d.stun = d.stunT;
@@ -202,7 +205,8 @@ function checkTackles() {
             continue;
           }
         }
-        if (!faked && !(cc.spent > 0) && Math.random() < breakTackleChance(cc, d)) {
+        const odds = breakTackleChance(cc, d) * (off === null ? 1 : breakBy(off));
+        if ((!faked || off !== null) && !(cc.spent > 0) && Math.random() < odds) {
           breakTackle(cc, d);
           continue;
         }

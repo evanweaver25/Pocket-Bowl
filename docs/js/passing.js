@@ -1,6 +1,6 @@
 /* Throwing: aiming, launching, the ball in flight, catches and break-ups. */
 import { MEANT } from './coverage.js';
-import { KNOWS_WIND, LAB, RAIN, TOUGH, catchChance, drift, reachFor, traffic } from './lab.js';
+import { KNOWS_WIND, LAB, RAIN, TOUGH, catchChance, drift, reachFor, traffic, broken } from './lab.js';
 import { OB, W, WORLD_H, airTime, clamp, gauss, nearest, peakFor } from './constants.js';
 import { endPlay } from './play-end.js';
 import { movesMode } from './moves.js';
@@ -122,6 +122,16 @@ export function launch(tx, ty, bullet) {
     d.jdec = false;
   }
   // the receiver nearest the landing spot goes after the ball; a bullet is on him at once, so he is quicker to look for it
+  if (best) {
+    // how the throw fits his run: settled by where it was put, felt if he catches it
+    const at = routePos(best, ball.dur),
+      then = routePos(best, Math.max(0, ball.dur - 0.1)),
+      hx = at.x - then.x,
+      hy = at.y - then.y,
+      l = Math.hypot(hx, hy);
+    best.moving = l > 1;
+    best.brokenBy = best.moving ? broken(tx - at.x, ty - at.y, hx / l, hy / l) : broken(tx - at.x, ty - at.y, 0, 0);
+  }
   if (best) best.hunt = { t: best.ballDelay * (bullet ? 0.4 : 1) };
   if (userOff()) world.ctrl = best; // the ring goes to the receiver: yours to steer once he has it (sim.js)
   sfx.throw();
@@ -307,6 +317,13 @@ function drop(r) {
 }
 function caught(best) {
   ball.carrier = best;
+  if (LAB.stride && best.brokenBy !== undefined) {
+    best.lost = best.brokenBy;
+    if (userOff()) {
+      if (best.lost > 0.3) pop(best, 'slowed');
+      else if (best.moving && best.lost < 0.05) pop(best, 'stride');
+    }
+  }
   if (userOff()) world.ctrl = best;
   ball.x = best.x;
   ball.y = best.y;

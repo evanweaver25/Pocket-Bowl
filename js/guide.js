@@ -1,5 +1,5 @@
 /* The ratings guide: every rating, and what it changes in the game. Example numbers come from mk() itself, so they cannot drift from the real formulas. */
-import { LAB, catchChance, reachFor, traffic } from './lab.js';
+import { ARMS, LAB, MOST, SQUARE, catchChance, reachFor, traffic } from './lab.js';
 import { $, PPY, TEMPO, el, screenEl } from './constants.js';
 import {
   CARRY_DRAIN,
@@ -101,6 +101,14 @@ const RATINGS = [
         "When a tackle would land, the carrier's STR is set against the tackler's TKL: 15% when they are level, 0.5% more or less per point, never under 3% or over 45%. The man he runs through cannot take him down for " +
           MISS_TIME +
           " s. It works the same for your players and the computer's."
+      ],
+      [
+        'Arm tackles (LAB)',
+        'Where the tackler meets you scales that chance: x' +
+          SQUARE +
+          ' when he hits you square, up to x' +
+          ARMS +
+          ' when he only gets an arm on you. A cut or a juke is what makes him reach.'
       ],
       [
         'Examples',
@@ -346,6 +354,12 @@ const RATINGS = [
       [
         'AI quarterback',
         'A higher rating means a quicker read, he misreads fewer open receivers, and he judges a running lane better.'
+      ],
+      [
+        'Hit him in stride (LAB)',
+        'A receiver on the run keeps his speed if the ball comes down on him or up to a yard ahead. Behind him or wide of him he has to break stride and loses up to ' +
+          Math.round(MOST * 100) +
+          '% of his speed, which he gets back within a second.'
       ],
       [
         'Pump fake (LAB)',

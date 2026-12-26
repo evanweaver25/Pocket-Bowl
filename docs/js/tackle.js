@@ -127,6 +127,15 @@ export function impact(d, c) {
   return ((d.ldx * s - (c.vx || 0)) * dx + (d.ldy * s - (c.vy || 0)) * dy) / l;
 }
 
+/* How far from the runner's middle his way goes past him, as a share of his reach (breakBy in lab.js). */
+export function offCenter(d, c) {
+  const s = d.speed * LUNGE_PACE * tired(d),
+    wx = d.ldx * s - (c.vx || 0),
+    wy = d.ldy * s - (c.vy || 0),
+    w = Math.hypot(wx, wy) || 1;
+  return Math.abs((c.x - d.x) * wy - (c.y - d.y) * wx) / w / d.tkR;
+}
+
 /* ---------- after the whistle: only drawing, the play is over and counted ---------- */
 
 const COAST = 0.45, // s everybody takes to pull up

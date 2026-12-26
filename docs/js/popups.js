@@ -20,6 +20,8 @@ const KINDS = {
   stiffArm: { text: 'STIFF ARM!', rank: 4, good: true, tells: true },
   whiff: { text: 'WHIFF', rank: 5.5, good: false, tells: true },
   juked: { text: 'JUKED!', rank: 4, good: false, tells: true },
+  stride: { text: 'IN STRIDE', rank: 1, good: true },
+  slowed: { text: 'OFF BALANCE', rank: 1, good: false },
   first: { text: 'FIRST DOWN', rank: 5, good: true, once: true },
   dropped: { text: 'DROPPED', rank: 6, good: false },
   tough: { text: 'WHAT A CATCH!', rank: 6, good: true },
