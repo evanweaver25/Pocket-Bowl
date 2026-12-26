@@ -23,7 +23,7 @@ import { TEAMS, everyone, listed } from './roster.js';
 import { finish, newSeason, standings, played } from './season.js';
 
 export const CAP = 2000,
-  FULL = 28, // spots on the team, every one of them to be filled
+  FULL = 29, // spots on the team, every one of them to be filled
   SQUAD = 3, // and on the practice squad, which may stay empty
   YOUNG = 26, // the age from which nobody may be on it
   LOWEST = 10; // the least anyone is paid
@@ -39,7 +39,7 @@ export const GROUPS = {
   K: { places: 1, start: 1, pay: [40, 20, 10] },
   DL: { places: 4, start: 4, pay: [160, 80, 20] },
   LB: { places: 4, start: 3, pay: [110, 55, 15] },
-  CB: { places: 3, start: 2, pay: [140, 70, 20] },
+  CB: { places: 4, start: 2, pay: [140, 70, 20] },
   S: { places: 2, start: 2, pay: [100, 50, 15] }
 };
 export const NAMES = Object.keys(GROUPS);
@@ -257,11 +257,14 @@ function squeeze(f, team, out) {
       else break;
     }
 }
-/* A franchise from before the 28 spots. In midseason everyone it has plays on and the empty spots are filled; in the
+/* A franchise from before the 29 spots. In midseason everyone it has plays on and the empty spots are filled; in the
    offseason your own team keeps those it has too many of until you have chosen (`illegal`). */
 export function upgrade(f) {
   traits(f);
-  if (f.squad) return;
+  if (f.squad) {
+    if (f.phase === 'season') fillAll(f); // begun when there were fewer spots
+    return;
+  }
   const teams = Object.keys(f.depth);
   f.squad = Object.fromEntries(teams.map(id => [id, []]));
   if (f.phase === 'season') fillAll(f);

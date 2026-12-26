@@ -626,7 +626,7 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%} /* iPhones held sidewa
 #title #season.fran .hall .trow.mine{color:#4ade6a}
 #title #season.fran .books .srow{font-size:2cqh;padding:1.4cqh 0;column-gap:1cqh;white-space:nowrap}
 #title #season.fran .books .srow.mine{color:#4ade6a}
-/* ---------- the 28 spots and the practice squad ---------- */
+/* ---------- the 29 spots and the practice squad ---------- */
 .tt.pay .tr2{grid-template-columns:calc(var(--u)*10) minmax(0,1fr) calc(var(--u)*11) calc(var(--u)*8) calc(var(--u)*14) calc(var(--u)*9) calc(var(--u)*12) calc(var(--u)*8) calc(var(--u)*22) calc(var(--u)*15)}
 .tt .c small,.tt .tr2 .c button{white-space:nowrap}
 .tr2.open{box-shadow:inset .8cqh 0 0 #ff9d2e}.tr2.open .nm{color:#ff9d2e}
