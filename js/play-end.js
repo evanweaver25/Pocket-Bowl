@@ -11,6 +11,7 @@ import { RUNOFF, addScore, aiGoesForTwo, driveOver, otDecided } from './rules.js
 import { sfx } from './sound.js';
 import { G, ball, userOff, world } from './state.js';
 import { kicked, stat } from './stats.js';
+import { startCoast } from './tackle.js';
 import { countPass, tonight } from './traits.js';
 import { setMode, updateHud } from './ui.js';
 
@@ -228,7 +229,7 @@ function downed(p, kind, why, fum) {
   } else banner.tag = advanceDown(spot);
   if (fum) shake('fumble');
   else if (sacked) shake('sack');
-  else if (tk && tk.lunge > 0) shake('hit');
+  else if (tk && tk.hit) shake('hit');
   if (fum) fumbled(p, fum, banner);
   sfx.hit();
   // tackled in bounds with the same team keeping the ball: the clock runs until the next snap, unless someone calls timeout
@@ -261,6 +262,7 @@ function creditPlay({ c, off, tk, sacked }, kind) {
 
 export function endPlay(kind, why) {
   if (G.mode !== 'live') return;
+  startCoast(kind, G.tackler);
   if (kind === 'incomplete' || kind === 'int') countPass(G.off, false); // a two-point try too
   const c = ball.carrier,
     off = G.off,
@@ -272,7 +274,7 @@ export function endPlay(kind, why) {
     G.play.kind === 'pass' &&
     (!world.qb.crossed || Math.round((G.losY - c.y) / PPY) < 0);
   if (tk && sacked && (kind === 'tackle' || kind === 'dive')) pop(tk, 'sack');
-  else if (tk && kind === 'tackle' && tk.lunge > 0) pop(tk, 'hit');
+  else if (tk && kind === 'tackle' && tk.hit) pop(tk, 'hit');
   if (G.two) {
     endTry(kind, why);
     return;

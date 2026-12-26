@@ -27,6 +27,7 @@ import { initScout } from './scout.js';
 import { initZoom } from './zoom.js';
 import { initMenu } from './menu.js';
 import { TIMEOUTS, newRules } from './rules.js';
+import { coast } from './tackle.js';
 import { initTips } from './tips.js';
 import { tickPops } from './popups.js';
 import { initSpeed, pace } from './speed.js';
@@ -88,10 +89,12 @@ function update(dt) {
   }
   if (G.mode === 'live') updateLive(dt);
   else if (G.mode === 'kick') updateKick(dt);
-  else if (G.roam)
+  else if (G.roam) {
+    coast(dt);
     updateRoam(dt); // the score is already in: the banner and the rest of the pause wait for him
-  else if (G.mode === 'dead') {
+  } else if (G.mode === 'dead') {
     G.deadT += dt;
+    coast(dt);
     if (G.fx) G.fx.t += dt;
     if (G.downBall) updateDownBall(dt);
     if (G.bannerIn && G.deadT >= G.bannerIn.at) {

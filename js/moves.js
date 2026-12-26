@@ -9,7 +9,7 @@ import { defDash } from './userdef.js';
 import { span } from './view.js';
 
 /* Moves stick: once the ball is not in the QB's hands (or the QB is running with it), the right stick
-   stops throwing. Flick it left or right to side step (a defender who touches you during it may whiff: jukeChance), up to dive, down to stiff arm. */
+   stops throwing. Flick it left or right to side step (a defender who lunged at where you were misses: tackle.js), up to dive, down to stiff arm. */
 export function movesMode() {
   return !!ball.carrier && !ball.flying && (ball.carrier !== world.qb || world.qb.crossed || !!G.play.qbRun);
 }

@@ -4,7 +4,7 @@
 import { driveOver } from './rules.js';
 import { seen } from './camera.js';
 import { $, CX, OB, OWN_GOAL, PAD, PPY, START_Y, TOP_GOAL, W, WORLD_H, clamp, nearest, screenEl } from './constants.js';
-import { engage, keepBlock, stepTo } from './blocking.js';
+import { engage, keepBlock, stepTo, offFeet } from './blocking.js';
 import { getInput } from './input.js';
 import { K } from './kicking.js';
 import { showResult } from './play-end.js';
@@ -350,7 +350,7 @@ export function updateReturnBlocks(dt) {
   }
 }
 function returnTarget(b, c) {
-  const free = d => d && !d.block && !(d.immune > 0);
+  const free = d => d && !d.block && !offFeet(d) && !(d.immune > 0);
   if (b.job === 'jam' && free(b.mark) && !(c && b.mark.y > c.y + 24)) return b.mark;
   let tgt = null,
     best = 1e9;

@@ -4,30 +4,19 @@ import { overall } from './overall.js';
 import { CX, W, clamp } from './constants.js';
 import { BITE, LAB } from './lab.js';
 import { G, ball, userDef, world } from './state.js';
-import {
-  DASH_SPEED,
-  HIT_COST,
-  startDash,
-  startJump,
-  defPace,
-  fakeOdds,
-  fakeHold,
-  FAKE_SPREAD,
-  runRead
-} from './players.js';
+import { startJump, defPace, fakeOdds, fakeHold, FAKE_SPREAD, runRead } from './players.js';
 import { popFooled } from './popups.js';
+import { flyAtHim, spotted, tryTackle, watchRunner } from './tackle.js';
 import { tickDefActions } from './userdef.js';
 
 /* A linebacker in man on the running back: he shadows him closely. */
 const spy = d => d.role === 'LB' && d.cover && d.cover.pos === 'RB' && G.coverage === 'man';
 
-/* The computer's defenders jump and dash too.
+/* The computer's defenders jump and tackle.
    Jump: late in a throw's flight, a defender near the landing spot jumps for it (aware defenders and ball hawks more often).
-   Dash: a defender close to the ball carrier sometimes lunges (a hit: faster, bigger tackle radius, costs stamina, and he is down a moment if he misses). Anyone who gets close to the QB dashes at him for the sack, more eagerly than at a runner. */
-const JUMP_RANGE = 22,
-  DASH_RANGE = 13,
-  CHECK = 0.2;
-function aiActions(d, dt) {
+   Tackle: he lunges at the runner (tackle.js), an eager one from further off. */
+const JUMP_RANGE = 22;
+function aiActions(d) {
   if (ball.flying) {
     if (
       !d.jdec &&
@@ -44,16 +33,7 @@ function aiActions(d, dt) {
   }
   const c = d.fooled > 0 ? d.mark : ball.carrier; // a fooled man dashes at the back (at a pump fake there is nobody to hit)
   if (!c || c === d || d.lunge > 0) return;
-  d.dcd = (d.dcd || 0) - dt;
-  if (d.dcd > 0) return;
-  d.dcd = CHECK;
-  if (
-    d.stam < HIT_COST ||
-    Math.hypot(c.x - d.x, c.y - d.y) > DASH_RANGE ||
-    Math.random() > (c === world.qb && !G.committed ? d.habit.sack : d.habit.hit)
-  )
-    return; // anyone close to the QB goes for the sack
-  startDash(d, c.x - d.x, c.y - d.y);
+  tryTackle(d, c, d.habit.hit);
 }
 
 /* Play action: at the fake handoff every defender decides for himself who has the ball. One who thinks it is the back
@@ -123,6 +103,7 @@ const crossing = r => Math.abs(r.vx || 0) > r.speed * 0.6 && (r.x - CX) * r.vx <
 
 export function updateDefense(dt) {
   if (ball.carrier === world.qb || ball.flying) track();
+  watchRunner();
   tickDefActions(dt);
   // man or zone coverage until the ball is thrown or the QB takes off, then everybody runs at the ball
   const chase = ball.carrier || (ball.flying || ball.loose ? ball : null);
@@ -149,15 +130,17 @@ export function updateDefense(dt) {
     if (ball.flying && d.ballT > 0) d.ballT -= dt;
     if ((G.committed || G.handed) && d.readT > 0) d.readT -= dt;
     const cp = (qbHasIt && !(G.committed && d.readT <= 0)) || (G.handed && d.readT > 0) || (ball.flying && d.ballT > 0); // until he reads the ball or the run he keeps his assignment
+    if (d.down > 0) {
+      d.down -= dt;
+      continue;
+    }
     if (d.delay > 0) continue;
     if (d.lunge > 0) {
-      // mid-dash
-      d.x = clamp(d.x + d.ldx * d.speed * DASH_SPEED * dt, 0, W);
-      d.y += d.ldy * d.speed * DASH_SPEED * dt;
+      flyAtHim(d, dt);
       continue;
     }
     const unseen = G.committed && qbHasIt && d.readT > 0; // he has not noticed the quarterback run
-    if (!d.block && !unseen && !(d.act > 0) && !(d.stun > 0)) aiActions(d, dt);
+    if (!d.block && !unseen && !(d.act > 0) && !(d.stun > 0)) aiActions(d);
     let tx, ty;
     if (d.fooled > 0) {
       tx = d.mark.x;
@@ -221,8 +204,9 @@ export function updateDefense(dt) {
       tx = ball.tx;
       ty = ball.ty;
     } else if (chase) {
-      tx = chase.x;
-      ty = chase.y;
+      const at = ball.carrier ? spotted(d, chase) : chase; // he runs at the man he sees, a moment behind the one who is there
+      tx = at.x;
+      ty = at.y;
       if (G.play.kind === 'ret' && ball.carrier) {
         // coverage men take a pursuit angle instead of chasing from behind
         const t = Math.min(1.3, Math.hypot(tx - d.x, ty - d.y) / d.speed);

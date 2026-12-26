@@ -56,7 +56,7 @@ export function tickDefActions(dt) {
   for (const d of world.defs) {
     if (d.act > 0) d.act -= dt;
     if (d.jump > 0) d.jump -= dt;
-    if (d.lunge > 0) {
+    if (d.lunge > 0 && !d.leapt) {
       // a missed lunge leaves him on the ground a moment
       d.lunge -= dt;
       if (d.lunge <= 0) d.stun = Math.max(d.stun, d.stunT * 0.8);

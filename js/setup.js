@@ -105,6 +105,7 @@ export function setupPlay() {
   resetPumps();
   resetHot();
   G.fx = null;
+  G.coast = null;
   G.downBall = null;
   G.pickedBy = null;
   resetCamera(camAt(depth)); // framed for where he throws from

@@ -77,6 +77,8 @@ export function mk(team, role, x, y, him) {
     catchR: 8 + r.cth * 0.07, // catch radius, px
     pickup: 14 + r.blk * 0.25, // how far a blocker looks for a rusher, px (a rusher outside this is not picked up until he is close)
     tkR: 5 + r.tkl * 0.05, // tackle radius, px
+    tklLag: clamp(0.46 - r.tkl * 0.0044, 0.04, 0.32) * (G.sky === 'snow' ? SNOW.slip : 1), // how old his picture of the runner is, s
+    down: 0, // s he is still on the ground
     stunT: 1.3 - r.tkl * 0.007, // seconds a juked tackler stumbles
     reach: 4 + (r.bsk || 0) * 0.075, // break-up radius, px
     cushion: clamp(21 - r.cov * 0.13, 9, 17), // the gap he leaves his man, px
@@ -150,10 +152,9 @@ export const jukeChance = (c, d) => clamp(0.2 + c.juk * 0.006 + (JUKE_PAR - d.tk
 export const STIFF_TIME = 0.35, // s the arm stays out
   STIFF_COOL = 1.5, // s from putting it out until he is over it
   STIFF_MAX = 0.7,
-  STIFF_HIT = 0.6, // share of the chance left against a lunging defender
+  STIFF_HIT = 0.6, // share of the chance left against a big hit
   STIFF_SHOVE = 8; // px the beaten man is pushed away
-export const stiffChance = (c, d) =>
-  clamp(0.5 + (c.might - d.tkl) * 0.01, 0.2, STIFF_MAX) * (d.lunge > 0 ? STIFF_HIT : 1);
+export const stiffChance = (c, d, hit) => clamp(0.5 + (c.might - d.tkl) * 0.01, 0.2, STIFF_MAX) * (hit ? STIFF_HIT : 1);
 export const canStiff = (c, d) => d.y - c.y <= Math.abs(d.x - c.x); // not from behind (the carrier runs up the field)
 export const missed = (d, c, t) => d.missOn === c && d.missUntil > t;
 
@@ -177,6 +178,10 @@ export function computerKick(k, D) {
   const blown = (drift(0.9 + D * 0.012) * (1 - KNOWS_WIND)) / PPY; // yards the wind takes it that he had not allowed for
   return kickResult(D, pwr * max, deg + (Math.atan(blown / D) * 180) / Math.PI);
 }
+
+/* A tackle: he leaves his feet for LUNGE_TIME seconds at LUNGE_PACE times his speed (tackle.js). */
+export const LUNGE_TIME = 0.28,
+  LUNGE_PACE = 1.6;
 
 /* The defender's two actions, the same for the player's man and the computer's. Times are in seconds; DASH_SPEED multiplies his speed. */
 export const DASH_SPEED = 2.3,

@@ -29,11 +29,13 @@ import { stat } from './stats.js';
 import { updateScramble } from './scramble.js';
 import { sfx } from './sound.js';
 import { G, ball, ptr, userDef, userOff, world } from './state.js';
+import { byHand, fall, impact } from './tackle.js';
 import { updateUserDef } from './userdef.js';
 import { say } from './ui.js';
 
 export function updateLive(dt) {
   G.t += dt;
+  G.dt = dt;
   if (G.clockOn && !G.two) G.clock = Math.max(0, G.clock - dt); // a try for two is not timed
   const uo = userOff(),
     ud = userDef(),
@@ -150,8 +152,7 @@ function qbGoes() {
 function breakTackle(c, d, word = 'broken') {
   d.missOn = c;
   d.missUntil = G.t + MISS_TIME;
-  d.stun = Math.max(d.stun, d.stunT);
-  d.lunge = 0;
+  fall(d);
   stat(c)[ball.rcv ? 'cbt' : 'rbt']++; // after a catch, or on a run
   sfx.whiff();
   pop(c, word);
@@ -164,9 +165,12 @@ function stiffArm(c, d) {
   d.x = clamp(d.x + (dx / l) * STIFF_SHOVE, 0, W);
   d.y += (dy / l) * STIFF_SHOVE;
   c.stiffDir = dx < 0 ? -1 : 1;
+  d.ldx = dx / l; // he goes down the way he was pushed
+  d.ldy = dy / l;
   breakTackle(c, d, 'stiffArm');
 }
 
+const BIG_HIT = 150; // px/s: how hard they have to come together for a big hit
 function checkTackles() {
   const cc = ball.carrier;
   if (cc) {
@@ -175,13 +179,15 @@ function checkTackles() {
       return;
     }
     for (const d of world.defs)
-      if (Math.hypot(d.x - cc.x, d.y - cc.y) < d.tkR * (d.lunge > 0 ? 1.8 : 1)) {
+      if (Math.hypot(d.x - cc.x, d.y - cc.y) < d.tkR * (byHand(d) && d.lunge > 0 ? 1.8 : 1)) {
+        if (!byHand(d) && !(d.lunge > 0)) continue; // it takes a tackle to bring him down
         if (d.block) continue; // tied up with a lineman
         if (d.stun > 0 && !(d.lunge > 0)) continue; // still recovering from a whiff
         if (missed(d, cc, G.t)) continue; // he has only just been run through
         if (d.fooled > 0 && cc === world.qb && !(userDef() && d === world.ctrl)) continue; // he thinks someone else has the ball (your own man tackles whoever you run him into)
-        const faked = cc.evade > 0; // mid juke
-        if (faked && Math.random() < jukeChance(cc, d)) {
+        const faked = cc.evade > 0, // mid juke
+          hit = byHand(d) ? d.lunge > 0 : impact(d, cc) > BIG_HIT;
+        if (faked && byHand(d) && Math.random() < jukeChance(cc, d)) {
           // juked: he misses and stumbles
           d.stun = d.stunT;
           pop(d, 'juked');
@@ -191,7 +197,7 @@ function checkTackles() {
         let armed = false; // he put his arm in this man
         if (cc.stiff > 0 && !cc.stiffUsed && canStiff(cc, d)) {
           armed = cc.stiffUsed = true;
-          if (Math.random() < stiffChance(cc, d)) {
+          if (Math.random() < stiffChance(cc, d, hit)) {
             stiffArm(cc, d);
             continue;
           }
@@ -202,7 +208,7 @@ function checkTackles() {
         }
         if (armed || faked) pop(cc, 'whiff'); // a move tried on him, and he brought him down anyway
         G.tackler = d;
-        const hit = d.lunge > 0;
+        d.hit = hit;
         if (Math.random() < fumbleChance(d, cc, hit)) G.fumble = { by: d, lost: Math.random() < 0.5, hit };
         endPlay('tackle');
         return;

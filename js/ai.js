@@ -267,7 +267,7 @@ function bulletOdds(q, p) {
 
 /* A back who has just been handed the ball lets his blocks develop before he hits the hole. Returns the share of his speed. */
 const WAIT = 0.7, // s
-  WAIT_PACE = 0.4;
+  WAIT_PACE = 0.65;
 function patience(c) {
   if (!c.handoff || G.play.kind !== 'run') return 1;
   if (c.gotAt === undefined) c.gotAt = G.t;
@@ -287,7 +287,7 @@ function aiCarrier(c) {
     near = null,
     nd = 1e9;
   for (const d of world.defs) {
-    if (d.block) continue; // he runs off his blockers: a blocked man cannot tackle him
+    if (d.block || d.down > 0) continue; // he runs off his blockers: a blocked man cannot tackle him
     const dx = c.x - d.x,
       dy = c.y - d.y,
       l = Math.hypot(dx, dy) || 1;

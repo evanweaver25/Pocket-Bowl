@@ -5,12 +5,12 @@ import { G, ball, world } from './state.js';
 /* A block holds for a minimum time, then each second it has a chance to fail. More rushers means more chances for one to win. */
 const HOLD_MIN = 1.2,
   HOLD_MEAN = 3.0,
-  PASS_LONGER = 1.2, // a block on a pass play holds this much longer, to keep sacks in check
+  PASS_LONGER = 1.45, // a block on a pass play holds this much longer, to keep sacks in check
   PASS_HOLD = 1.0; // pass blocks are this much shorter: the center's help makes up for it
 
 /* STR against STR decides who gets moved in a block. 1 is an even match, more favors the blocker: he drives his man back faster on a run and gives up less ground on a pass. */
 export const leverage = (b, d) => clamp(Math.pow(b.str / d.str, 2), 0.4, 2.5);
-export const DRIVE = 13; // px/s a run blocker drives his man back in an even match
+export const DRIVE = 18; // px/s a run blocker drives his man back in an even match
 
 /* Pocket push: a blocked rusher keeps driving the lineman back at PUSH x his own speed (more if he is the stronger man).
    If the lineman is shoved into the QB (COLLAPSE px) the block is broken. */
@@ -118,9 +118,10 @@ function helpOut(center, d, dt) {
 }
 
 /* Can this lineman take him on now? A man who has just shed a block is only the center's to pick up. */
+export const offFeet = d => d.lunge > 0 || d.down > 0; // nobody blocks a man in mid-lunge or on the ground
 const INSIDE = 16; // px either side of the center
 function blockable(o, d) {
-  if (d.block) return false;
+  if (d.block || offFeet(d)) return false;
   if (d.immune <= 0) return true;
   return (
     o === world.oline[CENTER] && !runBlocking() && !d.beatCenter && d.role === 'DL' && Math.abs(d.homeX - o.hx) < INSIDE
@@ -212,7 +213,7 @@ export function updateCatchBlockers(dt) {
     let tgt = null,
       best = 1e9;
     for (const d of world.defs) {
-      if (d.block || d.immune > 0 || d.y > c.y + 24) continue; // already tied up, or left behind the play
+      if (d.block || offFeet(d) || d.immune > 0 || d.y > c.y + 24) continue; // already tied up, or left behind the play
       const dd = Math.hypot(d.x - b.x, d.y - b.y),
         score = dd + 0.6 * Math.hypot(d.x - c.x, d.y - c.y);
       if (dd < CATCH_RANGE && score < best) {
@@ -249,7 +250,7 @@ export function updateRunBlockers(dt) {
     const bx = b.x,
       by = b.y;
     if (keepBlock(b, c ? c.x : world.qb.x, c ? c.y : world.qb.y, 1.2, dt)) continue;
-    const free = world.defs.filter(d => !d.block && !(d.immune > 0) && !(d.y > b.y + 6)), // only men upfield of him
+    const free = world.defs.filter(d => !d.block && !offFeet(d) && !(d.immune > 0) && !(d.y > b.y + 6)), // only men upfield of him
       tgt = nearest(free, b.x, b.y),
       goal = tgt || { x: b.x, y: b.y - 20 }, // nobody to block: keep running upfield
       dx = goal.x - b.x,

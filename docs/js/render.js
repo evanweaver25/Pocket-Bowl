@@ -28,8 +28,10 @@ import { seen } from './camera.js';
 import { drawChains, drawParty, firstDownY, shakeOffset } from './moments.js';
 import { tier } from './overall.js';
 import { aimTarget } from './passing.js';
+import { drawFallen } from './fallen.js';
 import { JUMP_TIME, routePos } from './players.js';
 import { drawPops, drawTypes, fakedOut } from './popups.js';
+import { pose } from './tackle.js';
 import { ROSTER, other } from './roster.js';
 import { G, ball, userDef, userOff, world } from './state.js';
 
@@ -213,6 +215,11 @@ function drawPlayer(p, cy) {
     y = Math.round(p.y - cy);
   if (y < -24 || y > seen() + 24) return;
   const front = (p.team === 'home') === !!p.turned; // the home team is usually seen from behind; a defender who has turned around is not
+  const lying = pose(p);
+  if (lying) {
+    upright(y, () => drawFallen(ctx, p, x, y, G.flip ? { ...lying, dy: -lying.dy } : lying, showsBall(p)));
+    return;
+  }
   const faking = p === world.qb && ball.carrier === p && G.mode === 'live' && pumping();
   upright(y, () => {
     drawBody(p, x, y, { front, hasBall: !faking && showsBall(p) });
@@ -523,7 +530,8 @@ export function draw() {
       drawPlayer(Object.assign(Object.create(null), mc, { x: mc.x - mc.mv.dir * i * 6 }), cy);
     ctx.globalAlpha = 1;
   }
-  for (const p of all) drawPlayer(p, cy);
+  for (const p of all) if (p.down > 0) drawPlayer(p, cy); // men on the ground are under everyone
+  for (const p of all) if (!(p.down > 0)) drawPlayer(p, cy);
   // sparks where a block is holding
   if (G.mode === 'live')
     for (const o of world.oline) {

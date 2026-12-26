@@ -4,9 +4,7 @@ import { $, PPY, TEMPO, el, screenEl } from './constants.js';
 import {
   CARRY_DRAIN,
   JUKE_COST,
-  jukeChance,
   stiffCost,
-  JUKE_PAR,
   STIFF_COOL,
   STIFF_COST,
   STIFF_HIT,
@@ -118,7 +116,7 @@ const RATINGS = [
           Math.round(STIFF_MAX * 100) +
           '%, and ' +
           Math.round(STIFF_HIT * 100) +
-          '% of that against a hit. It costs ' +
+          '% of that against a big hit. It costs ' +
           STIFF_COST +
           ' stamina and shares the recharge of the side step. It does nothing against a man behind you. The gamble: for ' +
           sec(STIFF_COOL, 1) +
@@ -244,14 +242,24 @@ const RATINGS = [
     'TACKLING',
     'Defenders bringing down the ball carrier.',
     [
+      [
+        'Eye for the runner',
+        'A tackler lunges at the spot where he takes the runner to be, and what he sees is a moment old: ' +
+          pair(p => sec(p.tklLag), ' s') +
+          '. Down a straight line that is no matter. A cut or a juke inside that moment sends him past.'
+      ],
       ['Tackle reach', pair(p => yd(p.tkR), ' yd')],
       [
         'Finishing it',
-        "Set against the carrier's STR (see STR) and JUK (see JUK): the more TKL, the fewer tackles broken and jukes that work."
+        "Getting there is not always enough: his TKL is set against the carrier's STR for a broken tackle or a stiff arm (see STR)."
       ],
       [
         'After a whiff',
-        'A juked or missed tackler is down for ' + sec(lo.stunT) + ' s at 40, ' + sec(hi.stunT) + ' s at 90.'
+        'A tackler who misses is on the ground, then slow to get going: ' +
+          sec(lo.stunT) +
+          ' s in all at 40, ' +
+          sec(hi.stunT) +
+          ' s at 90.'
       ]
     ]
   ],
@@ -308,12 +316,9 @@ const RATINGS = [
     'JUKING',
     'Ball carriers using the side step.',
     [
-      ['Beating a man', pair(p => Math.round(jukeChance(p, { tkl: JUKE_PAR }) * 100), '% against TKL ' + JUKE_PAR)],
       [
-        'The tackler',
-        'Each point of TKL above ' +
-          JUKE_PAR +
-          ' takes half a point off the chance, and each point below adds half, between 30% and 85%.'
+        'Beating a man',
+        'There is no roll: the side step has to get him out of the way before the tackler sees it (see TKL). A long one, just as the man leaves his feet, works best. The better he tackles, the later he can still turn after you.'
       ],
       ['Side step size', pair(p => yd(p.jukeD), ' yd')],
       ['Recharge', pair(p => sec(p.jukeCd), ' s')],
@@ -321,7 +326,7 @@ const RATINGS = [
         'Cost',
         'Each juke uses ' +
           JUKE_COST +
-          ' stamina. Forward speed is halved while juking, and a tackler who touches you in that moment whiffs if the juke works. If it fails he makes the tackle: there is no broken tackle roll.'
+          ' stamina. Forward speed is halved while juking, and a man who still gets to you makes the tackle: there is no broken tackle roll.'
       ]
     ]
   ],
