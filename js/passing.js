@@ -4,7 +4,7 @@ import { MEANT } from './coverage.js';
 import { TOUGH, broken, catchChance, reachFor, traffic, twisted } from './catching.js';
 import { LAB } from './lab.js';
 import { KNOWS_WIND, RAIN, drift } from './weather.js';
-import { OB, W, WORLD_H, airTime, clamp, gauss, nearest, peakFor } from './constants.js';
+import { OB, PPY, W, WORLD_H, airTime, clamp, gauss, nearest, peakFor } from './constants.js';
 import { endPlay } from './play-end.js';
 import { movesMode } from './moves.js';
 import { pumping } from './pump.js';
@@ -83,6 +83,12 @@ export function scatter(q, d) {
   const clean = (100 - q.acc) * (0.0525 + d * 0.001225) * (G.sky === 'rain' ? RAIN.stray : 1);
   return hurried(q) && q.trait !== 'ice' ? clean * RUSH_STRAY + HURRY_FLAT : clean;
 }
+
+/* The ring where a throw is aimed: LANDS of every 10 come down inside it, so it grows with everything that makes them stray. */
+const LANDS = 8,
+  RINGS = Math.sqrt(-2 * Math.log(1 - LANDS / 10)), // that share of a two-way bell curve, in spreads
+  SMALLEST = (1.2 / 0.9144 / 2) * PPY; // px: 1.2 m across, less is too hard to see
+export const landingRing = d => Math.max(SMALLEST, scatter(world.qb, d) * RINGS);
 
 export function launch(tx, ty, bullet) {
   const d = Math.hypot(tx - world.qb.x, ty - world.qb.y);

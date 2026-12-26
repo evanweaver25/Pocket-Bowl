@@ -28,7 +28,7 @@ import { K } from './kicking.js';
 import { seen } from './camera.js';
 import { drawChains, drawParty, firstDownY, shakeOffset } from './moments.js';
 import { tier } from './overall.js';
-import { aimTarget } from './passing.js';
+import { aimTarget, landingRing } from './passing.js';
 import { drawFallen } from './fallen.js';
 import { JUMP_TIME, routePos } from './players.js';
 import { drawPops, drawTypes, fakedOut } from './popups.js';
@@ -395,6 +395,35 @@ function drawDownBall(cy) {
   drawGroundBall(cy, b.x, b.y, b.h, b.vz !== 0 || b.h > 0, b.t, b.down);
 }
 
+/* The pixels of a circle r px in radius, around 0, 0. */
+const circles = {};
+function circle(r) {
+  if (circles[r]) return circles[r];
+  const seen = new Set();
+  for (let x = 0; x <= r; x++) {
+    const y = Math.round(Math.sqrt((r + 0.2) ** 2 - x * x)); // the 0.2 keeps single pixels from sticking out
+    if (y < x) break;
+    for (const [a, b] of [
+      [x, y],
+      [y, x]
+    ])
+      for (const p of [`${a},${b}`, `${-a},${b}`, `${a},${-b}`, `${-a},${-b}`]) seen.add(p);
+  }
+  return (circles[r] = [...seen].map(p => p.split(',').map(Number)));
+}
+/* Where the throw will come down, more or less (landingRing in passing.js), with its shadow on the grass. */
+function drawLandingRing(x, y, r, col) {
+  for (const [color, down] of [
+    ['rgba(0,0,0,.5)', 1],
+    [col, 0]
+  ]) {
+    ctx.fillStyle = color;
+    for (const [dx, dy] of circle(r)) ctx.fillRect(x + dx, y + dy + down, 1, 1);
+    ctx.fillRect(x - 1, y + down, 3, 1);
+    ctx.fillRect(x, y - 1 + down, 1, 3);
+  }
+}
+
 function drawAimGuide(cy) {
   if (!(
     userOff() &&
@@ -410,23 +439,12 @@ function drawAimGuide(cy) {
   const d = Math.hypot(a.tx - world.qb.x, a.ty - world.qb.y),
     pk = a.bullet ? 3 : peakFor(d),
     dur = Math.max(0.2, airTime(d, a.bullet));
-  let on = false,
-    ringR = 13,
-    nearest = 1e9;
+  const ringR = landingRing(d);
   const reach = r => (LAB.hands ? reachFor(r, traffic(r, world.defs)) : r.catchR);
   const eligible = world.recv.filter(r => !r.stays),
     ghosts = eligible.map(r => routePos(r, dur));
-  ghosts.forEach((g, i) => {
-    const dd = Math.hypot(g.x - a.tx, g.y - a.ty);
-    if (dd < reach(eligible[i])) on = true;
-    if (dd < nearest) {
-      // the ring shows the reach of the receiver nearest the spot
-      nearest = dd;
-      ringR = reach(eligible[i]);
-    }
-  });
-  if (aimShows < AIM.GREEN) on = false;
-  if (aimShows < AIM.BOX) ringR = 13; // its size would tell who is near
+  // green once somebody can get to the spot
+  const on = aimShows >= AIM.GREEN && ghosts.some((g, i) => Math.hypot(g.x - a.tx, g.y - a.ty) < reach(eligible[i]));
   const col = on ? '#7dff7d' : a.bullet ? '#ff8a3d' : '#ffd23f';
   // where each receiver will be when the ball lands
   ctx.lineWidth = 1;
@@ -444,13 +462,7 @@ function drawAimGuide(cy) {
   }
   if (aimShows < AIM.CIRCLE) return;
   // landing ring and distance
-  ctx.strokeStyle = col;
-  ctx.lineWidth = 1.5;
-  ctx.beginPath();
-  ctx.arc(a.tx, a.ty - cy, ringR, 0, Math.PI * 2);
-  ctx.stroke();
-  ctx.fillStyle = col;
-  ctx.fillRect(Math.round(a.tx) - 1, Math.round(a.ty - cy) - 1, 3, 3);
+  drawLandingRing(Math.round(a.tx), Math.round(a.ty - cy), Math.round(ringR), col);
   ctx.font = '8px ' + FONT;
   ctx.textAlign = 'center';
   ctx.textBaseline = 'middle';

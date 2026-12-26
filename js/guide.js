@@ -193,7 +193,7 @@ const RATINGS = [
       ],
       [
         'Hurried throws',
-        'With a defender within about 2.7 yards of the QB a throw strays half as far again, plus about another 0.3 yards whatever his ACC. HURRIED shows under your QB while you aim.'
+        'With a defender within about 2.7 yards of the QB a throw strays half as far again, plus about another 0.3 yards whatever his ACC. HURRIED shows under your QB while you aim. The ring where you aim shows it all: 8 of 10 throws come down inside, before any wind.'
       ],
       [
         'Your kicks',
