@@ -1,5 +1,5 @@
 /* Throwing: aiming, launching, the ball in flight, catches and break-ups. */
-import { sawCatch } from './jump.js';
+import { sawCatch, sawThrow } from './jump.js';
 import { MEANT } from './coverage.js';
 import { KNOWS_WIND, LAB, RAIN, TOUGH, broken, catchChance, drift, reachFor, traffic, twisted } from './lab.js';
 import { OB, W, WORLD_H, airTime, clamp, gauss, nearest, peakFor } from './constants.js';
@@ -124,6 +124,7 @@ export function launch(tx, ty, bullet) {
   }
   // the receiver nearest the landing spot goes after the ball; a bullet is on him at once, so he is quicker to look for it
   ball.to = best;
+  sawThrow(best);
   if (best) {
     // how the throw fits his run: settled by where it was put, felt if he catches it
     const at = routePos(best, ball.dur),

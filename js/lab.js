@@ -18,7 +18,7 @@ export const LAB = {
 
 const ABOUT = {
   adapt: ['THEY ADAPT', 'LEAN ON ONE KIND OF PLAY AND THEY LINE UP TO STOP IT, LEAVING SOMETHING ELSE OPEN.'],
-  jump: ['THEY JUMP ROUTES', 'KEEP HITTING ONE MAN ON HITCHES AND HIS DEFENDER BREAKS EARLY. SEND HIM DEEP.'],
+  jump: ['THEY JUMP ROUTES', 'KEEP THROWING THE SAME ROUTE AND THEY BREAK FOR IT EARLY. SHOW IT, THEN RUN ANOTHER.'],
   smart: ['SMARTER DEFENSE', 'THE ROBBER JUMPS CROSSERS. MAN COVERAGE AND DEEP SAFETIES SEE A HANDOFF LATER.'],
   hands: ['OPEN MEN CATCH IT', 'SPACE HELPS THE CATCH. GOOD HANDS COUNT MOST IN TRAFFIC.'],
   square: ['ARM TACKLES', 'SQUARE HITS ARE HARD TO BREAK. MAKE HIM REACH AND YOU CAN RUN THROUGH HIS ARMS.'],
@@ -82,15 +82,16 @@ export function initLab() {
 }
 
 /* THEY ADAPT. The defense remembers the last few plays the other side ran. When one kind makes up more than its share, it lines
-   up for it: against the run everybody creeps up, against short passes the corners do, against deep ones everybody backs off.
+   up for it: against the run everybody creeps up, against short passes the corners do, against deep ones everybody backs off,
+   and after a lot of play action they back off too and hardly buy a fake, but are slow to believe a real handoff.
    A coach who adapts a lot (his flex) needs to see less of it. The next different calls talk him out of it again. */
 const MEMORY = 8, // plays
   FADE = 0.85, // how much less each older play counts
   ENOUGH = 4, // plays before he draws any conclusion
-  SHARE = { RUN: 0.7, SHORT: 0.64, DEEP: 0.5 }, // of what he remembers
+  SHARE = { RUN: 0.7, SHORT: 0.64, DEEP: 0.5, FAKE: 0.5 }, // of what he remembers
   SOONER = 0.12,
   FORGET = 0.85; // how much of the last pump fakes they still have in mind a play later
-const KIND = { RUN: 'RUN', QB: 'RUN', SHORT: 'SHORT', DEEP: 'DEEP' };
+const KIND = { RUN: 'RUN', QB: 'RUN', SHORT: 'SHORT', DEEP: 'DEEP', 'P-ACT': 'FAKE' };
 
 export function newGame() {
   G.habits = { home: [], away: [] };
@@ -118,13 +119,18 @@ export function readHabits() {
     sum[kind] = (sum[kind] || 0) + w;
   });
   const less = SOONER * coachOf(other(G.off)).flex;
-  for (const kind in SHARE) if ((sum[kind] || 0) / all >= SHARE[kind] - less) G.key = kind;
+  let most = 0;
+  for (const kind in SHARE) {
+    const over = (sum[kind] || 0) / all / (SHARE[kind] - less);
+    if (over >= 1 && over > most) [G.key, most] = [kind, over];
+  }
   G.keyNew = G.key && G.key !== was;
 }
 export const KEYING = {
   RUN: 'THEY ARE CROWDING THE RUN',
   SHORT: 'THEY ARE SITTING ON SHORT PASSES',
-  DEEP: 'THEY ARE BACKING OFF THE DEEP BALL'
+  DEEP: 'THEY ARE BACKING OFF THE DEEP BALL',
+  FAKE: 'THEY DO NOT BELIEVE THE FAKE'
 };
 
 /* How a defender lines up differently: yards closer to the line (less than 0 is further), the share of his usual cushion he
@@ -133,7 +139,8 @@ export const KEYING = {
 const SHIFT = {
   RUN: { up: { S: 1.5, LB: 0, CB: 1.5 }, cushion: 1, read: 1 },
   SHORT: { up: { S: 1, LB: 0, CB: 3.5 }, cushion: 0.45, read: 0.4 },
-  DEEP: { up: { S: -3, LB: -1, CB: -2.5 }, cushion: 1.4, read: 0.6 }
+  DEEP: { up: { S: -3, LB: -1, CB: -2.5 }, cushion: 1.4, read: 0.6 },
+  FAKE: { up: { S: -3, LB: -1, CB: -2.5 }, cushion: 1.4, read: 0.6 }
 };
 const BOX = 4; // yards off the line
 export function lineUpFor(defs, y0) {
@@ -165,6 +172,7 @@ export function lineUpFor(defs, y0) {
   down.zone = { x: down.x, y: y0 - 7 * PPY, r: 40 };
   down.deep = null;
 }
+export const WARY = 0.1; // the share of the usual chance to buy a fake handoff after seeing a lot of them
 export const BITE = 0.1; // how much likelier a defense crowding the run is to buy a fake handoff
 
 /* OPEN MEN CATCH IT. Whether a ball that reaches a receiver is caught depends on how much room he has, with no line anywhere

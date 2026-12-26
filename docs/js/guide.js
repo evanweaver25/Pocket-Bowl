@@ -361,7 +361,7 @@ const RATINGS = [
       ],
       [
         'Jumping a route (LAB)',
-        'Two or three hitches caught by the same receiver and his defender starts to break for the spot early, most plays but not all. Runs in between do not make him forget; other passes do, and anything else that receiver catches does it faster. Send him deep, or fake the throw and go to somebody else.'
+        'Throw one kind of route two or three times and the men covering it start to break for it early, most plays but not all: mostly on the receiver who keeps getting it, a little on everybody. Runs in between do not make them forget; other passes do, and a catch on a different route does it faster. A man who jumps a route is easily beaten deep. Deep routes and throws to the flat are not jumped.'
       ],
       [
         'Hit him in stride (LAB)',

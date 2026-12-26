@@ -3,7 +3,7 @@ import { jumpSpot } from './jump.js';
 import { DRIVE, HELP_PUSH, PUSH, runBlocking } from './blocking.js';
 import { overall } from './overall.js';
 import { CX, W, clamp } from './constants.js';
-import { BITE, LAB } from './lab.js';
+import { BITE, LAB, WARY } from './lab.js';
 import { G, ball, userDef, world } from './state.js';
 import { startJump, defPace, fakeOdds, fakeHold, FAKE_SPREAD, runRead } from './players.js';
 import { popFooled } from './popups.js';
@@ -43,7 +43,7 @@ function aiActions(d) {
 export function fakeHandoff(back) {
   const fame = overall(back);
   for (const d of world.defs) {
-    if (Math.random() >= fakeOdds(d, fame) + (G.key === 'RUN' ? BITE : 0)) continue;
+    if (Math.random() >= fakeOdds(d, fame) * (G.key === 'FAKE' ? WARY : 1) + (G.key === 'RUN' ? BITE : 0)) continue;
     d.fooled = fakeHold(d) + Math.random() * FAKE_SPREAD;
     d.mark = back;
     popFooled(d);
@@ -66,12 +66,14 @@ const SLOW = {
   c4: { deep: 1 },
   c6: { deep: 0.7 }
 }; // by the call, as shares of the usual read of a quarterback run; Cover 2 and 2 Man are soft enough against a run already
+const EXPECT_FAKE = { all: 1.6 }; // after a lot of play action nobody believes a handoff at first
 export function seeHandoff() {
-  const slow = LAB.smart && SLOW[G.call];
+  const slow = G.key === 'FAKE' ? EXPECT_FAKE : LAB.smart && SLOW[G.call];
   if (!slow || G.key === 'RUN') return;
   G.handed = true;
   for (const d of world.defs) {
-    const share = d.role === 'DL' || d.blitz ? 0 : d.deep ? slow.deep : d.cover && !spy(d) ? slow.cover : 0;
+    const share =
+      d.role === 'DL' || d.blitz ? 0 : (d.deep ? slow.deep : d.cover && !spy(d) ? slow.cover : 0) || slow.all;
     d.readT = (share || 0) * clamp(0.9 - d.awr * 0.0075, 0.15, 0.7);
   }
 }
@@ -193,6 +195,8 @@ export function updateDefense(dt) {
         const at = seen(d, m);
         tx = at.x;
         ty = at.y - d.cushion * (1 - good); // the better he covers, the tighter he closes on a man in his zone
+        const spot = jumpSpot(d, m);
+        if (spot && Math.hypot(spot.x - z.x, spot.y - z.y) < z.r) ({ x: tx, y: ty } = spot);
       } else {
         tx = z.x * 0.85 + world.qb.x * 0.15;
         ty = z.y;

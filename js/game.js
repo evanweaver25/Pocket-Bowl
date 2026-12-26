@@ -349,7 +349,7 @@ function scrimmage() {
       say(ROSTER[side].name + ' CALL TIMEOUT');
   if (userOff()) {
     setupPlay();
-    if (G.watching) say('THEY ARE WATCHING FOR ' + G.watching + "'S HITCH");
+    if (G.watching) say('THEY ARE WATCHING FOR ' + G.watching);
     else if (G.keyNew) say(KEYING[G.key]);
     G.watching = null;
     G.keyNew = false;
