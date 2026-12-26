@@ -8,7 +8,8 @@ import { openHuddle } from './huddle.js';
 import { K, beginKick, startXP } from './kicking.js';
 import { fadeJumps, readJumps, resetJumps } from './jump.js';
 import { fadeRuns, readRuns, resetSpy } from './spy.js';
-import { KEYING, SKY_WORDS, newGame, readHabits, sawPlay } from './lab.js';
+import { KEYING, resetHabits, readHabits, sawPlay } from './adapt.js';
+import { SKY_WORDS, rollSky } from './weather.js';
 import { clearMoments } from './moments.js';
 import { showBanner } from './play-end.js';
 import { PLAYS, formationOf, isKick, kickIdx, playable, tooLong } from './playbook.js';
@@ -36,7 +37,8 @@ export function startGame(only = 'both', mine, theirs, fixture = null) {
   resetStats();
   newRules();
   G.streak = { home: 0, away: 0 }; // passes caught in a row, or below 0 missed in a row (traits.js)
-  newGame();
+  resetHabits();
+  rollSky();
   resetJumps();
   resetSpy();
   G.defPick = null;

@@ -527,7 +527,7 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%} /* iPhones held sidewa
 .fran .pass{grid-template-columns:1fr 1fr;gap:1cqh}
 #title #season.fran .pass button{font-size:1.8cqh}
 #title #season.fran .trow button.link{font-size:2.2cqh;background:none;border:0;padding:1.4cqh 0;color:var(--chalk)}
-.fran .tap{cursor:pointer}.fran .trow.sel{background:#3a3210;color:var(--gold);box-shadow:inset .8cqh 0 0 var(--gold)}
+.fran .tap{cursor:pointer}
 .fran .trow>span:has(.who){text-align:left}
 .rates6{display:grid;grid-template-columns:repeat(8,1fr);text-align:center;font-size:2.2cqh}.fran .rates6 small{font-size:1.5cqh}
 .fran .split.c .beside .trow{font-size:1.95cqh;padding:.8cqh .6cqh}.fran .split.c .beside .trow>span:nth-child(-n+2){text-align:left}

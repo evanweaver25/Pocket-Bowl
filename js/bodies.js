@@ -6,9 +6,18 @@ import { G, ball, world } from './state.js';
 const GIRTH = 7, // px between two men shoulder to shoulder
   SQUEEZE = 5.5, // and between the ball carrier and his own man, whom he slips past sideways: he fits between two linemen
   SLIDE = 0.7, // share of the way he was barred that he makes along the other's side
+  MEN = 40, // more than are ever on the field
   PASSES = 2; // a push can shove a man into the next one
 
-const everyone = () => [...world.offAll, ...world.oline, ...world.defs];
+/* The same list every time: it is asked for twice a frame. */
+const men = [];
+function everyone() {
+  men.length = 0;
+  for (const p of world.offAll) men.push(p);
+  for (const p of world.oline) men.push(p);
+  for (const p of world.defs) men.push(p);
+  return men;
+}
 
 /* Where everybody starts this frame, to tell which way each was going. */
 export function markBodies() {
@@ -40,17 +49,29 @@ function slide(p, nx, ny) {
   p.y += nx * s;
 }
 
+/* Where they all stand, as bare numbers: every pair is looked at twice a frame, and nearly all of them are nowhere near each other. */
+const xs = new Float64Array(MEN),
+  ys = new Float64Array(MEN);
+function note(i) {
+  xs[i] = men[i].x;
+  ys[i] = men[i].y;
+}
+
 export function separate() {
-  const men = everyone(),
-    c = ball.carrier;
-  for (let pass = 0; pass < PASSES; pass++)
-    for (let i = 0; i < men.length; i++)
-      for (let j = i + 1; j < men.length; j++) {
+  everyone();
+  const c = ball.carrier,
+    n = men.length;
+  for (let i = 0; i < n; i++) note(i);
+  let touching = true;
+  for (let pass = 0; pass < PASSES && touching; pass++) {
+    touching = false;
+    for (let i = 0; i < n; i++)
+      for (let j = i + 1; j < n; j++) {
+        const dx = xs[j] - xs[i],
+          dy = ys[j] - ys[i];
+        if (Math.abs(dx) >= GIRTH || Math.abs(dy) >= GIRTH) continue;
         const a = men[i],
-          b = men[j],
-          dx = b.x - a.x,
-          dy = b.y - a.y;
-        if (Math.abs(dx) >= GIRTH || Math.abs(dy) >= GIRTH) continue; // most pairs are nowhere near each other
+          b = men[j];
         if (a.down > 0 || b.down > 0 || a.fell || b.fell) continue; // over a man on the ground they step
         if ((a === c && b.lunge > 0) || (b === c && a.lunge > 0)) continue; // a tackle is meant to get there
         const mine = (a === c || b === c) && a.team === b.team,
@@ -76,5 +97,9 @@ export function separate() {
         b.x = clamp(b.x + nx * kb, 0, W);
         b.y += ny * kb;
         a.bumped = b.bumped = G.t;
+        note(i);
+        note(j);
+        touching = true;
       }
+  }
 }

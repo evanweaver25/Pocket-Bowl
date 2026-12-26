@@ -1,5 +1,5 @@
 /* Building a player from his ratings, and the basic movement every player shares (steering, following a route). */
-import { KNOWS_WIND, RAIN, SNOW, drift } from './lab.js';
+import { KNOWS_WIND, RAIN, SNOW, drift } from './weather.js';
 import { G } from './state.js';
 import { archetype, habits } from './archetypes.js';
 import { PPY, W, WORLD_H, airTime, clamp, gauss } from './constants.js';
@@ -144,7 +144,7 @@ export const breakTackleChance = (c, d) => clamp(0.15 + (c.might - d.tkl) * 0.00
 export const MISS_TIME = 0.9;
 /* The chance a juke beats a man who gets to him in the middle of it. Each man gets one go; if the juke fails he makes the tackle.
    The runner's JUK sets it, and each point of the tackler's TKL above or below JUKE_PAR takes away or adds half a point. */
-export const JUKE_PAR = 70;
+const JUKE_PAR = 70;
 export const jukeChance = (c, d) => clamp(0.2 + c.juk * 0.006 + (JUKE_PAR - d.tkl) * 0.005, 0.3, 0.85);
 /* Stiff arm: the carrier's strength against the tackler's TKL again, at far better odds than a tackle broken by itself,
    but only against a man level with him or ahead, and worse against a hit. It costs STIFF_COST.

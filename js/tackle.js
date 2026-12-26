@@ -22,35 +22,51 @@ export function watchRunner() {
   while (run.path[0].t < G.t - MEMORY) run.path.shift();
 }
 
-/* Where he takes the runner to be `ahead` seconds from now, from what he saw tklLag seconds ago. */
-export function spotted(d, c, ahead = 0) {
+/* What he makes of the runner, from what he saw tklLag seconds ago: where he was, how fast he was going, and how long ago that is.
+   Read again by every man on every frame, so one is kept for all of them. */
+const eye = { x: 0, y: 0, vx: 0, vy: 0, ago: 0 };
+function look(d, c) {
   const path = run.path;
-  if (c !== run.who || path.length < 2) return { x: c.x, y: c.y };
+  eye.vx = eye.vy = eye.ago = 0;
+  if (c !== run.who || path.length < 2) {
+    eye.x = c.x;
+    eye.y = c.y;
+    return;
+  }
   const then = G.t - d.tklLag;
   let i = path.length - 1;
   while (i > 0 && path[i].t > then) i--;
   let j = i;
   while (j > 0 && path[i].t - path[j].t < STRIDE) j--;
-  if (j === i) return { x: path[i].x, y: path[i].y }; // the runner has only just got the ball
   const a = path[j],
-    b = path[i],
-    dt = b.t - a.t;
-  let vx = (b.x - a.x) / dt,
-    vy = (b.y - a.y) / dt;
-  const v = Math.hypot(vx, vy);
+    b = path[i];
+  eye.x = b.x;
+  eye.y = b.y;
+  if (j === i) return; // the runner has only just got the ball
+  const dt = b.t - a.t;
+  eye.vx = (b.x - a.x) / dt;
+  eye.vy = (b.y - a.y) / dt;
+  eye.ago = G.t - b.t;
+  const v = Math.hypot(eye.vx, eye.vy);
   if (v > c.speed) {
     // nobody expects a side step to go on
-    vx *= c.speed / v;
-    vy *= c.speed / v;
+    eye.vx *= c.speed / v;
+    eye.vy *= c.speed / v;
   }
-  const t = G.t - b.t + ahead;
-  return { x: clamp(b.x + vx * t, 0, W), y: b.y + vy * t };
+}
+/* Where that puts the runner `ahead` seconds from now. */
+const eyeX = ahead => clamp(eye.x + eye.vx * (eye.ago + ahead), 0, W);
+const eyeY = ahead => eye.y + eye.vy * (eye.ago + ahead);
+export function spotted(d, c, ahead = 0) {
+  look(d, c);
+  return { x: eyeX(ahead), y: eyeY(ahead) };
 }
 
 /* Is there a blocker between them? Then he has to get around him first. */
 const SHOULDERS = 6; // px either side of his way that must be free
-function clearTo(d, c, dx, dy, l) {
-  for (const o of [...world.oline, ...world.offAll]) {
+const clearTo = (d, c, dx, dy, l) => clearOf(world.oline, d, c, dx, dy, l) && clearOf(world.offAll, d, c, dx, dy, l);
+function clearOf(men, d, c, dx, dy, l) {
+  for (const o of men) {
     if (o === c) continue;
     const ox = o.x - d.x,
       oy = o.y - d.y,
@@ -64,10 +80,10 @@ const SOONEST = 0.05;
 export function tryTackle(d, c, eager) {
   const pace = d.speed * LUNGE_PACE * tired(d),
     longest = LUNGE_TIME * clamp(0.2 + eager, 0.25, 1);
+  look(d, c);
   for (let t = SOONEST; t <= longest; t += SOONEST) {
-    const at = spotted(d, c, t),
-      dx = at.x - d.x,
-      dy = at.y - d.y,
+    const dx = eyeX(t) - d.x,
+      dy = eyeY(t) - d.y,
       l = Math.hypot(dx, dy);
     if (l > pace * t + d.tkR * 0.6) continue;
     if (!clearTo(d, c, dx, dy, l)) return;
@@ -127,7 +143,7 @@ export function impact(d, c) {
   return ((d.ldx * s - (c.vx || 0)) * dx + (d.ldy * s - (c.vy || 0)) * dy) / l;
 }
 
-/* How far from the runner's middle his way goes past him, as a share of his reach (breakBy in lab.js). */
+/* How far from the runner's middle his way goes past him, as a share of his reach (breakBy). */
 export function offCenter(d, c) {
   const s = d.speed * LUNGE_PACE * tired(d),
     wx = d.ldx * s - (c.vx || 0),
@@ -221,3 +237,10 @@ export function pose(p) {
   if (p.down > 0) return { k: Math.min(1, p.down / RISE), dx: p.ldx || 0, dy: p.ldy || 0, arms: p.down > RISE };
   return null;
 }
+
+/* ARM TACKLES. `off` is how far from the runner's middle the tackler's way passes, as a share of his reach: 0 is chest to
+   chest, 1 is fingertips. It scales the usual chance to break the tackle, STR against TKL. */
+export const SQUARE = 0.3,
+  ARMS = 1.9;
+export const breakBy = off => SQUARE + (ARMS - SQUARE) * Math.min(1, off);
+export const SOLID = 0.6; // a big hit has to land nearer the middle than this

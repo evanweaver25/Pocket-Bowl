@@ -1,6 +1,6 @@
 /* Pump fakes (a LAB switch). The quarterback fakes left, right or straight ahead: computer defenders on that side may bite, and
    run at the spot he faked to until they catch on. He cannot throw while the fake lasts, and each one makes the next less likely to be
-   bought: much at once, wearing off over the next few plays (lab.js). */
+   bought: much at once, wearing off over the next few plays (adapt.js). */
 import { LAB } from './lab.js';
 import { PPY, W, clamp } from './constants.js';
 import { pop } from './popups.js';

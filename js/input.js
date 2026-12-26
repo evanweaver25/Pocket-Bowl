@@ -1,27 +1,17 @@
-/* Keyboard, mouse and touch input: the move stick, the throw stick and key shortcuts. */
+/* Mouse and touch input: the move stick, the throw stick and taps. The keys are in keyboard.js. */
 import { canHot, closeHot, openHot, picking } from './hot.js';
 import { pump } from './pump.js';
 import { $, DEAD_SKIP, H, aimEl, moveEl, nearest, screenEl } from './constants.js';
+import { initKeyboard } from './keyboard.js';
 import { sfx, unlockAudio } from './sound.js';
-import { closeMenu, menuOpen, openMenu } from './menu.js';
-import { goForTwo, kickTry, nextPlay, resumeGame, snap } from './game.js';
-import { breakDefense, openDefCall } from './defcall-ui.js';
-import { coachPlay, pickPlay, samePlay } from './huddle.js';
-import { simDefense } from './simdrive.js';
-import { IDS, chooseTeams, pickTeam, teamsBack } from './teams-ui.js';
-import { seasonBack } from './season-ui.js';
-import { toggleGuide } from './guide.js';
-import { toggleStats } from './stats.js';
+import { nextPlay, snap } from './game.js';
 import { kickTap } from './kicking.js';
 import { MOMENT_TAP, clearMoments } from './moments.js';
-import { closeReport } from './report.js';
 import { isKick } from './playbook.js';
-import { doDive, doSidestep, doStiffArm, movesMode } from './moves.js';
-import { autoThrow, releaseAim } from './passing.js';
-import { openRoster, rosterBack } from './roster-ui.js';
+import { releaseAim } from './passing.js';
 import { G, keys, ptr, userDef, userOff, world } from './state.js';
-import { defAction, defJump, switchDef } from './userdef.js';
-import { callPicked, callTimeout, closeCall, openCall, pickNth, settled, showTitle, stepTab } from './ui.js';
+import { defJump } from './userdef.js';
+import { settled } from './ui.js';
 import { at, onField, span, strip } from './view.js';
 
 export function getInput() {
@@ -47,21 +37,6 @@ export function getInput() {
   if (G.flip) y = -y; // the picture is mirrored while the player's team is on defense
   return { x, y, active: x !== 0 || y !== 0 };
 }
-
-/* The number on a digit key, on either part of the keyboard; 0 for any other key. */
-const digit = e => +(/^(?:Digit|Numpad)(\d)$/.exec(e.code) || [])[1] || 0;
-const isGo = e => e.code === 'Enter' || e.code === 'Space';
-
-const KEYMAP = {
-  ArrowLeft: 'left',
-  KeyA: 'left',
-  ArrowRight: 'right',
-  KeyD: 'right',
-  ArrowUp: 'up',
-  KeyW: 'up',
-  ArrowDown: 'down',
-  KeyS: 'down'
-};
 
 /* Before the snap on defense: tap one of your players to control him for the play. */
 function fieldSpot(e) {
@@ -158,164 +133,14 @@ function endPointer(e) {
   syncStickClasses();
 }
 
-/* Title screen keys: 1 (or Enter or Space when no control is focused) plays, T opens the test scenarios; there 1-5 pick one and Esc goes back.
-   Arrows, Tab, Enter and Space otherwise belong to the yard dropdown and the buttons. */
-const TEST_MODES = ['off', 'def', 'punt', 'fg', 'kickoff'];
-function titleKey(e) {
-  if (e.repeat || e.target.tagName === 'SELECT') return;
-  if ($('title').dataset.view === 'season') {
-    if (e.code === 'Escape') seasonBack();
-    return;
-  }
-  if ($('title').dataset.view === 'teams') {
-    if (e.code === 'Escape') teamsBack();
-    else pickTeam(IDS[digit(e) - 1]);
-    return;
-  }
-  if ($('title').dataset.view === 'labs') {
-    if (e.code === 'Escape') showTitle('home');
-    return;
-  }
-  let mode = null;
-  if ($('title').dataset.view === 'tests') {
-    if (e.code === 'Escape') showTitle('home');
-    mode = TEST_MODES[digit(e) - 1];
-  } else {
-    if (e.code === 'KeyT') showTitle('tests');
-    if (e.code === 'KeyR') openRoster();
-    const go = isGo(e) && e.target === document.body;
-    if (G.resume && (go || e.code === 'Escape')) {
-      e.preventDefault();
-      resumeGame();
-      return;
-    }
-    if (go || digit(e) === 1) mode = 'both';
-  }
-  if (!mode) return;
-  e.preventDefault();
-  chooseTeams(mode);
-}
-
 /* After a play: on to the next one, or, before the field has held long enough, just the end of any celebration. */
-function skipDead() {
+export function skipDead() {
   if (G.deadT > DEAD_SKIP) nextPlay();
   else if (G.deadT > MOMENT_TAP) clearMoments();
 }
 
 export function initInput() {
-  addEventListener('keydown', e => {
-    if (e.metaKey || e.ctrlKey || e.altKey || G.sim) return;
-    if (screenEl.classList.contains('roster')) {
-      if (e.code === 'Escape') rosterBack(); // otherwise the keys belong to the list and buttons
-      return;
-    }
-    if (screenEl.classList.contains('guide') || screenEl.classList.contains('stats')) {
-      if (e.code === 'Escape') {
-        toggleGuide(false);
-        toggleStats(false);
-      }
-      return;
-    }
-    if (menuOpen()) {
-      if (e.code === 'Escape' || e.code === 'KeyM') closeMenu(); // otherwise the keys belong to its buttons and slider
-      return;
-    }
-    if (e.code === 'KeyM' && ['pre', 'huddle', 'call', 'dcall'].includes(G.mode)) {
-      openMenu();
-      return;
-    }
-    if (G.mode === 'title') {
-      titleKey(e);
-      return;
-    }
-    if (G.mode === 'half' || G.mode === 'final') {
-      if (!e.repeat && (isGo(e) || e.code === 'Escape')) {
-        e.preventDefault();
-        closeReport();
-      }
-      return;
-    }
-    if (KEYMAP[e.code]) {
-      keys[KEYMAP[e.code]] = true;
-      e.preventDefault();
-    }
-    if (e.repeat || e.code === 'Tab') return;
-    unlockAudio();
-    if (G.mode === 'huddle') {
-      e.preventDefault();
-      if (e.code === 'KeyT') callTimeout();
-      else if (digit(e) === 1 || isGo(e)) coachPlay();
-      else if (digit(e) === 2 || e.code === 'KeyC') pickPlay();
-      else if (digit(e) === 3) {
-        samePlay();
-        simDefense(); // each only answers where its button shows
-      }
-      return;
-    }
-    if (G.mode === 'dcall') {
-      if (e.code === 'KeyT') callTimeout();
-      else if (isGo(e) || e.code === 'Escape') {
-        e.preventDefault();
-        breakDefense();
-      }
-      return;
-    }
-    if (G.mode === 'pat') {
-      e.preventDefault();
-      if (digit(e) === 1 || isGo(e)) kickTry();
-      else if (digit(e) === 2) goForTwo();
-      return;
-    }
-    if (G.mode === 'call') {
-      if (e.code === 'KeyT') callTimeout();
-      if (digit(e)) pickNth(digit(e) - 1);
-      else if (isGo(e)) {
-        e.preventDefault();
-        callPicked();
-      } else if (e.code === 'ArrowLeft' || e.code === 'KeyA') stepTab(-1);
-      else if (e.code === 'ArrowRight' || e.code === 'KeyD') stepTab(1);
-      else if (e.code === 'Escape') closeCall();
-      return;
-    }
-    if (G.mode === 'pre' && userDef() && (e.code === 'KeyQ' || e.code === 'KeyE')) {
-      switchDef(e.code === 'KeyE' ? 1 : -1);
-      return;
-    }
-    if (G.mode === 'pre' && (e.code === 'KeyC' || e.code === 'Escape')) {
-      // same rule as the CHANGE button: not on extra points or kickoffs
-      if (!$('chg').hidden) {
-        if (userDef()) openDefCall();
-        else openCall();
-      }
-      return;
-    }
-    if (isGo(e)) {
-      e.preventDefault();
-      if (G.mode === 'pre') snap();
-      else if (G.mode === 'kick') kickTap();
-      else if (G.mode === 'dead') skipDead();
-      return;
-    }
-    if (G.mode === 'live' && userDef()) {
-      if (e.code === 'KeyF') defAction();
-      else if (e.code === 'KeyG') defJump();
-      return;
-    }
-    if (G.mode === 'live' && movesMode()) {
-      if (e.code === 'KeyQ') doSidestep(-1);
-      else if (e.code === 'KeyE') doSidestep(1);
-      else if (e.code === 'KeyF') doDive();
-      else if (e.code === 'KeyG') doStiffArm();
-    }
-    if (digit(e) && userOff()) autoThrow(world.recv[digit(e) - 1], e.shiftKey);
-  });
-  addEventListener('keyup', e => {
-    if (KEYMAP[e.code]) keys[KEYMAP[e.code]] = false;
-  });
-  addEventListener('blur', () => {
-    for (const k in keys) keys[k] = false;
-  });
-
+  initKeyboard();
   screenEl.addEventListener('pointerdown', e => {
     if (G.sim || e.target.closest('[data-ui]')) return;
     unlockAudio();

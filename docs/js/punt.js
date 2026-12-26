@@ -349,8 +349,8 @@ export function updateReturnBlocks(dt) {
     b.anim += Math.hypot(b.x - bx, b.y - by) * 0.18;
   }
 }
+const free = d => d && !d.block && !offFeet(d) && !(d.immune > 0);
 function returnTarget(b, c) {
-  const free = d => d && !d.block && !offFeet(d) && !(d.immune > 0);
   if (b.job === 'jam' && free(b.mark) && !(c && b.mark.y > c.y + 24)) return b.mark;
   let tgt = null,
     best = 1e9;

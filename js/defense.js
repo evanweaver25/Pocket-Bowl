@@ -3,7 +3,8 @@ import { jumpSpot } from './jump.js';
 import { DRIVE, HELP_PUSH, PUSH, runBlocking } from './blocking.js';
 import { overall } from './overall.js';
 import { CX, W, clamp } from './constants.js';
-import { BITE, LAB, WARY } from './lab.js';
+import { BITE, WARY } from './adapt.js';
+import { LAB } from './lab.js';
 import { G, ball, userDef, world } from './state.js';
 import { startJump, defPace, fakeOdds, fakeHold, FAKE_SPREAD, runRead } from './players.js';
 import { popFooled } from './popups.js';
@@ -105,35 +106,131 @@ const ROB = 200,
   ROB_REACH = 30; // px further out that he will go and meet one
 const crossing = r => Math.abs(r.vx || 0) > r.speed * 0.6 && (r.x - CX) * r.vx < 15 * r.speed;
 
+/* Where a man is headed this frame: each job below says where, and updateDefense takes him there. One spot is enough for all of them. */
+const spot = { x: 0, y: 0 };
+function head(x, y) {
+  spot.x = x;
+  spot.y = y;
+}
+const headTo = at => head(at.x, at.y);
+
+/* A deep man stays on top of the deepest receiver in his part of the field. */
+function stayDeep(d) {
+  const z = d.deep;
+  let far = null;
+  for (const r of world.recv) if (r.x >= z.lo && r.x < z.hi && (!far || r.y < far.y)) far = r;
+  const jump = d.role === 'CB' && jumpSpot(d, far);
+  if (jump) return headTo(jump);
+  if (!far) return head(z.x, z.y);
+  const at = seen(d, far);
+  head(z.x * 0.4 + at.x * 0.6, Math.min(z.y, at.y - 14));
+}
+
+/* Zone: pick up whoever enters it, otherwise hold the spot. The better he covers, the more he comes down to a man crossing in
+   front of his zone, and the tighter he closes on one inside it. */
+function playZone(d) {
+  const z = d.zone,
+    good = clamp((d.cov - 55) / 35, 0, 1);
+  let m = null,
+    md = 1e9;
+  for (const r of world.recv) {
+    if (r.stays) continue;
+    const robs = d.rob && crossing(r), // the robber wants whoever is cutting across the middle, before the nearest man
+      drop = r.y > z.y ? 1 - 0.75 * good : 1;
+    if (Math.hypot(r.x - z.x, (r.y - z.y) * drop) >= z.r + (robs ? ROB_REACH : 0)) continue;
+    const dd = Math.hypot(r.x - d.x, r.y - d.y) - (robs ? ROB : 0);
+    if (dd < md) {
+      md = dd;
+      m = r;
+    }
+  }
+  if (!m) return head(z.x * 0.85 + world.qb.x * 0.15, z.y);
+  const jump = jumpSpot(d, m);
+  if (jump && Math.hypot(jump.x - z.x, jump.y - z.y) < z.r) return headTo(jump);
+  const at = seen(d, m);
+  head(at.x, at.y - d.cushion * (1 - good));
+}
+
+/* Man coverage. The man on the back stays tight on him, not a cushion upfield. */
+function playMan(d) {
+  const jump = jumpSpot(d, d.cover);
+  if (jump) return headTo(jump);
+  const at = seen(d, d.cover);
+  head(at.x, at.y - (spy(d) ? 2 : d.cushion));
+}
+
+/* Until he reads the ball or the run, everybody keeps his assignment. */
+function assignment(d, qbHasIt, runLook) {
+  if (d.lane && !d.block && !G.committed && (d.y < d.lane.y - 1 || (d.lane.seal && runLook)))
+    headTo(d.lane); // a goal line rusher gets through his own gap first; the ends of an EDGE CRASH stay outside until they see who has it
+  else if (d.role === 'DL' || d.blitz) headTo(G.committed && qbHasIt ? G.leftAt : world.qb);
+  else if (spying(d)) headTo(spySpot(world.qb));
+  else if (d.deep && !(runLook && d.role === 'CB')) stayDeep(d);
+  else if (runLook && G.key === 'RUN' && d.role !== 'CB' && !G.handed) {
+    // he has been waiting for this one: he is on his way before the back has the ball
+    const back = world.recv.find(r => r.handoff) || world.qb;
+    head(back.x, Math.min(back.y, G.losY - 6));
+  } else if (runLook)
+    head(d.homeX, d.homeY); // on a run look, backers hold until the handoff
+  else if (d.zone) playZone(d);
+  else playMan(d);
+}
+
+/* After whoever has it: he runs at the man he sees, a moment behind the one who is there. */
+function chase(d, c) {
+  headTo(spotted(d, c));
+  spot.x += cutOff(d, c, Math.hypot(spot.x - d.x, spot.y - d.y));
+  if (G.play.kind !== 'ret') return;
+  // coverage men take a pursuit angle instead of chasing from behind
+  const t = Math.min(1.3, Math.hypot(spot.x - d.x, spot.y - d.y) / d.speed);
+  spot.x += (c.vx || 0) * t * 0.9;
+  spot.y += (c.vy || 0) * t * 0.9;
+}
+
+function moveToSpot(d, dt) {
+  const dx = spot.x - d.x,
+    dy = spot.y - d.y,
+    l = Math.hypot(dx, dy);
+  if (l <= 0.01) return;
+  let s;
+  if (!d.block) s = Math.min(l, d.speed * defPace(d) * (d.stun > 0 ? 0.35 : 1) * dt);
+  // locked up with a lineman: stalled on a pass, driven back on a run
+  else if (runBlocking()) s = -DRIVE * d.leverage * dt;
+  else
+    s = Math.min(
+      l,
+      d.speed * defPace(d) * clamp((PUSH * d.pushMul) / d.leverage, 0.05, 0.9) * (d.helper ? HELP_PUSH : 1) * dt
+    );
+  d.x += (dx / l) * s;
+  d.y += (dy / l) * s;
+}
+
+/* What wears off with time. */
+function tickMan(d, dt) {
+  if (d.fooled > 0) {
+    d.fooled -= dt;
+    // he also finds out when he reads a throw, sees it caught, or sees the quarterback cross the line
+    const hidden = ball.carrier === world.qb ? !world.qb.crossed : ball.flying && d.ballT > 0;
+    if (!hidden) d.fooled = 0;
+  }
+  d.delay -= dt;
+  if (d.stun > 0) d.stun -= dt;
+}
+
 export function updateDefense(dt) {
   if (ball.carrier === world.qb || ball.flying) track();
   watchRunner();
   tickDefActions(dt);
-  // man or zone coverage until the ball is thrown or the QB takes off, then everybody runs at the ball
-  const chase = ball.carrier || (ball.flying || ball.loose ? ball : null);
   const qbHasIt = ball.carrier === world.qb && !ball.flying && G.play.kind !== 'ret',
-    runLook = G.play.kind === 'run' && G.play.qbRun !== 'draw'; // a draw looks like a pass until he goes
-  const ud = userDef();
+    runLook = G.play.kind === 'run' && G.play.qbRun !== 'draw', // a draw looks like a pass until he goes
+    yours = userDef() ? world.ctrl : null; // the player moves this one
   for (const d of world.defs) {
-    if (d.fooled > 0) {
-      d.fooled -= dt;
-      // he also finds out when he reads a throw, sees it caught, or sees the quarterback cross the line
-      const hidden = ball.carrier === world.qb ? !world.qb.crossed : ball.flying && d.ballT > 0;
-      if (!hidden) d.fooled = 0;
-    }
-    if (ud && d === world.ctrl) {
-      // the player moves this one
-      d.delay -= dt;
-      if (d.stun > 0) d.stun -= dt;
-      continue;
-    }
+    tickMan(d, dt);
+    if (d === yours) continue;
     d.px = d.x;
     d.py = d.y;
-    d.delay -= dt;
-    if (d.stun > 0) d.stun -= dt;
     if (ball.flying && d.ballT > 0) d.ballT -= dt;
     if ((G.committed || G.handed) && d.readT > 0) d.readT -= dt;
-    const cp = (qbHasIt && !(G.committed && d.readT <= 0)) || (G.handed && d.readT > 0) || (ball.flying && d.ballT > 0); // until he reads the ball or the run he keeps his assignment
     if (d.down > 0) {
       d.down -= dt;
       continue;
@@ -143,109 +240,18 @@ export function updateDefense(dt) {
       flyAtHim(d, dt);
       continue;
     }
-    const unseen = G.committed && qbHasIt && d.readT > 0; // he has not noticed the quarterback run
+    const unseen = G.committed && qbHasIt && d.readT > 0, // he has not noticed the quarterback run
+      assigned =
+        (qbHasIt && !(G.committed && d.readT <= 0)) || (G.handed && d.readT > 0) || (ball.flying && d.ballT > 0);
     if (!d.block && !unseen && !(d.act > 0) && !(d.stun > 0)) aiActions(d);
-    let tx, ty;
-    if (d.fooled > 0) {
-      tx = d.mark.x;
-      ty = d.mark.y;
-    } else if (cp && d.lane && !d.block && !G.committed && (d.y < d.lane.y - 1 || (d.lane.seal && runLook))) {
-      // a goal line rusher gets through his own gap first; the ends of an EDGE CRASH stay outside until they see who has it
-      tx = d.lane.x;
-      ty = d.lane.y;
-    } else if (cp && (d.role === 'DL' || d.blitz)) {
-      const at = G.committed && qbHasIt ? G.leftAt : world.qb;
-      tx = at.x;
-      ty = at.y;
-    } else if (spying(d)) ({ x: tx, y: ty } = spySpot(world.qb));
-    else if (cp && d.deep && !(runLook && d.role === 'CB')) {
-      // he stays on top of the deepest man in his part of the field
-      const z = d.deep;
-      let far = null;
-      for (const r of world.recv) if (r.x >= z.lo && r.x < z.hi && (!far || r.y < far.y)) far = r;
-      const at = far && seen(d, far);
-      tx = at ? z.x * 0.4 + at.x * 0.6 : z.x;
-      ty = at ? Math.min(z.y, at.y - 14) : z.y;
-      const spot = d.role === 'CB' && jumpSpot(d, far);
-      if (spot) ({ x: tx, y: ty } = spot);
-    } else if (cp && runLook && G.key === 'RUN' && d.role !== 'CB' && !G.handed) {
-      // he has been waiting for this one: he is on his way before the back has the ball
-      const back = world.recv.find(r => r.handoff) || world.qb;
-      tx = back.x;
-      ty = Math.min(back.y, G.losY - 6);
-    } else if (cp && runLook) {
-      // on a run look, backers hold until the handoff
-      tx = d.homeX;
-      ty = d.homeY;
-    } else if (cp && d.zone) {
-      // zone: pick up whoever enters the zone, otherwise hold the spot
-      const z = d.zone,
-        good = clamp((d.cov - 55) / 35, 0, 1), // the better he covers, the more he comes down to a man crossing in front of his zone, and the closer he stays
-        drop = y => (y > z.y ? 1 - 0.75 * good : 1);
-      let m = null,
-        md = 1e9;
-      for (const r of world.recv)
-        if (!r.stays && Math.hypot(r.x - z.x, (r.y - z.y) * drop(r.y)) < z.r + (d.rob && crossing(r) ? ROB_REACH : 0)) {
-          // the robber wants whoever is cutting across the middle, before the nearest man
-          const dd = Math.hypot(r.x - d.x, r.y - d.y) - (d.rob && crossing(r) ? ROB : 0);
-          if (dd < md) {
-            md = dd;
-            m = r;
-          }
-        }
-      if (m) {
-        const at = seen(d, m);
-        tx = at.x;
-        ty = at.y - d.cushion * (1 - good); // the better he covers, the tighter he closes on a man in his zone
-        const spot = jumpSpot(d, m);
-        if (spot && Math.hypot(spot.x - z.x, spot.y - z.y) < z.r) ({ x: tx, y: ty } = spot);
-      } else {
-        tx = z.x * 0.85 + world.qb.x * 0.15;
-        ty = z.y;
-      }
-    } else if (cp) {
-      // the man on the back stays tight on him, not a cushion upfield
-      const at = seen(d, d.cover);
-      tx = at.x;
-      ty = at.y - (spy(d) ? 2 : d.cushion);
-      const spot = jumpSpot(d, d.cover);
-      if (spot) ({ x: tx, y: ty } = spot);
-    } else if (ball.flying) {
-      // break for the landing spot
-      tx = ball.tx;
-      ty = ball.ty;
-    } else if (chase) {
-      const at = ball.carrier ? spotted(d, chase) : chase; // he runs at the man he sees, a moment behind the one who is there
-      tx = at.x;
-      ty = at.y;
-      tx += cutOff(d, chase, Math.hypot(tx - d.x, ty - d.y));
-      if (G.play.kind === 'ret' && ball.carrier) {
-        // coverage men take a pursuit angle instead of chasing from behind
-        const t = Math.min(1.3, Math.hypot(tx - d.x, ty - d.y) / d.speed);
-        tx += (chase.vx || 0) * t * 0.9;
-        ty += (chase.vy || 0) * t * 0.9;
-      }
-    } else continue;
-    const dx = tx - d.x,
-      dy = ty - d.y,
-      l = Math.hypot(dx, dy);
-    if (l > 0.01) {
-      if (d.block) {
-        // locked up with a lineman: stalled on a pass, driven back on a run
-        const s = runBlocking()
-          ? -DRIVE * d.leverage * dt
-          : Math.min(
-              l,
-              d.speed * defPace(d) * clamp((PUSH * d.pushMul) / d.leverage, 0.05, 0.9) * (d.helper ? HELP_PUSH : 1) * dt
-            );
-        d.x += (dx / l) * s;
-        d.y += (dy / l) * s;
-      } else {
-        const s = Math.min(l, d.speed * defPace(d) * (d.stun > 0 ? 0.35 : 1) * dt);
-        d.x += (dx / l) * s;
-        d.y += (dy / l) * s;
-      }
-    }
+    if (d.fooled > 0) headTo(d.mark);
+    else if (assigned) assignment(d, qbHasIt, runLook);
+    else if (ball.flying)
+      head(ball.tx, ball.ty); // break for the landing spot
+    else if (ball.carrier) chase(d, ball.carrier);
+    else if (ball.loose) headTo(ball);
+    else continue;
+    moveToSpot(d, dt);
   }
   for (const d of world.defs) {
     d.anim += Math.hypot(d.x - d.px, d.y - d.py) * 0.18;

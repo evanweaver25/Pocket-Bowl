@@ -1,5 +1,6 @@
 /* Drawing the field, players, ball and aim guide each frame. */
-import { AIM, LAB, aimShows, reachFor, traffic } from './lab.js';
+import { reachFor, traffic } from './catching.js';
+import { AIM, LAB, aimShows } from './lab.js';
 import { drawSky } from './sky.js';
 import { drawBadge } from './badges.js';
 import { drawDefArt, drawFieldRoutes } from './art.js';

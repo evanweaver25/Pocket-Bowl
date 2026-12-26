@@ -32,7 +32,7 @@ const CATCH_RANGE = 110; // how far a receiver will go for a block after a catch
 /* How long he can expect to hold him, 1 being an even match: BLK against PRS on a pass. On a run STR counts as much on both sides. */
 const grip = (b, d, run) => clamp(run ? (b.blk + b.str) / ((d.prs || 60) + d.str) : b.blk / (d.prs || 60), 0.5, 2);
 
-/* A line that expects the run plays it first (lab.js): blocks on a run last this share as long, and it gets after a passer later. */
+/* A line that expects the run plays it first (adapt.js): blocks on a run last this share as long, and it gets after a passer later. */
 const SOLD_OUT = { run: 0.5, pass: 1.25 };
 
 /* A blocker locks onto a defender. The hold lasts a minimum time plus a random tail, longer the better he blocks compared with the rusher; `scale` shortens blocks made in space. */

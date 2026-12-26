@@ -44,7 +44,10 @@ The defensive alignment shown under your score, and the test scenarios behind th
 | `js/playbook.js` | Offensive plays, and running them the other way round |
 | `js/calls.js` | The defensive playbook: four packages of four calls, who covers whom, and where all eleven line up |
 | `js/view.js` | The screen's shape, the field's window, the thumbs' sides, and turning everything when the phone is held upright |
-| `js/lab.js`, `js/sky.js` | The LAB switches and what each feature needs, with the weather picker; drawing the weather |
+| `js/lab.js` | The LAB switches |
+| `js/adapt.js` | THEY ADAPT: what kind of play they expect and how they line up for it |
+| `js/catching.js` | The chance of a catch, and what a badly placed ball does to a receiver's stride |
+| `js/weather.js`, `js/sky.js` | The weather, its picker and its effects; drawing it |
 | `js/scout.js` | The OPP ART and TYPES switches in the menu: show the other team's play art (your own is always drawn), and the player types |
 | `js/zoom.js` | The player's own zoom setting, the - and + in the menu |
 | `js/speed.js` | The player's own game speed, the slider in the menu |
@@ -90,7 +93,7 @@ The defensive alignment shown under your score, and the test scenarios behind th
 | `js/store.js` | Keeping things between visits: the browser's own storage, and the viewer's private saved data where there is some |
 | `js/kicking.js`, `js/draw-kick.js` | The kick meter for field goals, punts and kickoffs, and its drawing |
 | `js/punt.js` | Punt and kickoff returns |
-| `js/input.js` | Keyboard, mouse and touch |
+| `js/input.js`, `js/keyboard.js` | Mouse and touch; the keys |
 | `js/ui.js` | The scoreboards, the play-call screen, timeouts, title views |
 | `js/defcall-ui.js` | The defensive play-call screen |
 | `js/archetypes.js` | What type each player is, from his ratings, how that changes how often he does things, and how far a coach bends to it |

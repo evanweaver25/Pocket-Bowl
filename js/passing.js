@@ -1,7 +1,9 @@
 /* Throwing: aiming, launching, the ball in flight, catches and break-ups. */
 import { sawCatch, sawThrow } from './jump.js';
 import { MEANT } from './coverage.js';
-import { KNOWS_WIND, LAB, RAIN, TOUGH, broken, catchChance, drift, reachFor, traffic, twisted } from './lab.js';
+import { TOUGH, broken, catchChance, reachFor, traffic, twisted } from './catching.js';
+import { LAB } from './lab.js';
+import { KNOWS_WIND, RAIN, drift } from './weather.js';
 import { OB, W, WORLD_H, airTime, clamp, gauss, nearest, peakFor } from './constants.js';
 import { endPlay } from './play-end.js';
 import { movesMode } from './moves.js';

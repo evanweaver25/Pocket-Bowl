@@ -180,7 +180,7 @@ export function say(text) {
 }
 
 const ORD = ['', '1ST', '2ND', '3RD', '4TH'];
-export const downAndDistance = () => ORD[Math.min(G.down, 4)] + ' & ' + (G.fdY <= TOP_GOAL ? 'GOAL' : yardsToGo());
+const downAndDistance = () => ORD[Math.min(G.down, 4)] + ' & ' + (G.fdY <= TOP_GOAL ? 'GOAL' : yardsToGo());
 
 export function updateHud() {
   if (G.sim) return;

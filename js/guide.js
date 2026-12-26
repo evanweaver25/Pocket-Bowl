@@ -1,5 +1,7 @@
 /* The ratings guide: every rating, and what it changes in the game. Example numbers come from mk() itself, so they cannot drift from the real formulas. */
-import { ARMS, LAB, MOST, SQUARE, catchChance, reachFor, traffic } from './lab.js';
+import { MOST, catchChance, reachFor, traffic } from './catching.js';
+import { LAB } from './lab.js';
+import { ARMS, SQUARE } from './tackle.js';
 import { $, PPY, TEMPO, el, screenEl } from './constants.js';
 import {
   CARRY_DRAIN,
@@ -500,7 +502,7 @@ const RATINGS = [
   ]
 ];
 
-/* Catching with OPEN MEN CATCH IT on (lab.js). */
+/* Catching with OPEN MEN CATCH IT on (catching.js). */
 const YARD_OFF = [{ x: PPY, y: 0, bsk: 75 }]; // a good defender a yard away
 function hands() {
   const at = f => pair(p => f({ ...p, x: 0, y: 0 })),

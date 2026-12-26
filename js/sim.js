@@ -24,13 +24,14 @@ import {
   jukeChance,
   stiffChance
 } from './players.js';
-import { GATHER, LAB, SOLID, breakBy } from './lab.js';
+import { GATHER } from './catching.js';
+import { LAB } from './lab.js';
 import { pop } from './popups.js';
 import { stat } from './stats.js';
 import { updateScramble } from './scramble.js';
 import { sfx } from './sound.js';
 import { G, ball, ptr, userDef, userOff, world } from './state.js';
-import { byHand, fall, impact, offCenter } from './tackle.js';
+import { byHand, fall, impact, offCenter, SOLID, breakBy } from './tackle.js';
 import { updateUserDef } from './userdef.js';
 import { say } from './ui.js';
 
@@ -64,30 +65,7 @@ export function updateLive(dt) {
     applyMove(c, dt);
     if (c.lost > 0) c.lost = Math.max(0, c.lost - dt / GATHER); // getting back up to speed after an awkward catch
   }
-  const holding = G.play.kind === 'pass' && c === world.qb; // the quarterback still has it: finished routes work to get open
-  for (const r of world.recv) {
-    if (r === c || r.stays) continue; // kept in to protect: he is moved with the line (blocking.js)
-    if (holding) updateScramble(r, dt);
-    if (r === world.ctrl && ball.loose && inp.active)
-      steer(r, r.speed, dt, inp); // a pass in the air is his to run down: you take over at the catch
-    else if (r.hunt && ball.flying) {
-      r.hunt.t -= dt;
-      if (r.hunt.t > 0)
-        followRoute(r, dt); // still reading the throw
-      else {
-        const dx = ball.tx - r.x,
-          dy = ball.ty - r.y,
-          d = Math.hypot(dx, dy),
-          st = Math.min(d, r.speed * dt);
-        if (d > 0.5) {
-          r.x = clamp(r.x + (dx / d) * st, 0, W);
-          r.y = clamp(r.y + (dy / d) * st, 2, WORLD_H);
-        }
-      }
-    } else if (caught || (runBlocking() && !r.handoff)) {
-      /* blocks: moved in updateCatchBlockers or updateRunBlockers */
-    } else followRoute(r, dt);
-  }
+  moveReceivers(c, caught, inp, dt);
   for (const p of world.offAll) {
     const mx = p.x - p.px,
       my = p.y - p.py;
@@ -95,24 +73,7 @@ export function updateLive(dt) {
     p.vy = my / dt;
     p.anim += Math.hypot(mx, my) * 0.18;
   }
-  if (G.play.kind === 'run' && ball.carrier === world.qb) {
-    const back = world.recv.find(r => r.handoff);
-    if (back && (Math.hypot(back.x - world.qb.x, back.y - world.qb.y) < 9 || G.t > 0.75)) {
-      ball.carrier = back;
-      seeHandoff();
-      if (uo) world.ctrl = back;
-      sfx.catch();
-    }
-  }
-  if (G.play.fake && !G.faked && ball.carrier === world.qb && G.t < 0.75) {
-    // play action: the fake happens as the back meets the quarterback (or passes close by, if the player has moved him)
-    const back = world.recv[1],
-      gap = Math.hypot(back.x - world.qb.x, back.y - world.qb.y);
-    if (gap < 9 || (G.t > 0.5 && gap < 27)) {
-      G.faked = true;
-      fakeHandoff(back);
-    }
-  }
+  meetTheBack(uo);
   if (G.play.kind === 'pass' && !world.qb.crossed && world.qb.y < G.losY) {
     world.qb.crossed = true;
     if (ball.carrier === world.qb && uo) say('PAST THE LINE. NO PASS.');
@@ -139,6 +100,56 @@ export function updateLive(dt) {
   }
   separate();
   checkTackles();
+}
+
+/* Everybody without the ball who goes out for it. */
+function moveReceivers(c, caught, inp, dt) {
+  const holding = G.play.kind === 'pass' && c === world.qb; // the quarterback still has it: finished routes work to get open
+  for (const r of world.recv) {
+    if (r === c || r.stays) continue; // kept in to protect: he is moved with the line (blocking.js)
+    if (holding) updateScramble(r, dt);
+    if (r === world.ctrl && ball.loose && inp.active)
+      steer(r, r.speed, dt, inp); // a pass in the air is his to run down: you take over at the catch
+    else if (r.hunt && ball.flying) {
+      r.hunt.t -= dt;
+      if (r.hunt.t > 0)
+        followRoute(r, dt); // still reading the throw
+      else {
+        const dx = ball.tx - r.x,
+          dy = ball.ty - r.y,
+          d = Math.hypot(dx, dy),
+          st = Math.min(d, r.speed * dt);
+        if (d > 0.5) {
+          r.x = clamp(r.x + (dx / d) * st, 0, W);
+          r.y = clamp(r.y + (dy / d) * st, 2, WORLD_H);
+        }
+      }
+    } else if (caught || (runBlocking() && !r.handoff)) {
+      /* blocks: moved in updateCatchBlockers or updateRunBlockers */
+    } else followRoute(r, dt);
+  }
+}
+
+/* The handoff, or the fake of one. */
+function meetTheBack(uo) {
+  if (G.play.kind === 'run' && ball.carrier === world.qb) {
+    const back = world.recv.find(r => r.handoff);
+    if (back && (Math.hypot(back.x - world.qb.x, back.y - world.qb.y) < 9 || G.t > 0.75)) {
+      ball.carrier = back;
+      seeHandoff();
+      if (uo) world.ctrl = back;
+      sfx.catch();
+    }
+  }
+  if (G.play.fake && !G.faked && ball.carrier === world.qb && G.t < 0.75) {
+    // play action: the fake happens as the back meets the quarterback (or passes close by, if the player has moved him)
+    const back = world.recv[1],
+      gap = Math.hypot(back.x - world.qb.x, back.y - world.qb.y);
+    if (gap < 9 || (G.t > 0.5 && gap < 27)) {
+      G.faked = true;
+      fakeHandoff(back);
+    }
+  }
 }
 
 const DRAW_SHOW = 0.6, // s a quarterback draw looks like a pass
@@ -173,55 +184,54 @@ function stiffArm(c, d) {
 }
 
 const BIG_HIT = 150; // px/s: how hard they have to come together for a big hit
-function checkTackles() {
-  const cc = ball.carrier;
-  if (cc) {
-    if (cc.y <= TOP_GOAL) {
-      endPlay('td');
-      return;
-    }
-    for (const d of world.defs)
-      if (Math.hypot(d.x - cc.x, d.y - cc.y) < d.tkR * (byHand(d) && d.lunge > 0 ? 1.8 : 1)) {
-        if (!byHand(d) && !(d.lunge > 0)) continue; // it takes a tackle to bring him down
-        if (d.block) continue; // tied up with a lineman
-        if (d.stun > 0 && !(d.lunge > 0)) continue; // still recovering from a whiff
-        if (missed(d, cc, G.t)) continue; // he has only just been run through
-        if (d.fooled > 0 && cc === world.qb && !(userDef() && d === world.ctrl)) continue; // he thinks someone else has the ball (your own man tackles whoever you run him into)
-        const faked = cc.evade > 0, // mid juke
-          off = LAB.square && !byHand(d) ? offCenter(d, cc) : null, // null: every hit counts the same
-          hit = byHand(d) ? d.lunge > 0 : impact(d, cc) > BIG_HIT && !(off > SOLID);
-        if (faked && byHand(d) && Math.random() < jukeChance(cc, d)) {
-          // juked: he misses and stumbles
-          d.stun = d.stunT;
-          pop(d, 'juked');
-          sfx.whiff();
-          continue;
-        }
-        let armed = false; // he put his arm in this man
-        if (cc.stiff > 0 && !cc.stiffUsed && canStiff(cc, d)) {
-          armed = cc.stiffUsed = true;
-          if (Math.random() < stiffChance(cc, d, hit)) {
-            stiffArm(cc, d);
-            continue;
-          }
-        }
-        const odds = breakTackleChance(cc, d) * (off === null ? 1 : breakBy(off));
-        if ((!faked || off !== null) && !(cc.spent > 0) && Math.random() < odds) {
-          breakTackle(cc, d);
-          continue;
-        }
-        if (armed || faked) pop(cc, 'whiff'); // a move tried on him, and he brought him down anyway
-        G.tackler = d;
-        d.hit = hit;
-        if (Math.random() < fumbleChance(d, cc, hit)) G.fumble = { by: d, lost: Math.random() < 0.5, hit };
-        endPlay('tackle');
-        return;
-      }
-    if (cc.x <= OB || cc.x >= W - OB) {
-      endPlay('oob');
-      return;
+/* Can he bring the runner down from where he is? It takes a tackle, not just being near. */
+function gotThere(d, c) {
+  const mine = byHand(d);
+  if (Math.hypot(d.x - c.x, d.y - c.y) >= d.tkR * (mine && d.lunge > 0 ? 1.8 : 1)) return false;
+  if (!mine && !(d.lunge > 0)) return false;
+  if (d.block) return false; // tied up with a lineman
+  if (d.stun > 0 && !(d.lunge > 0)) return false; // still recovering from a whiff
+  if (missed(d, c, G.t)) return false; // he has only just been run through
+  return !(d.fooled > 0 && c === world.qb && !mine); // he thinks someone else has the ball (your own man tackles whoever you run him into)
+}
+/* The hit. True when it brings the runner down; a juke, a stiff arm or his strength may get him out of it. */
+function tackles(d, c) {
+  const faked = c.evade > 0, // mid juke
+    off = LAB.square && !byHand(d) ? offCenter(d, c) : null, // null: every hit counts the same
+    hit = byHand(d) ? d.lunge > 0 : impact(d, c) > BIG_HIT && !(off > SOLID);
+  if (faked && byHand(d) && Math.random() < jukeChance(c, d)) {
+    // juked: he misses and stumbles
+    d.stun = d.stunT;
+    pop(d, 'juked');
+    sfx.whiff();
+    return false;
+  }
+  let armed = false; // he put his arm in this man
+  if (c.stiff > 0 && !c.stiffUsed && canStiff(c, d)) {
+    armed = c.stiffUsed = true;
+    if (Math.random() < stiffChance(c, d, hit)) {
+      stiffArm(c, d);
+      return false;
     }
   }
+  const odds = breakTackleChance(c, d) * (off === null ? 1 : breakBy(off));
+  if ((!faked || off !== null) && !(c.spent > 0) && Math.random() < odds) {
+    breakTackle(c, d);
+    return false;
+  }
+  if (armed || faked) pop(c, 'whiff'); // a move tried on him, and he brought him down anyway
+  G.tackler = d;
+  d.hit = hit;
+  if (Math.random() < fumbleChance(d, c, hit)) G.fumble = { by: d, lost: Math.random() < 0.5, hit };
+  return true;
+}
+/* Is the play over: a score, a tackle, or out of bounds? */
+function checkTackles() {
+  const c = ball.carrier;
+  if (!c) return;
+  if (c.y <= TOP_GOAL) endPlay('td');
+  else if (world.defs.some(d => gotThere(d, c) && tackles(d, c))) endPlay('tackle');
+  else if (c.x <= OB || c.x >= W - OB) endPlay('oob');
 }
 
 /* After your touchdown, for a moment, the scorer is still yours to run wherever you like. The play is over and recorded:

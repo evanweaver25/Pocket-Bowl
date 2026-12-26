@@ -5,7 +5,7 @@ import { resetMoves } from './moves.js';
 import { PLAYS, kickIdx } from './playbook.js';
 import { kickPull, kickRange, kickResult, kickSpread, mk, powerSpread } from './players.js';
 import { crowdReact } from './ambience.js';
-import { drift } from './lab.js';
+import { drift } from './weather.js';
 import { addScore, driveOver } from './rules.js';
 import { ROSTER, other } from './roster.js';
 import { kicked } from './stats.js';

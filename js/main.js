@@ -8,6 +8,7 @@ import { updateDownBall } from './passing.js';
 import { initInput } from './input.js';
 import { K, updateKick } from './kicking.js';
 import { initLab } from './lab.js';
+import { initSkyPick } from './weather.js';
 import { movesMode } from './moves.js';
 import { asCall } from './calls.js';
 import { PLAYS } from './playbook.js';
@@ -141,6 +142,7 @@ function boot(d) {
   initSpeed();
   initScout();
   initLab();
+  initSkyPick();
   initRoster();
   initTeams();
   initDefCall();

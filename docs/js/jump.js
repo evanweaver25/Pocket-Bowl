@@ -28,7 +28,7 @@ export const resetJumps = () => (G.jumps = { home: {}, away: {} });
 
 /* What kind of route it is, by its shape: straight up to the first turn (the break), and which way he goes from there.
    Returns the kind and the way, with `inn` px toward the middle of the field and `up` px past the line. */
-export function kindOf(r) {
+function kindOf(r) {
   if (!r?.route || r.stays || (r.scr && (r.scr.x || r.scr.y))) return null;
   const side = Math.sign(CX - r.sx) || 1,
     way = [{ x: r.sx, y: r.sy }, ...r.route.pts].map(p => ({ inn: (p.x - r.sx) * side, up: G.losY - p.y })),

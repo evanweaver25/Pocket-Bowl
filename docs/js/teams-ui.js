@@ -3,7 +3,7 @@ import { COACHES } from './coaches.js';
 import { $, btn, el } from './constants.js';
 import { overall, teamOverall, tier } from './overall.js';
 import { startGame } from './game.js';
-import { showSkyPick } from './lab.js';
+import { showSkyPick } from './weather.js';
 import { unlockAudio } from './sound.js';
 import { TEAMS } from './roster.js';
 import { showTitle } from './ui.js';
