@@ -6,11 +6,11 @@ import { G, ball, world } from './state.js';
 const HOLD_MIN = 1.2,
   HOLD_MEAN = 3.0,
   PASS_LONGER = 1.2, // a block on a pass play holds this much longer, to keep sacks in check
-  PASS_HOLD = 0.88; // pass blocks are this much shorter: the center's help makes up for it
+  PASS_HOLD = 1.0; // pass blocks are this much shorter: the center's help makes up for it
 
 /* STR against STR decides who gets moved in a block. 1 is an even match, more favors the blocker: he drives his man back faster on a run and gives up less ground on a pass. */
 export const leverage = (b, d) => clamp(Math.pow(b.str / d.str, 2), 0.4, 2.5);
-export const DRIVE = 10; // px/s a run blocker drives his man back in an even match
+export const DRIVE = 13; // px/s a run blocker drives his man back in an even match
 
 /* Pocket push: a blocked rusher keeps driving the lineman back at PUSH x his own speed (more if he is the stronger man).
    If the lineman is shoved into the QB (COLLAPSE px) the block is broken. */

@@ -251,22 +251,6 @@ export function updateDefense(dt) {
       }
     }
   }
-  for (let i = 0; i < world.defs.length; i++)
-    for (let j = i + 1; j < world.defs.length; j++) {
-      const a = world.defs[i],
-        b = world.defs[j],
-        dx = b.x - a.x,
-        dy = b.y - a.y;
-      if (Math.abs(dx) >= 6 || Math.abs(dy) >= 6) continue; // most pairs are nowhere near each other
-      const l = Math.hypot(dx, dy);
-      if (l < 6 && l > 0.01) {
-        const k = (6 - l) / 2 / l;
-        a.x -= dx * k;
-        a.y -= dy * k;
-        b.x += dx * k;
-        b.y += dy * k;
-      }
-    }
   for (const d of world.defs) {
     d.anim += Math.hypot(d.x - d.px, d.y - d.py) * 0.18;
     // A defender faces the offense. Backing away from the line (up in the simulation) for half a second turns him around to run; heading toward it turns him back.

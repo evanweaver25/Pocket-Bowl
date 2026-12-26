@@ -269,6 +269,7 @@ export function steer(p, speed, dt, inp) {
   p.y = clamp(p.y + inp.y * speed * dt, 2, WORLD_H);
 }
 
+const BLOCKED = 8; // px
 export function followRoute(p, dt) {
   if (p.scr) {
     // off his route, getting open
@@ -284,6 +285,10 @@ export function followRoute(p, dt) {
       dx = t.x - p.x,
       dy = t.y - p.y,
       d = Math.hypot(dx, dy);
+    if (d > rem && d < BLOCKED && G.t - p.bumped < 0.1) {
+      p.seg++; // somebody is standing on the spot: near enough
+      continue;
+    }
     if (d <= rem) {
       p.x = t.x;
       p.y = t.y;

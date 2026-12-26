@@ -1,4 +1,5 @@
 /* Per-frame simulation of a live play: offense movement, defense, blocking and tackles. */
+import { markBodies, separate } from './bodies.js';
 import { watchCoverage } from './coverage.js';
 import { runBlocking, updateBlocking, updateCatchBlockers, updateRunBlockers } from './blocking.js';
 import { updateLoose, updatePuntBall, updateReturnBlocks } from './punt.js';
@@ -40,6 +41,7 @@ export function updateLive(dt) {
   const inp = uo ? raw : aiOffense(dt); // the stick moves your carrier; otherwise the computer runs the offense (your stick moves your defender)
   processMoves(dt);
   watchCoverage(dt);
+  markBodies();
   for (const p of world.offAll) {
     p.px = p.x;
     p.py = p.y;
@@ -131,6 +133,7 @@ export function updateLive(dt) {
     if (runBlocking()) updateRunBlockers(dt);
     else if (ball.rcv && ball.carrier) updateCatchBlockers(dt);
   }
+  separate();
   checkTackles();
 }
 

@@ -278,6 +278,9 @@ function patience(c) {
 // a stiff arm is for one man: nobody else may be close, as the runner could not get away from him
 const oneOnOne = (c, man) =>
   !world.defs.some(d => d !== man && !d.block && !(d.stun > 0) && Math.hypot(d.x - c.x, d.y - c.y) < c.habit.alone);
+const WAY = 26, // px ahead that he looks for men in his way,
+  ROOM = 10, // how far to either side of him
+  AROUND = 1.5;
 function aiCarrier(c) {
   let vx = 0,
     vy = -1,
@@ -296,6 +299,14 @@ function aiCarrier(c) {
       nd = l;
       near = d;
     }
+  }
+  for (const o of [...world.oline, ...world.recv, ...world.defs]) {
+    // men tied up in blocks, and his own, are in the way too: he runs for the gaps between them
+    if (o === c || (o.team !== c.team && !o.block)) continue;
+    const dx = c.x - o.x,
+      dy = c.y - o.y;
+    if (dy < 0 || dy > WAY || Math.abs(dx) > ROOM) continue;
+    vx += (Math.sign(dx) || 1) * (1 - dy / WAY) * (1 - Math.abs(dx) / ROOM) * AROUND;
   }
   if (c.x < 36) vx += ((36 - c.x) / 36) * 1.5;
   if (c.x > W - 36) vx -= ((c.x - (W - 36)) / 36) * 1.5;

@@ -53,6 +53,7 @@ The defensive alignment shown under your score, and the test scenarios behind th
 | `js/hot.js`, `js/pump.js` | Hot routes before the snap; pump fakes and who buys them |
 | `js/sim.js` | Per-frame simulation of a live play |
 | `js/defense.js` | Defensive AI: rush, man, zone, deep safeties, jumps and dashes |
+| `js/bodies.js` | Nobody runs through anybody: men are pushed apart and turned around each other |
 | `js/blocking.js` | Blocks (line, run plays, after a catch), how long they hold, and the pocket push |
 | `js/scramble.js` | Receivers working to get open after their routes |
 | `js/passing.js` | Aiming, throwing, the ball in flight, catches, drops and break-ups |
