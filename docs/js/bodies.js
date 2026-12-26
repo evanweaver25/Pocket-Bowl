@@ -51,7 +51,7 @@ export function separate() {
           dx = b.x - a.x,
           dy = b.y - a.y;
         if (Math.abs(dx) >= GIRTH || Math.abs(dy) >= GIRTH) continue; // most pairs are nowhere near each other
-        if (a.down > 0 || b.down > 0) continue; // over a man on the ground they step
+        if (a.down > 0 || b.down > 0 || a.fell || b.fell) continue; // over a man on the ground they step
         if ((a === c && b.lunge > 0) || (b === c && a.lunge > 0)) continue; // a tackle is meant to get there
         const mine = (a === c || b === c) && a.team === b.team,
           pals = a.role === 'OL' && b.role === 'OL',

@@ -140,6 +140,26 @@ export function offCenter(d, c) {
 
 const COAST = 0.45, // s everybody takes to pull up
   FALL = 0.16; // s the two of them take to go down
+const SLIDE = 30; // px/s: the runner stays within a yard of where the ball is spotted
+const capped = ({ vx, vy }, most) => {
+  const k = Math.min(1, most / (Math.hypot(vx, vy) || 1));
+  return { vx: vx * k, vy: vy * k };
+};
+/* How fast he was going on the last frame. A man who was shoved or put somewhere on it was not running that fast. */
+const pace = p =>
+  G.dt
+    ? capped(
+        { vx: (p.x - (p.bx ?? p.x)) / G.dt, vy: (p.y - (p.by ?? p.y)) / G.dt },
+        p.speed * (p.lunge > 0 ? LUNGE_PACE : 1)
+      )
+    : { vx: 0, vy: 0 };
+/* A dive is counted at once. He is seen going from y to where it was counted. */
+export function slideFrom(p, y) {
+  const m = G.coast?.men.find(m => m.p === p);
+  if (!m) return;
+  m.vy = ((p.y - y) * 2) / COAST;
+  p.y = y;
+}
 /* The play ends: everyone runs out his stride, and the runner goes down with the man who has him. */
 export function startCoast(kind, tk) {
   if (G.sim) return;
@@ -147,14 +167,20 @@ export function startCoast(kind, tk) {
     c = ball.carrier;
   G.coast = {
     t: 0,
-    men: men.map(p => ({ p, vx: G.dt ? (p.x - (p.bx ?? p.x)) / G.dt : 0, vy: G.dt ? (p.y - (p.by ?? p.y)) / G.dt : 0 }))
+    men: men.map(p => ({ p, ...pace(p) }))
   };
-  if (c && kind === 'dive') c.fell = { t: 0, dx: 0, dy: -1 };
+  if (c && kind === 'dive') {
+    c.fell = { t: 0, dx: 0, dy: -1 };
+    Object.assign(
+      G.coast.men.find(m => m.p === c),
+      { vx: 0, vy: 0 }
+    ); // the dive itself moves him: slideFrom
+  }
   if (!c || kind !== 'tackle' || !tk) return;
   const mine = G.coast.men.find(m => m.p === c),
     his = G.coast.men.find(m => m.p === tk),
-    vx = mine.vx * 0.55 + his.vx * 0.45,
-    vy = mine.vy * 0.55 + his.vy * 0.45,
+    sum = { vx: mine.vx * 0.55 + his.vx * 0.45, vy: mine.vy * 0.55 + his.vy * 0.45 },
+    { vx, vy } = capped(sum, SLIDE),
     l = Math.hypot(vx, vy);
   mine.vx = his.vx = vx;
   mine.vy = his.vy = vy;

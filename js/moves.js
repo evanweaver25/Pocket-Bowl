@@ -3,6 +3,7 @@ import { PPY, TOP_GOAL, W, aimEl, clamp, nearest } from './constants.js';
 import { endPlay } from './play-end.js';
 import { JUKE_COST, STIFF_COOL, STIFF_TIME, canStiff, missed, stiffCost } from './players.js';
 import { sfx } from './sound.js';
+import { slideFrom } from './tackle.js';
 import { say } from './ui.js';
 import { G, ball, ptr, userDef, userOff, world } from './state.js';
 import { defDash } from './userdef.js';
@@ -83,6 +84,7 @@ export function doDive() {
     }
   }
   sfx.hit();
+  const from = c.y;
   if (gain) {
     c.y = Math.max(2, c.y - PPY);
     if (c.y <= TOP_GOAL) {
@@ -91,6 +93,7 @@ export function doDive() {
     }
   }
   endPlay('dive', why);
+  slideFrom(c, from);
 }
 
 export function applyMove(c, dt) {
