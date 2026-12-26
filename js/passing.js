@@ -327,10 +327,11 @@ export function updateBall(dt) {
     } else if (busy > 0.3) {
       const d = nearest(world.defs, best.x, best.y, 1e9);
       stat(d).brk++;
+      offBalance(best);
       pop(d, 'brokenUp');
       fall(best.x, best.y + 4, 7, -10);
       endPlay('incomplete', 'BROKEN UP');
-    } else drop(best);
+    } else drop(best, offBalance(best) ? ANSWER : 0);
     return;
   }
   const crowd = world.defs.filter(d => toSpot(d) < CROWD && shielded(d) < 0.5);
@@ -348,9 +349,17 @@ export function updateBall(dt) {
   }
   caught(best);
 }
-function drop(r) {
+/* Your throw had him reaching: said whether he holds on to it or not, so a drop is seen to be the throw's fault. */
+const OFF_BALANCE = 0.3, // of his speed
+  ANSWER = 0.6; // s before the word on what came of it
+function offBalance(r) {
+  if (!LAB.stride || !userOff() || !(r.brokenBy > OFF_BALANCE)) return false;
+  pop(r, 'slowed');
+  return true;
+}
+function drop(r, wait = 0) {
   stat(r).drp++;
-  pop(r, 'dropped');
+  pop(r, 'dropped', wait);
   fall(r.x, r.y + 4, 7, 12); // off his hands
   endPlay('incomplete', 'DROPPED');
 }
@@ -358,10 +367,7 @@ function caught(best) {
   ball.carrier = best;
   if (LAB.stride && best.brokenBy !== undefined) {
     best.lost = best.brokenBy;
-    if (userOff()) {
-      if (best.lost > 0.3) pop(best, 'slowed');
-      else if (best.moving && best.lost < 0.05) pop(best, 'stride');
-    }
+    if (!offBalance(best) && userOff() && best.moving && best.lost < 0.05) pop(best, 'stride');
   }
   if (userOff()) world.ctrl = best;
   ball.x = best.x;
