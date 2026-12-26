@@ -6,6 +6,7 @@ import { $, OWN_GOAL, PPY, START_Y, TOP_GOAL } from './constants.js';
 import { openDefCall } from './defcall-ui.js';
 import { openHuddle } from './huddle.js';
 import { K, beginKick, startXP } from './kicking.js';
+import { fadeJumps, readJumps, resetJumps } from './jump.js';
 import { KEYING, SKY_WORDS, newGame, readHabits, sawPlay } from './lab.js';
 import { clearMoments } from './moments.js';
 import { showBanner } from './play-end.js';
@@ -35,6 +36,7 @@ export function startGame(only = 'both', mine, theirs, fixture = null) {
   newRules();
   G.streak = { home: 0, away: 0 }; // passes caught in a row, or below 0 missed in a row (traits.js)
   newGame();
+  resetJumps();
   G.defPick = null;
   G.testLast = null;
   G.playIdx = 1;
@@ -97,6 +99,7 @@ export function snap() {
   }
   G.seenHint[userDef() ? 'def' : 'off'] = true;
   sawPlay();
+  fadeJumps();
   for (const p of [world.qb, ...world.recv, ...world.oline, ...world.defs]) stat(p); // on the field: he played in this game
   if (G.only === 'off')
     G.testLast = {
@@ -293,6 +296,7 @@ export function nextPlay() {
   applyChange();
   rollPlay();
   readHabits();
+  G.watching = readJumps();
   if (G.only === 'kickoff') {
     // test mode: every play is a kickoff, and whoever just received it kicks next
     G.kickoffNext = true;
@@ -345,7 +349,9 @@ function scrimmage() {
       say(ROSTER[side].name + ' CALL TIMEOUT');
   if (userOff()) {
     setupPlay();
-    if (G.keyNew) say(KEYING[G.key]);
+    if (G.watching) say('THEY ARE WATCHING FOR ' + G.watching + "'S HITCH");
+    else if (G.keyNew) say(KEYING[G.key]);
+    G.watching = null;
     G.keyNew = false;
     openHuddle();
     updateHud();

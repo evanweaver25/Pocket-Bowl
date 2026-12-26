@@ -1,4 +1,5 @@
 /* Throwing: aiming, launching, the ball in flight, catches and break-ups. */
+import { sawCatch } from './jump.js';
 import { MEANT } from './coverage.js';
 import { KNOWS_WIND, LAB, RAIN, TOUGH, broken, catchChance, drift, reachFor, traffic, twisted } from './lab.js';
 import { OB, W, WORLD_H, airTime, clamp, gauss, nearest, peakFor } from './constants.js';
@@ -375,6 +376,7 @@ function caught(best) {
   sfx.catch();
   ball.rcv = best;
   stat(best).rec++;
+  sawCatch(best);
   stat(world.qb).cmp++;
   countPass(G.off, true);
 }

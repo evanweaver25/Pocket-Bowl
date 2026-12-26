@@ -360,6 +360,10 @@ const RATINGS = [
         'A receiver between his defender and the ball has his body in the way, and the defender seldom gets a hand on it. Lead him away from his man, or throw to the near side of a man who is waiting for it. A ball behind him gives the defender his chance back.'
       ],
       [
+        'Jumping a route (LAB)',
+        'Two or three hitches caught by the same receiver and his defender starts to break for the spot early, most plays but not all. Runs in between do not make him forget; other passes do, and anything else that receiver catches does it faster. Send him deep, or fake the throw and go to somebody else.'
+      ],
+      [
         'Hit him in stride (LAB)',
         'A receiver on the run keeps his speed if the ball comes down on him or up to a yard ahead. Behind him or wide of him he has to break stride and loses up to ' +
           Math.round(MOST * 100) +

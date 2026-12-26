@@ -7,6 +7,7 @@ import { recall, remember } from './store.js';
 
 export const LAB = {
   adapt: true,
+  jump: true,
   smart: true,
   weather: true,
   hands: true,
@@ -17,6 +18,7 @@ export const LAB = {
 
 const ABOUT = {
   adapt: ['THEY ADAPT', 'LEAN ON ONE KIND OF PLAY AND THEY LINE UP TO STOP IT, LEAVING SOMETHING ELSE OPEN.'],
+  jump: ['THEY JUMP ROUTES', 'KEEP HITTING ONE MAN ON HITCHES AND HIS DEFENDER BREAKS EARLY. SEND HIM DEEP.'],
   smart: ['SMARTER DEFENSE', 'THE ROBBER JUMPS CROSSERS. MAN COVERAGE AND DEEP SAFETIES SEE A HANDOFF LATER.'],
   hands: ['OPEN MEN CATCH IT', 'SPACE HELPS THE CATCH. GOOD HANDS COUNT MOST IN TRAFFIC.'],
   square: ['ARM TACKLES', 'SQUARE HITS ARE HARD TO BREAK. MAKE HIM REACH AND YOU CAN RUN THROUGH HIS ARMS.'],

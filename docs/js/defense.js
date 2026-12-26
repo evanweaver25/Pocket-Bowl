@@ -1,4 +1,5 @@
 /* Defensive AI: rushers, man and zone coverage, deep safeties, and chasing the ball. */
+import { jumpSpot } from './jump.js';
 import { DRIVE, HELP_PUSH, PUSH, runBlocking } from './blocking.js';
 import { overall } from './overall.js';
 import { CX, W, clamp } from './constants.js';
@@ -161,6 +162,8 @@ export function updateDefense(dt) {
       const at = far && seen(d, far);
       tx = at ? z.x * 0.4 + at.x * 0.6 : z.x;
       ty = at ? Math.min(z.y, at.y - 14) : z.y;
+      const spot = d.role === 'CB' && jumpSpot(d, far);
+      if (spot) ({ x: tx, y: ty } = spot);
     } else if (cp && runLook && G.key === 'RUN' && d.role !== 'CB' && !G.handed) {
       // he has been waiting for this one: he is on his way before the back has the ball
       const back = world.recv.find(r => r.handoff) || world.qb;
@@ -199,6 +202,8 @@ export function updateDefense(dt) {
       const at = seen(d, d.cover);
       tx = at.x;
       ty = at.y - (spy(d) ? 2 : d.cushion);
+      const spot = jumpSpot(d, d.cover);
+      if (spot) ({ x: tx, y: ty } = spot);
     } else if (ball.flying) {
       // break for the landing spot
       tx = ball.tx;
