@@ -6,6 +6,7 @@ import { $, PPY, TEMPO, el, screenEl } from './constants.js';
 import {
   CARRY_DRAIN,
   JUKE_COST,
+  RUN_SAVED,
   stiffCost,
   STIFF_COOL,
   STIFF_COST,
@@ -488,7 +489,9 @@ const RATINGS = [
       ],
       [
         'Workhorse (RB)',
-        'Running with the ball tires him half as fast, and a stiff arm costs him ' +
+        'Running with the ball tires him ' +
+          RUN_SAVED * 100 +
+          '% less, and a stiff arm costs him ' +
           stiffCost({ trait: 'workhorse' }) +
           ' stamina.'
       ],

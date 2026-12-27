@@ -120,10 +120,11 @@ export const JUKE_COST = 30,
 export const CARRY_DRAIN = 4; // stamina a ball carrier loses every second he has the ball: protecting it slows him, and a long run lets the defense catch up
 /* A workhorse spends less on carrying the ball and on stiff arms. Not on jukes: one or two more of those a run made him unstoppable. */
 const EASY = 2 / 3,
-  EASY_RUN = 0.5;
+  EASY_RUN = 0.75;
 const tireless = p => p.trait === 'workhorse';
 export const stiffCost = p => Math.round(STIFF_COST * (tireless(p) ? EASY : 1));
 export const carryDrain = p => CARRY_DRAIN * (tireless(p) ? EASY_RUN : 1);
+export const RUN_SAVED = 1 - EASY_RUN; // the share of it a workhorse is spared
 /* Hit stick: a defender's lunge is a hit. It costs HIT_COST, and a tackle made with it is far more likely to jar the ball loose. */
 export const HIT_COST = 25,
   HIT_MUL = 2.2;

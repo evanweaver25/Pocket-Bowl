@@ -215,6 +215,7 @@ export function statTables(host, f) {
       perGame && count === true ? per(value(s, games), games) : value(s, games, perGame, p)
     );
     const line = playerRow(p, 'o', grid, [p.name, overall(p), ...cells]);
+    line.firstChild.appendChild(el('small', '', p.pos));
     line.dataset.id = p.id;
     box.appendChild(line);
   }
