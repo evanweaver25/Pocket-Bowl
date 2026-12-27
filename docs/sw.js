@@ -2,7 +2,7 @@
    ever complete and from one version: a file that does not match fails the download, and the old copy carries on. */
 const FILES = {
   "app/app.css": "sha256-YoxluIsagY6dEJr2LiOCCTzWqZDOegNxtC52kOWk7+Q=",
-  "app/app.js": "sha256-WDceOMeUBOfJVmky4QIUDGCzsmaluJ5dyUcbIoW8Uu0=",
+  "app/app.js": "sha256-zvCLd6843Ok8CKwrf/pYSpchmQV3p6ct6M0u4NdEK5c=",
   "app/fonts/OFL.txt": "sha256-cFlgwygaV2XswLWb1O18pZ7tFldIB2vC/D6P2/65RLA=",
   "app/fonts/press-start-2p.woff2": "sha256-QhRLl70pQupgbl2IBoTq4Pe+XIBL3Vex+qxajXaZrm4=",
   "app/icons/icon-180.png": "sha256-bCQSV4f6fYFh09uVQNalookvcgAeB7ad7izYNpAXJhk=",
@@ -26,7 +26,7 @@ const FILES = {
   "js/camera.js": "sha256-Y+7r8f4kP3nuf3RoZmVWb5WkMuvBR5JMzgET+Jh/gUY=",
   "js/catching.js": "sha256-Eh51iIHLd8osTLOJZ1kF4xVa9B4nvQ2okj7h8kCVDuA=",
   "js/coach-ui.js": "sha256-BPpH82AOoDA5FGtD1HsIPpT/9uK1AZ3vvW22z5cN2go=",
-  "js/coaches.js": "sha256-17GB8l9/VdpTMPatuAzGQMRfK0tospU0wZeDswcKz1g=",
+  "js/coaches.js": "sha256-5AEPdjmVOLWJNPyXN65pdRgwrxCNzVMF6A1lXEnhLms=",
   "js/coachfit.js": "sha256-vuKJnAgNjPEsvugoa3nB8Z+n536Jq4NygqaTYMwdrTc=",
   "js/constants.js": "sha256-QBXA4Ow0T2Quo+xYz9Pac0CvH6sFmH0xddWfmPlW5q8=",
   "js/coverage.js": "sha256-80YDxxXwX2ayFDDPtFYm+V534DzigDvf6KtohbO0Al0=",
@@ -71,7 +71,7 @@ const FILES = {
   "js/render.js": "sha256-CDGNHPjtoO0ikG4rRhvtDxTsgCn0hnCzlgpFP7B7ovA=",
   "js/report.js": "sha256-y41RO+bQjUcbYUbcCbqA99K8zsNi9cRxhWbT+vw4SsU=",
   "js/roster-ui.js": "sha256-iSbDf3tabUMicL0Y5oSrcKs1umzazu+2Z05UuNzbLyo=",
-  "js/roster.js": "sha256-biKaaGyjzfY7K+EovH68Yp8gR1mcvuBD3kWKp9u1kDM=",
+  "js/roster.js": "sha256-oq14jAB1ZexLqsMhCGF9z5TU9a+8BsfiFuFKiJZudTk=",
   "js/rules.js": "sha256-oknuFK6iWUbzGFjkD75c/RoHGXaHZZIKi5xxZP35xSc=",
   "js/scout.js": "sha256-H9HLhzTQ6g4lQWZR2O/6v63oa6BEgouDuxZdLu13Kyg=",
   "js/scramble.js": "sha256-GzgvGyc/S1GQKQbw3Ndia9CGJIQYy6l+KZaQmvo/dd8=",
@@ -102,7 +102,7 @@ const FILES = {
   "manifest.webmanifest": "sha256-2hM+RYMQcrzvJTNmhgWcSN0gF5RAK+ggfouM1edT1kE="
 };
 const PREFIX = 'pocket-bowl-app-',
-  CACHE = PREFIX + '1.45.2-09dc0bc28d',
+  CACHE = PREFIX + '1.46.0-c324fa217d',
   full = path => new URL(path, self.registration.scope).href;
 
 self.addEventListener('install', e =>
@@ -112,7 +112,7 @@ self.addEventListener('install', e =>
       try {
         await Promise.all(
           Object.entries(FILES).map(async ([path, integrity]) => {
-            const r = await fetch(full(path) + '?v=1.45.2-09dc0bc28d', { cache: 'reload', integrity });
+            const r = await fetch(full(path) + '?v=1.46.0-c324fa217d', { cache: 'reload', integrity });
             if (!r.ok) throw new Error(path);
             await cache.put(full(path), r);
           })
