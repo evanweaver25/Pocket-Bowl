@@ -1,5 +1,5 @@
-/* The MENU button beside the field: your settings (game speed, zoom, defense art, player types) and the way back to the
-   main menu. The settings themselves are speed.js, zoom.js and scout.js. */
+/* The MENU button beside the field: your settings (game speed, zoom, defense art, player types), the LAB (lab.js) and the way
+   back to the main menu. The settings themselves are speed.js, zoom.js and scout.js. */
 import { $ } from './constants.js';
 import { toMenu } from './game.js';
 

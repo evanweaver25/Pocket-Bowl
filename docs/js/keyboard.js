@@ -1,6 +1,7 @@
 /* The keyboard: every key does what the screen in front of you calls for. */
 import { $, screenEl } from './constants.js';
 import { unlockAudio } from './sound.js';
+import { closeLab, labOpen } from './lab.js';
 import { closeMenu, menuOpen, openMenu } from './menu.js';
 import { goForTwo, kickTry, resumeGame, snap } from './game.js';
 import { breakDefense, openDefCall } from './defcall-ui.js';
@@ -47,10 +48,6 @@ function titleKey(e) {
   if ($('title').dataset.view === 'teams') {
     if (e.code === 'Escape') teamsBack();
     else pickTeam(IDS[digit(e) - 1]);
-    return;
-  }
-  if ($('title').dataset.view === 'labs') {
-    if (e.code === 'Escape') showTitle('home');
     return;
   }
   let mode = null;
@@ -148,6 +145,8 @@ function coveredKey(e) {
       toggleGuide(false);
       toggleStats(false);
     }
+  } else if (labOpen()) {
+    if (escape) closeLab(); // otherwise the keys belong to its switches
   } else if (menuOpen()) {
     if (escape || e.code === 'KeyM') closeMenu(); // otherwise the keys belong to its buttons and slider
   } else if (e.code === 'KeyM' && ['pre', 'huddle', 'call', 'dcall'].includes(G.mode)) openMenu();

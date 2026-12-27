@@ -116,8 +116,8 @@
         <div id="speed"><label for="speedBar">SPEED <b id="speedAt">100%</b></label><button type="button" id="speedDown" aria-label="Slower">-</button><input type="range" id="speedBar"><button type="button" id="speedUp" aria-label="Faster">+</button></div>
         <div id="zoom"><span>ZOOM <b id="zoomAt">100</b></span><button type="button" id="zoomOut" aria-label="Zoom out">-</button><button type="button" id="zoomIn" aria-label="Zoom in">+</button></div>
         <div id="shows"><button type="button" id="scout">OPP ART</button><button type="button" id="types">TYPES</button><button type="button" id="subs">AUTO SUBS</button></div>
-        <div id="aimHelp" role="group" aria-labelledby="aimName"><span id="aimName">LAB: THROW AIM SHOWS</span></div>
-        <div id="optsGo"><button type="button" id="optsMain">&lt; MAIN MENU</button><button type="button" id="optsBack">BACK TO GAME</button></div>
+        <div id="aimHelp" role="group" aria-labelledby="aimName"><span id="aimName">THROW AIM SHOWS</span></div>
+        <div id="optsGo"><button type="button" id="optsMain">&lt; MAIN MENU</button><button type="button" id="optsLab">LAB</button><button type="button" id="optsBack">BACK TO GAME</button></div>
       </div>
     </div>
 
@@ -153,11 +153,6 @@
         <button type="button" id="teamsBack">&lt; BACK</button>
       </div>
       <div id="season" data-ui></div>
-      <div id="labs" data-ui>
-        <h2>LAB</h2>
-        <div id="labList"></div>
-        <button type="button" id="labBack">&lt; BACK</button>
-      </div>
       <div id="tests" data-ui>
         <h2>TEST SCENARIOS</h2>
         <button type="button" data-only="off">OFFENSE ONLY<small class="kbd"> (1)</small></button>
@@ -169,6 +164,11 @@
         <button type="button" data-only="kickoff">KICKOFF TEST<small class="kbd"> (5)</small></button>
         <button type="button" id="testBack">&lt; BACK<small class="kbd"> (ESC)</small></button>
       </div>
+    </div>
+    <div id="labs" data-ui hidden role="dialog" aria-label="Lab">
+      <h2>LAB</h2>
+      <div id="labList"></div>
+      <button type="button" id="labBack">&lt; BACK</button>
     </div>
   </div>
 </div>

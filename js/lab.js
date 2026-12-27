@@ -26,7 +26,7 @@ const ABOUT = {
     'LEAD A RECEIVER AND HE KEEPS HIS SPEED. THROW BEHIND OR WIDE AND HE MAY DROP IT, OR SLOW DOWN.'
   ],
   pump: ['PUMP FAKES', 'FLICK THE THROW STICK LEFT, RIGHT OR UP. SOME DEFENDERS BITE.'],
-  weather: ['WEATHER', 'SOME GAMES HAVE RAIN, SNOW OR WIND. PICK IT WHEN YOU PICK TEAMS.']
+  weather: ['WEATHER', 'SOME GAMES HAVE RAIN, SNOW OR WIND. PICK IT WHEN YOU PICK TEAMS. COUNTS FROM THE NEXT GAME.']
 };
 
 const KEY = 'pocket-bowl-lab-';
@@ -54,10 +54,14 @@ function initAim() {
   pick(AIM[saved] ? saved : 'GREEN');
 }
 
+/* It lies over whatever opened it: the title screen or the menu of a game. */
+export const labOpen = () => !$('labs').hidden;
+export const closeLab = () => ($('labs').hidden = true);
+
 export function initLab() {
   initAim();
-  $('labBtn').addEventListener('click', () => ($('title').dataset.view = 'labs'));
-  $('labBack').addEventListener('click', () => ($('title').dataset.view = 'home'));
+  for (const id of ['labBtn', 'optsLab']) $(id).addEventListener('click', () => ($('labs').hidden = false));
+  $('labBack').addEventListener('click', closeLab);
   for (const [id, [name, what]] of Object.entries(ABOUT)) {
     const b = el('button', 'labSwitch'),
       state = el('b'),

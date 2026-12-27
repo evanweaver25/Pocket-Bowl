@@ -22,7 +22,7 @@ careers, and great players go into the Hall of Fame when they retire. One franch
 Then the next year begins: some retire, the young grow and the old fade, contracts run out and can be renewed, and after free
 agency comes a three-round draft of 40 rookies and a last round of signings.
 
-The LAB button on the title screen holds features that can each be switched off: a defense that adapts to what you keep calling,
+The LAB button on the title screen, and in the menu during a game, holds features that can each be switched off: a defense that adapts to what you keep calling,
 receivers who slip past the man on them, catches that depend on how open the man is, pump fakes (yours and the computer's), and weather. The weather is picked beside the teams for PLAY and the
 test scenarios; in a franchise it is random.
 
