@@ -1,16 +1,15 @@
 /* The LAB screen: the experiments, each with its own switch, remembered on this device. What each one does lives with the part of
-   the game it changes; with all of them off the game plays as it did at 1.20.1. */
+   the game it changes. */
 import { $, el } from './constants.js';
 import { recall, remember } from './store.js';
 
 export const LAB = {
   adapt: true,
   jump: true,
-  smart: true,
   weather: true,
   hands: true,
   pump: true,
-  square: true,
+  past: true,
   stride: true
 };
 
@@ -20,9 +19,8 @@ const ABOUT = {
     'LEAN ON ONE KIND OF PLAY, OR ON YOUR QB RUNNING, AND THEY STOP IT BUT LEAVE SOMETHING ELSE OPEN.'
   ],
   jump: ['THEY JUMP ROUTES', 'KEEP THROWING THE SAME ROUTE AND THEY BREAK FOR IT EARLY. SHOW IT, THEN RUN ANOTHER.'],
-  smart: ['SMARTER DEFENSE', 'THE ROBBER JUMPS CROSSERS. MAN COVERAGE AND DEEP SAFETIES SEE A HANDOFF LATER.'],
   hands: ['OPEN MEN CATCH IT', 'SPACE HELPS THE CATCH. GOOD HANDS COUNT MOST IN TRAFFIC.'],
-  square: ['ARM TACKLES', 'SQUARE HITS ARE HARD TO BREAK. MAKE HIM REACH AND YOU CAN RUN THROUGH HIS ARMS.'],
+  past: ['RUN PAST THEM', 'A FASTER RECEIVER SLIPS PAST THE MAN ON HIM INSTEAD OF GETTING STUCK BEHIND HIM.'],
   stride: [
     'HIT HIM IN STRIDE',
     'LEAD A RECEIVER AND HE KEEPS HIS SPEED. THROW BEHIND OR WIDE AND HE MAY DROP IT, OR SLOW DOWN.'

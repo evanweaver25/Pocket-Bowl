@@ -25,7 +25,6 @@ import {
   stiffChance
 } from './players.js';
 import { GATHER } from './catching.js';
-import { LAB } from './lab.js';
 import { pop } from './popups.js';
 import { stat } from './stats.js';
 import { updateScramble } from './scramble.js';
@@ -199,7 +198,7 @@ function gotThere(d, c) {
 /* The hit. True when it brings the runner down; a juke, a stiff arm or his strength may get him out of it. */
 function tackles(d, c) {
   const faked = c.evade > 0, // mid juke
-    off = LAB.square && !byHand(d) ? offCenter(d, c) : null, // null: every hit counts the same
+    off = byHand(d) ? null : offCenter(d, c), // null: for your own man every hit counts the same
     hit = byHand(d) ? d.lunge > 0 : impact(d, c) > BIG_HIT && !(off > SOLID);
   if (faked && byHand(d) && Math.random() < jukeChance(c, d)) {
     // juked: he misses and stumbles

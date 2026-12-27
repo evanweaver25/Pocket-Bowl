@@ -1,6 +1,7 @@
 /* Bodies: nobody runs through anybody. Once everyone has moved, any two men closer than their shoulders allow are pushed apart,
    and one who was running at the other is turned along his side, so that he goes around him instead of sticking. */
 import { W, clamp } from './constants.js';
+import { LAB } from './lab.js';
 import { G, ball, world } from './state.js';
 
 const GIRTH = 7, // px between two men shoulder to shoulder
@@ -57,6 +58,25 @@ function note(i) {
   ys[i] = men[i].y;
 }
 
+/* RUN PAST: on a pass, a receiver and a defender both running straight up or down the field the same way. */
+function racing(a, b) {
+  if (!LAB.past || G.play.kind !== 'pass' || a.team === b.team || a === ball.carrier || b === ball.carrier)
+    return false;
+  if (a.eng || a.block || b.eng || b.block || a.stun > 0 || b.stun > 0) return false;
+  const u = a.y - a.by,
+    v = b.y - b.by;
+  return u * v > 0 && Math.abs(u) > Math.abs(a.x - a.bx) && Math.abs(v) > Math.abs(b.x - b.bx);
+}
+/* They slip past each other sideways: the one behind neither shoves the other along nor is held up by him. */
+function slip(a, b, dx, dy, room) {
+  const way = Math.sign(dx) || (a.x < W / 2 ? 1 : -1),
+    gap = (Math.sqrt(room * room - dy * dy) - Math.abs(dx)) / 2;
+  a.rub = { who: b, t: G.t };
+  b.rub = { who: a, t: G.t };
+  a.x = clamp(a.x - way * gap, 0, W);
+  b.x = clamp(b.x + way * gap, 0, W);
+}
+
 export function separate() {
   everyone();
   const c = ball.carrier,
@@ -79,6 +99,14 @@ export function separate() {
           room = mine || pals ? SQUEEZE : GIRTH,
           l = Math.hypot(dx, dy);
         if (l >= room) continue;
+        if (racing(a, b)) {
+          slip(a, b, dx, dy, room);
+          a.bumped = b.bumped = G.t;
+          note(i);
+          note(j);
+          touching = true;
+          continue;
+        }
         const nx = l > 0.01 ? dx / l : 1,
           ny = l > 0.01 ? dy / l : 0,
           together = a.eng === b || b.eng === a;

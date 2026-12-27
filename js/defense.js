@@ -4,7 +4,6 @@ import { DRIVE, HELP_PUSH, PUSH, runBlocking } from './blocking.js';
 import { overall } from './overall.js';
 import { CX, W, clamp } from './constants.js';
 import { BITE, WARY } from './adapt.js';
-import { LAB } from './lab.js';
 import { G, ball, userDef, world } from './state.js';
 import { startJump, defPace, fakeOdds, fakeHold, FAKE_SPREAD, runRead } from './players.js';
 import { popFooled } from './popups.js';
@@ -74,7 +73,7 @@ const SLOW = {
 }; // by the call, as shares of the usual read of a quarterback run; Cover 2 and 2 Man are soft enough against a run already
 const EXPECT_FAKE = { all: 1.6 }; // after a lot of play action nobody believes a handoff at first
 export function seeHandoff() {
-  const slow = G.key === 'FAKE' ? EXPECT_FAKE : LAB.smart && SLOW[G.call];
+  const slow = G.key === 'FAKE' ? EXPECT_FAKE : SLOW[G.call];
   if (!slow || G.key === 'RUN') return;
   G.handed = true;
   for (const d of world.defs) {
@@ -200,7 +199,14 @@ function chase(d, c) {
   spot.y += (c.vy || 0) * t * 0.9;
 }
 
+/* RUN PAST (bodies.js): shoulder to shoulder with the receiver he runs with, he does not steer back into him but runs straight on. */
+const RUBS = 0.15; // s after they last touched
+const rubbing = d =>
+  d.rub && G.t - d.rub.t < RUBS && ball.carrier !== d.rub.who && -(d.rub.who.vy || 0) > d.rub.who.speed * 0.8;
+
 function moveToSpot(d, dt) {
+  if (rubbing(d) && !(ball.flying && d.ballT <= 0) && Math.sign(spot.x - d.x) === Math.sign(d.rub.who.x - d.x))
+    spot.x = d.x;
   const dx = spot.x - d.x,
     dy = spot.y - d.y,
     l = Math.hypot(dx, dy);

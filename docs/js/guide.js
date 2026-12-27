@@ -88,6 +88,10 @@ const RATINGS = [
       ['Fast players', 'Each point above 55 counts for more, so the quickest players pull away.'],
       ['Also', 'Longer routes, faster pursuit, and who can run down a ball carrier.'],
       [
+        'Run past them (LAB)',
+        'A receiver going straight up the field slips past a slower man on him, shoulder to shoulder, instead of getting stuck behind him.'
+      ],
+      [
         'AI quarterback',
         "His coach's taste for quarterback runs and scrambles is scaled by his SPD: almost none at 45, all of it at 80. Sneaks ignore it."
       ]
@@ -105,7 +109,7 @@ const RATINGS = [
           " s. It works the same for your players and the computer's."
       ],
       [
-        'Arm tackles (LAB)',
+        'Arm tackles',
         'Where the tackler meets you scales that chance: x' +
           SQUARE +
           ' when he hits you square, up to x' +

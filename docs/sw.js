@@ -2,7 +2,7 @@
    ever complete and from one version: a file that does not match fails the download, and the old copy carries on. */
 const FILES = {
   "app/app.css": "sha256-YoxluIsagY6dEJr2LiOCCTzWqZDOegNxtC52kOWk7+Q=",
-  "app/app.js": "sha256-Hl7wQC8JBZRsN5wHfqGWMYK6EKCd7RHkjYGR9dRxOXc=",
+  "app/app.js": "sha256-ezmlqNSZ/rmSBmRvPrbjIXpxsBI40YDZl1lyvCl7FPw=",
   "app/fonts/OFL.txt": "sha256-cFlgwygaV2XswLWb1O18pZ7tFldIB2vC/D6P2/65RLA=",
   "app/fonts/press-start-2p.woff2": "sha256-QhRLl70pQupgbl2IBoTq4Pe+XIBL3Vex+qxajXaZrm4=",
   "app/icons/icon-180.png": "sha256-bCQSV4f6fYFh09uVQNalookvcgAeB7ad7izYNpAXJhk=",
@@ -21,8 +21,8 @@ const FILES = {
   "js/awards.js": "sha256-VDYAnnk/KP00Z6UPuzNbvbuh0t5QYBJEwSiDULvTObQ=",
   "js/badges.js": "sha256-6auJ1ub86xp4O3ZXZTFmg/rXfdaEmjjS1D5O7DOQhF0=",
   "js/blocking.js": "sha256-g4da/whTm1tWbwhjK/Guel/W0i9xwJb8CDYhpjlgjI8=",
-  "js/bodies.js": "sha256-afxwTu+FU8R1bSSSU5wyHKUhF94RjA5HDvqleqZb6TE=",
-  "js/calls.js": "sha256-k371av6ZhBeqkpT9tOftATjmTISz+/LM/NQMo1Mzr6M=",
+  "js/bodies.js": "sha256-daz9TzmI7ONnyCGYLyPoCcZkfXvDrKTvuNAICCn9DIY=",
+  "js/calls.js": "sha256-lK+/xpAoiDMw4qLMkrPUIOYpIp0qqMjJkNM9pE03qQM=",
   "js/camera.js": "sha256-Y+7r8f4kP3nuf3RoZmVWb5WkMuvBR5JMzgET+Jh/gUY=",
   "js/catching.js": "sha256-Eh51iIHLd8osTLOJZ1kF4xVa9B4nvQ2okj7h8kCVDuA=",
   "js/coach-ui.js": "sha256-BPpH82AOoDA5FGtD1HsIPpT/9uK1AZ3vvW22z5cN2go=",
@@ -32,13 +32,13 @@ const FILES = {
   "js/coverage.js": "sha256-80YDxxXwX2ayFDDPtFYm+V534DzigDvf6KtohbO0Al0=",
   "js/deal-ui.js": "sha256-xXOEYVkNIOtHwd7gKfLC0F8qWDB+28dL4oYguVFIBPs=",
   "js/defcall-ui.js": "sha256-InjXF9NqgGXXqIb1BQs+QibSuzKJdlsRl4l4ntNNolk=",
-  "js/defense.js": "sha256-eCL+pHzSRFElREwTQQTVZYFd91TI9uoueXD18atJe+E=",
+  "js/defense.js": "sha256-fTpKjwG2caF7bdjXU5Sm2NdFKp3ioOZgZ4eWcTK2d3w=",
   "js/draw-kick.js": "sha256-Ik7CC3AgBO/x6PewuQB4RX+RkAyQqDjBmjShxCAl/dI=",
   "js/fallen.js": "sha256-hf6tMC7O0iorFro+EwGmhYdY6T/AtMwedPz/fImOu80=",
   "js/franchise-store.js": "sha256-cch+O4iczv0LVjFN1tUR5Wr7RmOXAdmHjodKq86Mo0o=",
   "js/franchise.js": "sha256-y4mMorrSL/LJZTWGe1vDt1pKAsCWKtO7BXkuRV23F1Q=",
   "js/game.js": "sha256-3IrB5BjaTX07RNDAGl6CjcRDmZC367vynshRHahhRdg=",
-  "js/guide.js": "sha256-Lf5hBo4L6F72ssQTkGbQUgnfc9PtUvC2vPSxQHb05jI=",
+  "js/guide.js": "sha256-FvZ5SrqL/pLfkYcf08RU6lyapBHvJv6zSJgWqld5oDg=",
   "js/home-ui.js": "sha256-HIx/Mp9QDqrj8Bplala1I7IRMg04wG9J6QClka8J13o=",
   "js/hot.js": "sha256-BLtHGbvFDnQJ0iYNBqXOGAE8dB0JJ0b+xCP42QlTzLE=",
   "js/huddle.js": "sha256-/DsWIZ9jsbyUktnYT9tBwuEWCB+rJXQQ9GxHiirrd5M=",
@@ -47,7 +47,7 @@ const FILES = {
   "js/jump.js": "sha256-VbmYpUlhNullEMuz4YEfomu7PxTe+bi689fhMYj5G6A=",
   "js/keyboard.js": "sha256-ZJVA2A/JxHIKaToD+wVxmOQCDbBZwe/ZkqyKTKyJDDw=",
   "js/kicking.js": "sha256-W60Ykr/1bqnkwfK7aj3B8NR01G29rlKg+vprTOM1mjA=",
-  "js/lab.js": "sha256-YVkFDMUmNIXcm5bllUKXcBkMOHfiE8o5F4N4BryWDdI=",
+  "js/lab.js": "sha256-FubTu3M8kdm2bcbElkePD75D3niDt0d7kpAMxWt98/c=",
   "js/main.js": "sha256-QTG0rGorBm7Tbia0ofPyVdXY2kOtie49muh0vvraz9E=",
   "js/menu.js": "sha256-BRDsBb7j6J5nU6FvAl3hYG/L36XzT+BC/IHBrixtYSk=",
   "js/moments.js": "sha256-kmzsNWO+h45F6BmBIJ1E3UIjpqNuU+ODWMOItxxSrfY=",
@@ -81,7 +81,7 @@ const FILES = {
   "js/season.js": "sha256-XbYYmlEsrnp+LgP+TDrB6i/euTzfHwsEYoOc0QobXtM=",
   "js/setup.js": "sha256-mqWGOsqD7TZFcqbOcTFj44rjHo+XnR59ieuQahYL0LY=",
   "js/signing-ui.js": "sha256-7oSRzcTxE7V8lEagPHIlGxeWGXbnO+/NKo6VDDTgm4c=",
-  "js/sim.js": "sha256-zV1ZOlI3ls3Vp+Ei/ZmN9WMnA7DYAUxOOTJRft6CEd0=",
+  "js/sim.js": "sha256-sj3kzRpbA4s21YTotq7uhmwi0AVV/EOerpANQ4VVLeU=",
   "js/simdrive.js": "sha256-rwXzTihGpy1l7yToGLxlF9wy3F4OneckggnXETRQuQQ=",
   "js/sky.js": "sha256-MTsN4lgrhuiGENZcHGa+ErJ1Ew/nFVjt37KsPjH2tkM=",
   "js/sound.js": "sha256-FzvMTV31+iJH/Bi+Lhn4+003kTXvJqozHk3tx8bAYmk=",
@@ -102,7 +102,7 @@ const FILES = {
   "manifest.webmanifest": "sha256-2hM+RYMQcrzvJTNmhgWcSN0gF5RAK+ggfouM1edT1kE="
 };
 const PREFIX = 'pocket-bowl-app-',
-  CACHE = PREFIX + '1.47.0-5dc3b5dc78',
+  CACHE = PREFIX + '1.48.0-c268e105e5',
   full = path => new URL(path, self.registration.scope).href;
 
 self.addEventListener('install', e =>
@@ -112,7 +112,7 @@ self.addEventListener('install', e =>
       try {
         await Promise.all(
           Object.entries(FILES).map(async ([path, integrity]) => {
-            const r = await fetch(full(path) + '?v=1.47.0-5dc3b5dc78', { cache: 'reload', integrity });
+            const r = await fetch(full(path) + '?v=1.48.0-c268e105e5', { cache: 'reload', integrity });
             if (!r.ok) throw new Error(path);
             await cache.put(full(path), r);
           })
