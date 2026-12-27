@@ -2,7 +2,7 @@
    ever complete and from one version: a file that does not match fails the download, and the old copy carries on. */
 const FILES = {
   "app/app.css": "sha256-YoxluIsagY6dEJr2LiOCCTzWqZDOegNxtC52kOWk7+Q=",
-  "app/app.js": "sha256-7DR98VRUy/SsQ0ixV2L7HozaVv7hQGrd3rTP4zUxYOQ=",
+  "app/app.js": "sha256-WDceOMeUBOfJVmky4QIUDGCzsmaluJ5dyUcbIoW8Uu0=",
   "app/fonts/OFL.txt": "sha256-cFlgwygaV2XswLWb1O18pZ7tFldIB2vC/D6P2/65RLA=",
   "app/fonts/press-start-2p.woff2": "sha256-QhRLl70pQupgbl2IBoTq4Pe+XIBL3Vex+qxajXaZrm4=",
   "app/icons/icon-180.png": "sha256-bCQSV4f6fYFh09uVQNalookvcgAeB7ad7izYNpAXJhk=",
@@ -32,7 +32,7 @@ const FILES = {
   "js/coverage.js": "sha256-80YDxxXwX2ayFDDPtFYm+V534DzigDvf6KtohbO0Al0=",
   "js/deal-ui.js": "sha256-xXOEYVkNIOtHwd7gKfLC0F8qWDB+28dL4oYguVFIBPs=",
   "js/defcall-ui.js": "sha256-InjXF9NqgGXXqIb1BQs+QibSuzKJdlsRl4l4ntNNolk=",
-  "js/defense.js": "sha256-7FWDctb7RTDJJV7Q+Fq21eCZ6rC+rU2/3d2gg8tNXKM=",
+  "js/defense.js": "sha256-BRpYYBSNxqLwlyHlRdpJXWEZoSnucFUiluEOeJgvZZE=",
   "js/draw-kick.js": "sha256-Ik7CC3AgBO/x6PewuQB4RX+RkAyQqDjBmjShxCAl/dI=",
   "js/fallen.js": "sha256-hf6tMC7O0iorFro+EwGmhYdY6T/AtMwedPz/fImOu80=",
   "js/franchise-store.js": "sha256-cch+O4iczv0LVjFN1tUR5Wr7RmOXAdmHjodKq86Mo0o=",
@@ -102,7 +102,7 @@ const FILES = {
   "manifest.webmanifest": "sha256-2hM+RYMQcrzvJTNmhgWcSN0gF5RAK+ggfouM1edT1kE="
 };
 const PREFIX = 'pocket-bowl-app-',
-  CACHE = PREFIX + '1.45.1-6379522d2d',
+  CACHE = PREFIX + '1.45.2-09dc0bc28d',
   full = path => new URL(path, self.registration.scope).href;
 
 self.addEventListener('install', e =>
@@ -112,7 +112,7 @@ self.addEventListener('install', e =>
       try {
         await Promise.all(
           Object.entries(FILES).map(async ([path, integrity]) => {
-            const r = await fetch(full(path) + '?v=1.45.1-6379522d2d', { cache: 'reload', integrity });
+            const r = await fetch(full(path) + '?v=1.45.2-09dc0bc28d', { cache: 'reload', integrity });
             if (!r.ok) throw new Error(path);
             await cache.put(full(path), r);
           })

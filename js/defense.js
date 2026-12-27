@@ -176,9 +176,18 @@ function assignment(d, qbHasIt, runLook) {
   else playMan(d);
 }
 
+/* A deep safety is the last man on a run: while the runner is still in front of him he goes for where they will meet, not for
+   where the runner is, or a fast one is past him before he gets there. */
+const MEET = 1; // s ahead at most
+function meetHim(d, c) {
+  const t = Math.min(MEET, Math.hypot(spot.x - d.x, spot.y - d.y) / (d.speed + c.speed * 0.5));
+  head(clamp(spot.x + (c.vx || 0) * t, 4, W - 4), spot.y + Math.min(0, c.vy || 0) * t);
+}
+
 /* After whoever has it: he runs at the man he sees, a moment behind the one who is there. */
 function chase(d, c) {
   headTo(spotted(d, c));
+  if (d.role === 'S' && d.deep && G.play.kind === 'run' && c.y > d.y) meetHim(d, c);
   spot.x += cutOff(d, c, Math.hypot(spot.x - d.x, spot.y - d.y));
   if (G.play.kind !== 'ret') return;
   // coverage men take a pursuit angle instead of chasing from behind
