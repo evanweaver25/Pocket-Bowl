@@ -9,7 +9,6 @@ export const G = {
   q: 1, // quarter (5 in overtime), the seconds left in it, and whether this mode keeps time
   clock: 120,
   clockOn: false,
-  streak: { home: 0, away: 0 }, // passes caught in a row for each side, or below 0 missed in a row (traits.js)
   down: 1,
   losY: START_Y,
   fdY: START_Y - 10 * PPY,
@@ -49,6 +48,7 @@ export const G = {
   blitzWho: [], // the positions sending a man,
   fakeWho: [], // and those only showing one
   scout: false, // whether you see the other team's play art as well as your own (scout.js)
+  subs: true, // your own tired men and specialists come off and on by themselves (jobs.js)
   types: true, // and whether each player's archetype shows over him
   dice: [0.5, 0.5, 0.5, 0.5], // this play's defensive dice (setup.js)
   defPick: null, // your defensive call for this play; null is the coach's

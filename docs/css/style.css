@@ -265,7 +265,7 @@ body{font-family:var(--pixel)}
 #aimHelp span{grid-column:1/-1;text-align:left}
 #opts #aimHelp button{color:#8a94a3;padding:3cqh 0;letter-spacing:-.04em}
 #opts #aimHelp button[aria-pressed="true"]{color:var(--ink);background:var(--gold);border-color:var(--gold)}
-#shows,#optsGo{display:grid;grid-template-columns:1fr 1fr;gap:2cqh}
+#shows,#optsGo{display:grid;grid-template-columns:1fr 1fr;gap:2cqh}#shows{grid-template-columns:repeat(3,1fr)}
 #opts #shows button{color:#8a94a3}
 #opts #shows button[aria-pressed="true"]{color:var(--ink);background:var(--gold);border-color:var(--gold)}
 #opts #optsBack{color:var(--ink);background:var(--gold);border-color:var(--gold)}
@@ -306,6 +306,7 @@ body{font-family:var(--pixel)}
 #screen .goplay{flex:none;font-size:min(2.9cqh,1.32cqw);padding:2.6cqh 0;color:#fff;background:#7c1c45;border:0;border-radius:4.6cqh;box-shadow:0 .8cqh 0 #0006}
 #screen .goplay:active{translate:0 .5cqh;box-shadow:0 .3cqh 0 #0006}
 .look{flex:1;min-width:0;display:flex;flex-direction:column;gap:1.6cqh}
+.look #legs{display:flex;gap:3cqh;justify-content:center;font-size:2cqh}#legs:empty{display:none}#legs span{display:flex;align-items:center;gap:1.4cqh}#legs i{display:block;width:16cqh;height:1.4cqh;background:#2c3a50}#legs b{display:block;height:100%}
 .look canvas{flex:1;min-height:0;width:100%;object-fit:contain;image-rendering:pixelated;display:block}
 #dblitz small{font-size:inherit;margin-left:1.6cqh;color:#8fa3cc}
 #screen #dblitz button[data-is="blitz"]{background:var(--gold);border-color:var(--gold);color:#10203f}
@@ -609,15 +610,6 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%} /* iPhones held sidewa
 .fran .about{text-align:left;font-size:2.1cqh;line-height:1.7;color:var(--chalk)}
 #pop p{line-height:1.7}
 
-/* what a trait does, beside its badge (tips.js) */
-:is(#season,#roster) .badge{cursor:pointer}
-#tip{position:absolute;z-index:9;width:62cqh;display:flex;gap:2cqh;align-items:center;background:#0e141f;border:.6cqh solid var(--chalk);box-shadow:1cqh 1cqh 0 #000;padding:1.8cqh 2cqh;font-family:var(--pixel);font-size:2.05cqh;line-height:1.6;color:var(--chalk);text-align:left;pointer-events:none}
-#tip[hidden]{display:none}
-#tip h3{margin:0;font-weight:400;font-size:2.5cqh;color:var(--gold)}#tip p{margin:.6cqh 0 0}
-#tip .badge{flex:none;width:4.2cqh;height:4.2cqh;margin:0}#tip>.badge{width:7cqh;height:7cqh}
-#tip .mood{display:flex;align-items:center;gap:1.4cqh}
-#tip::before{content:"";position:absolute;left:var(--ax);top:-1.6cqh;width:2.4cqh;height:2.4cqh;background:#0e141f;border:solid var(--chalk);border-width:.6cqh 0 0 .6cqh;transform:translateX(-50%) rotate(45deg)}
-#tip.up::before{top:auto;bottom:-1.6cqh;transform:translateX(-50%) rotate(225deg)}
 
 /* the record book */
 #season .record{color:#4ade6a;font-size:1.9cqh;line-height:1.6}

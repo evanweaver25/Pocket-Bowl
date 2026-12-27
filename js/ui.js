@@ -9,7 +9,9 @@ import { canTimeout, useTimeout } from './rules.js';
 import { chooseTeams } from './teams-ui.js';
 import { K } from './kicking.js';
 import { FORMATIONS, PLAYS, formationOf, isKick, lineUp, playable, tooLong } from './playbook.js';
-import { ROSTER, personnel } from './roster.js';
+import { personnel } from './jobs.js';
+import { left } from './stamina.js';
+import { ROSTER } from './roster.js';
 import { unlockAudio } from './sound.js';
 import { G, userDef, yardsToGo } from './state.js';
 import { STAB, setStatTab, toggleStats } from './stats.js';
@@ -45,13 +47,34 @@ const hasPlays = (t, f) => PLAYS.some(p => p.tag === TABS[t] && playable(p, f) &
 
 let picked = 0; // the play CALL PLAY would run
 
+/* What the backs in this formation have left. */
+function showLegs(five) {
+  $('legs').replaceChildren(
+    ...five
+      .filter(p => p.pos === 'RB')
+      .map(p => {
+        const f = left('home', p) / p.sta,
+          bar = el('i'),
+          full = el('b');
+        full.style.width = f * 100 + '%';
+        full.style.background = f > 0.7 ? '#7dff7d' : f > 0.4 ? '#ffd23f' : '#ff5a3d';
+        bar.appendChild(full);
+        const one = el('span', '', p.name);
+        one.appendChild(bar);
+        return one;
+      })
+  );
+}
 /* Marks a play in the list and draws it large beside it. */
 function pick(i) {
   picked = i;
   const f = formationOf(G.formPick);
   for (const b of $('plays').children) b.classList.toggle('on', +b.dataset.i === i);
   $('goPlay').disabled = tooLong(PLAYS[i]);
-  drawPlayArt($('pprev'), lineUp(PLAYS[i], f), personnel('home', f.pos));
+  const pl = lineUp(PLAYS[i], f),
+    five = personnel('home', f.pos, pl);
+  drawPlayArt($('pprev'), pl, five);
+  showLegs(five);
 }
 
 function showTab(t) {

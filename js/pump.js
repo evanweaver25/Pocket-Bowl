@@ -41,7 +41,7 @@ export function pump(dir) {
     const side = d.x - q.x,
       thatWay = dir ? side * dir > -WRONG_SIDE : Math.abs(side) < MIDDLE;
     if (!thatWay || Math.hypot(d.x - spot.x, d.y - spot.y) > REACT) continue;
-    if (Math.random() >= clamp((95 - d.awr) / 90, 0.08, 0.55) * wise) continue;
+    if (Math.random() >= clamp((95 - d.awr) / 90, 0.08, 0.55) * wise * d.habit.pump) continue;
     d.fooled = clamp(1.3 - d.awr * 0.012, 0.3, 0.9) * half;
     d.mark = spot;
     pop(d, 'confused');

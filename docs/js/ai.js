@@ -3,7 +3,7 @@ import { $, CX, PPY, START_Y, TOP_GOAL, W, airTime, clamp, gauss } from './const
 import { afterKickTag, showResult } from './play-end.js';
 import { doDive, doSidestep, mvg, doStiffArm } from './moves.js';
 import { hurried, launch, scatter } from './passing.js';
-import { offCall, playAction } from './coaches.js';
+import { offCall, playAction, whichPlay } from './coaches.js';
 import { BACK_LINE, look, misread, openness } from './coverage.js';
 import { LAB } from './lab.js';
 import { PUMP_WAIT, pump } from './pump.js';
@@ -23,14 +23,13 @@ import {
   stiffChance
 } from './players.js';
 import { popRead } from './popups.js';
+import { backOf } from './jobs.js';
 import { ROSTER, coachOf, other } from './roster.js';
 import { kicked } from './stats.js';
 import { setupPlay } from './setup.js';
 import { sfx } from './sound.js';
 import { G, ball, world, yardsToGo } from './state.js';
-import { tonight } from './traits.js';
 
-const pick = a => a[Math.floor(Math.random() * a.length)];
 const IDLE = { x: 0, y: 0, active: false };
 
 /* Play caller: the coach's tendencies, by down, distance and field position. Fourth down is a field goal when in range, otherwise it punts, unless it is short enough to go for it.
@@ -40,12 +39,21 @@ export function aiCall() {
     toGo = yardsToGo();
   const drill = G.only === 'def' ? G.drill : '';
   if (G.down === 4 && !drill) {
-    if (toGoal + 17 <= Math.min(50, kickRange(tonight(G.off, ROSTER[G.off].k), 'fg') - 3))
+    if (toGoal + 17 <= Math.min(50, kickRange(ROSTER[G.off].k, 'fg') - 3))
       return { kick: true, dist: Math.round(toGoal + 17) }; // inside 50 and within his leg
     if (!(toGo <= 2 && toGoal < 50) && !(toGo <= 1)) return { punt: true }; // short on the opponent's side of the field it goes for it; otherwise it punts
   }
   const coach = coachOf(G.off),
-    call = offCall(coach, ROSTER[G.off].qb, G.down, toGo, toGoal, id => formationOf(id).pos.includes('RB'), drill),
+    call = offCall(
+      coach,
+      ROSTER[G.off].qb,
+      ROSTER[G.off].skill[2],
+      G.down,
+      toGo,
+      toGoal,
+      id => formationOf(id).pos.includes('RB'),
+      drill
+    ),
     { form } = call;
   let { tag } = call;
   // play action: a coach who runs a lot fakes it more (early downs, with a back to fake to)
@@ -59,22 +67,16 @@ export function aiCall() {
         Math.random() < playAction(coach)
   )
     tag = 'P-ACT';
-  const f = formationOf(form);
-  return {
-    form,
-    idx: pick(
-      PLAYS.map((p, i) => i).filter(
-        i =>
-          PLAYS[i].tag === tag && playable(PLAYS[i], f) && (tag !== 'QB' || (PLAYS[i].qbRun === 'sneak') === call.sneak)
-      )
-    )
-  };
+  const f = formationOf(form),
+    can = PLAYS.filter(p => p.tag === tag && playable(p, f) && (tag !== 'QB' || (p.qbRun === 'sneak') === call.sneak)),
+    name = whichPlay(coach, tag, can.map(p => p.name), backOf(G.off), ROSTER[G.off].ol); // prettier-ignore
+  return { form, idx: PLAYS.findIndex(p => p.name === name) };
 }
 
 /* The computer's field goal is worked out from its kicker's STR and ACC and the distance, and shown as a banner. */
 export function aiFieldGoal(kd) {
   const t = G.off,
-    res = computerKick(tonight(t, ROSTER[t].k), kd),
+    res = computerKick(ROSTER[t].k, kd),
     good = res === 'good',
     miss = res === 'short' ? 'SHORT' : 'WIDE ' + res.toUpperCase();
   kicked(ROSTER[t].k, 'fg', good, kd);
@@ -241,8 +243,6 @@ function scramble(q) {
   return true;
 }
 
-const CUT_WAIT = 0.3; // seconds the computer's runner sticks with a cut before he can go back the other way
-
 /* Lob or bullet? Never a bullet through a man in the lane: it goes over him. With the nearest man behind the receiver a bullet gets
    there before he can. */
 function bulletOdds(q, p) {
@@ -278,6 +278,12 @@ function patience(c) {
 // a stiff arm is for one man: nobody else may be close, as the runner could not get away from him
 const oneOnOne = (c, man) =>
   !world.defs.some(d => d !== man && !d.block && !(d.stun > 0) && Math.hypot(d.x - c.x, d.y - c.y) < c.habit.alone);
+/* Does he spend a juke on this man? He makes up his mind once for each. */
+function triesJuke(c, d) {
+  if (d.sizedUp !== c) [d.sizedUp, d.jukeHim] = [c, Math.random() < c.habit.juke];
+  return d.jukeHim;
+}
+const JUST_CAUGHT = 1; // s after a catch
 const WAY = 26, // px ahead that he looks for men in his way,
   ROOM = 10, // how far to either side of him
   AROUND = 1.5;
@@ -314,7 +320,7 @@ function aiCarrier(c) {
   vx = clamp(vx, -0.9, 0.9);
   const side = Math.abs(vx) < 0.15 ? 0 : Math.sign(vx);
   if (side && side !== c.cutSide) {
-    if (G.t - c.cutAt < CUT_WAIT)
+    if (G.t - c.cutAt < c.habit.cut)
       vx = 0; // too soon to reverse: straight ahead for now
     else {
       c.cutSide = side;
@@ -323,10 +329,11 @@ function aiCarrier(c) {
   }
   const l = Math.hypot(vx, vy);
   // a runner puts his arm in a man he expects to beat, a power back the readiest; otherwise he jukes him
-  if (near && nd < 14 && mvg.cool <= 0) {
+  const early = G.t - c.caughtAt < JUST_CAUGHT ? c.habit.fresh : c.habit.early;
+  if (near && nd < early && mvg.cool <= 0) {
     const arm = !(c.spent > 0) && oneOnOne(c, near) && canStiff(c, near) && stiffChance(c, near) >= c.habit.trust;
-    if (!arm) doSidestep(near.x < c.x ? 1 : -1);
-    else doStiffArm();
+    if (arm) doStiffArm();
+    else if (triesJuke(c, near)) doSidestep(near.x < c.x ? 1 : -1);
   } else if (near && nd < near.reach + 8) {
     const yard = c.y > G.fdY && c.y - PPY <= G.fdY; // a dive gets the first down
     if (yard ? G.down === 4 || c === world.qb : c === world.qb && c.y < G.losY && nd < near.tkR + 2) doDive(); // a quarterback goes down just before he is hit

@@ -2,7 +2,6 @@
 import { reachFor, traffic } from './catching.js';
 import { AIM, LAB, aimShows } from './lab.js';
 import { drawSky } from './sky.js';
-import { drawBadge } from './badges.js';
 import { oval, shape } from './pixel.js';
 import { drawDefArt, drawFieldRoutes } from './art.js';
 import { picking } from './hot.js';
@@ -87,8 +86,7 @@ const TIER_COLOR = {
   tier4: '#4ade6a',
   tier5: '#c58bff'
 }; // as on the roster (style.css)
-const BADGE = 7, // px on the field
-  LETTER = 4; // from one initial to the next
+const LETTER = 4; // from one initial to the next
 
 /* His initials with their top left at (left, top), outlined in black so they read against the grass. */
 function drawInitials(c, p, left, top, color) {
@@ -114,21 +112,10 @@ export const INITIALS_WIDE = LETTER * 2 - 1;
 export const drawTiered = (c, p, ovr, x, top) =>
   drawInitials(c, p, x - (INITIALS_WIDE >> 1), top, TIER_COLOR[tier(ovr)]);
 
-/* A receiver's or back's label just over his head, centred on x: his trait badge, if one counts right now, then his
-   initials in the color of his OVR. `dim` when he cannot be thrown to.
-   Returns how wide it is. */
-function labelWidth(p) {
-  return LETTER * 2 - 1 + (p.badge ? BADGE + 1 : 0);
-}
+/* A receiver's or back's label just over his head, centred on x: his initials in the color of his OVR. `dim` when he cannot
+   be thrown to. */
 function drawLabel(p, x, y, dim) {
-  upright(y, () => {
-    let left = x - (labelWidth(p) >> 1);
-    if (p.badge) {
-      drawBadge(ctx, p.badge, left + BADGE / 2, y - 3.5, BADGE);
-      left += BADGE + 1;
-    }
-    drawInitials(ctx, p, left, y - 2, dim ? '#b0b6c0' : TIER_COLOR[tier(p.ovr)]);
-  });
+  upright(y, () => drawInitials(ctx, p, x - (INITIALS_WIDE >> 1), y - 2, dim ? '#b0b6c0' : TIER_COLOR[tier(p.ovr)]));
 }
 
 const APRON = 26; // px of grass past each sideline, before the dark of the stands
@@ -560,16 +547,8 @@ export function draw() {
       w: w * G.zoom,
       h: h * G.zoom
     });
-  // anyone else whose trait counts right now has its badge over his head
-  for (const p of all) {
-    if (!p?.badge || named.has(p)) continue;
-    const x = Math.round(p.x),
-      y = Math.round(p.y - cy);
-    upright(y, () => drawBadge(ctx, p.badge, x, y - 15, BADGE));
-    taken(x, y - 15, BADGE, BADGE);
-  }
   for (const r of named) {
-    const w = labelWidth(r);
+    const w = INITIALS_WIDE;
     // the label of a man outside the picture stays at its edge
     const x = Math.round(clamp(r.x, G.camX + w / 2 + 2, G.camX + W / G.zoom - w / 2 - 2));
     const y = Math.max(Math.ceil(9 / G.zoom), Math.round(r.y - cy) - 11);

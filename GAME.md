@@ -48,7 +48,7 @@ The defensive alignment shown under your score, and the test scenarios behind th
 | `js/adapt.js` | THEY ADAPT: what kind of play they expect and how they line up for it |
 | `js/catching.js` | The chance of a catch, and what a badly placed ball does to a receiver's stride |
 | `js/weather.js`, `js/sky.js` | The weather, its picker and its effects; drawing it |
-| `js/scout.js` | The OPP ART and TYPES switches in the menu: show the other team's play art (your own is always drawn), and the player types |
+| `js/scout.js` | The OPP ART, TYPES and AUTO SUBS switches in the menu |
 | `js/zoom.js` | The player's own zoom setting, the - and + in the menu |
 | `js/speed.js` | The player's own game speed, the slider in the menu |
 | `js/menu.js` | The MENU button's panel: your settings and the way to the main menu |
@@ -75,8 +75,7 @@ The defensive alignment shown under your score, and the test scenarios behind th
 | `js/season.js` | Season rules: schedule, standings and tie-breaks, playoffs, adding up stats. No drawing or saving |
 | `js/franchise.js` | Franchise rules: contracts, the cap, cuts, free agency, the draft, the turn of the year, the computer's teams, the depth chart. No drawing or saving |
 | `js/coachfit.js`, `js/coach-ui.js` | How a coach suits a roster; the pages to change coaches |
-| `js/traits.js`, `js/badges.js` | Traits (greedy, loyal, icy veins, workhorse, clutch, streaky): who has one and what it does; the pixel badge of each |
-| `js/tips.js` | The bubble that says what a trait does when its badge is tapped in a menu |
+| `js/badges.js` | Pixel badges of the old traits, kept for later; nothing uses them yet |
 | `js/people.js` | Ages, potential, growing and fading, and made-up new players |
 | `js/season-ui.js`, `js/franchise-store.js` | Moving between the franchise's screens, playing and simulating its games; saving it |
 | `js/home-ui.js` | The franchise between games: its home screen, the league and the menu |
@@ -96,7 +95,9 @@ The defensive alignment shown under your score, and the test scenarios behind th
 | `js/input.js`, `js/keyboard.js` | Mouse and touch; the keys |
 | `js/ui.js` | The scoreboards, the play-call screen, timeouts, title views |
 | `js/defcall-ui.js` | The defensive play-call screen |
-| `js/archetypes.js` | What type each player is, from his ratings, how that changes how often he does things, and how far a coach bends to it |
+| `js/archetypes.js` | What type each player is, from what stands out in his ratings, and how that changes what he does on the field |
+| `js/jobs.js` | Who is on the field and who runs which route: types, downs and tired men |
+| `js/stamina.js` | Stamina from one snap to the next, and who needs a rest |
 | `js/coaches.js` | Coaches: play calling and defensive tendencies |
 | `js/teams-ui.js` | Picking your team and the opponent |
 | `js/roster-ui.js` | Roster screen: each team's players and ratings, and its coach |

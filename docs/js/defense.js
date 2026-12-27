@@ -45,7 +45,11 @@ function aiActions(d) {
 export function fakeHandoff(back) {
   const fame = overall(back);
   for (const d of world.defs) {
-    if (Math.random() >= fakeOdds(d, fame) * (G.key === 'FAKE' ? WARY : 1) + (G.key === 'RUN' ? BITE : 0)) continue;
+    if (
+      Math.random() >=
+      fakeOdds(d, fame) * d.habit.bite * (G.key === 'FAKE' ? WARY : 1) + (G.key === 'RUN' ? BITE : 0)
+    )
+      continue;
     d.fooled = fakeHold(d) + Math.random() * FAKE_SPREAD;
     d.mark = back;
     popFooled(d);
@@ -58,7 +62,7 @@ export function takeOff() {
   if (G.committed) return;
   G.committed = true;
   G.leftAt = { x: world.qb.x, y: world.qb.y };
-  for (const d of world.defs) d.readT = d === world.spy ? 0 : runRead(d);
+  for (const d of world.defs) d.readT = d === world.spy ? 0 : runRead(d) * d.habit.sees;
 }
 
 /* The handoff. A man watching his receiver, or minding the deep part of the field, does not see at once who has the ball. */
@@ -76,7 +80,7 @@ export function seeHandoff() {
   for (const d of world.defs) {
     const share =
       d.role === 'DL' || d.blitz ? 0 : (d.deep ? slow.deep : d.cover && !spy(d) ? slow.cover : 0) || slow.all;
-    d.readT = (share || 0) * clamp(0.9 - d.awr * 0.0075, 0.15, 0.7);
+    d.readT = (share || 0) * clamp(0.9 - d.awr * 0.0075, 0.15, 0.7) * d.habit.sees;
   }
 }
 
@@ -123,7 +127,7 @@ function stayDeep(d) {
   if (jump) return headTo(jump);
   if (!far) return head(z.x, z.y);
   const at = seen(d, far);
-  head(z.x * 0.4 + at.x * 0.6, Math.min(z.y, at.y - 14));
+  head(z.x * 0.4 + at.x * 0.6, Math.min(z.y, at.y - 14 - d.habit.range));
 }
 
 /* Zone: pick up whoever enters it, otherwise hold the spot. The better he covers, the more he comes down to a man crossing in

@@ -79,7 +79,7 @@
       <div id="ptabs" class="bar"></div>
       <div class="split">
         <div class="plan"><div id="plays" class="plays"></div><button type="button" id="goPlay" class="goplay">CALL PLAY</button></div>
-        <div class="look"><canvas id="pprev" width="108" height="120" aria-label="The play's routes"></canvas></div>
+        <div class="look"><canvas id="pprev" width="108" height="120" aria-label="The play's routes"></canvas><div id="legs"></div></div>
       </div>
     </div>
 
@@ -115,14 +115,13 @@
         <h2>MENU</h2>
         <div id="speed"><label for="speedBar">SPEED <b id="speedAt">100%</b></label><button type="button" id="speedDown" aria-label="Slower">-</button><input type="range" id="speedBar"><button type="button" id="speedUp" aria-label="Faster">+</button></div>
         <div id="zoom"><span>ZOOM <b id="zoomAt">100</b></span><button type="button" id="zoomOut" aria-label="Zoom out">-</button><button type="button" id="zoomIn" aria-label="Zoom in">+</button></div>
-        <div id="shows"><button type="button" id="scout">OPP ART</button><button type="button" id="types">TYPES</button></div>
+        <div id="shows"><button type="button" id="scout">OPP ART</button><button type="button" id="types">TYPES</button><button type="button" id="subs">AUTO SUBS</button></div>
         <div id="aimHelp" role="group" aria-labelledby="aimName"><span id="aimName">LAB: THROW AIM SHOWS</span></div>
         <div id="optsGo"><button type="button" id="optsMain">&lt; MAIN MENU</button><button type="button" id="optsBack">BACK TO GAME</button></div>
       </div>
     </div>
 
     <div id="pop" data-ui></div>
-    <div id="tip" data-ui role="status" hidden></div>
 
     <div id="title" data-view="home">
       <header>

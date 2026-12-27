@@ -1,10 +1,8 @@
 /* The pieces the franchise pages are built from. */
-import { badge } from './badges.js';
 import { el } from './constants.js';
 import { tier } from './overall.js';
 import { TEAMS } from './roster.js';
 import { button, go, refresh, view } from './season-ui.js';
-import { traitOf } from './traits.js';
 
 export const money = v => '$' + v / 10 + 'M';
 export const rated = v => el('b', tier(v), v);
@@ -29,13 +27,10 @@ export function cells(cls, cols, list) {
   }
   return r;
 }
-/* His name, which opens his page, and the badge of his trait. */
+/* His name, which opens his page. */
 export function person(p) {
   const both = el('span', 'who');
-  both.append(
-    button('link', short(p), () => go('player', { id: p.id })),
-    badge(traitOf(p))
-  );
+  both.append(button('link', short(p), () => go('player', { id: p.id })));
   return both;
 }
 /* Buttons side by side, one of them on; `set` is what a tap changes about the page. */
@@ -72,7 +67,6 @@ export const slot = (text, cls = '') => el('span', 'slot ' + cls, text),
     box(
       'nm',
       button('link', short(p), () => go('player', { id: p.id })),
-      badge(traitOf(p)) || '',
       no ? el('em', 'num', no) : ''
     );
 export const LONG = {

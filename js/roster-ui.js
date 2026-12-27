@@ -1,12 +1,10 @@
 /* The roster screen: one team's players and ratings, offense or defense, grouped by position, and its coach's tendencies. */
 import { archetype } from './archetypes.js';
-import { badge } from './badges.js';
 import { COACHES, describe } from './coaches.js';
 import { $, btn, el, screenEl } from './constants.js';
 import { overall, tier } from './overall.js';
 import { CLUBS, ROSTER, TEAMS, listed } from './roster.js';
 import { IDS } from './teams-ui.js';
-import { TRAITS } from './traits.js';
 
 /* The ratings that do something for each group of positions, in the order shown. */
 const SKILL = ['spd', 'cth', 'blk', 'juk', 'awr', 'sta', 'str'],
@@ -35,34 +33,33 @@ let clubs = TEAMS, // the league being looked at
 
 const rating = (v, cls = '') => el('span', cls + tier(v), v);
 
-/* A player's line. With `deals` the traits about contracts show too. */
-function row(p, cols, deals) {
+/* A player's line. */
+function row(p, cols) {
   const r = el('div', 'rrow'),
     name = el('span', 'nm', p.first + ' ' + p.name),
     type = archetype(p);
   r.dataset.name = p.name;
-  if (p.trait && (deals || TRAITS[p.trait].play)) name.append(badge(p.trait));
   name.appendChild(el('em', 'num', p.no));
   if (type) name.appendChild(el('small', '', type.name));
   r.append(el('span', 'slot', p.pos), name, rating(overall(p), 'ovr '), ...cols.map(k => rating(p[k])));
   return r;
 }
 
-function group([title, positions, cols], players, deals) {
+function group([title, positions, cols], players) {
   const box = el('section'),
     head = el('div', 'rrow h');
   box.style.setProperty('--n', cols.length);
   head.append(...['POS', title, 'OVR', ...cols.map(k => k.toUpperCase())].map(t => el('span', '', t)));
-  box.append(head, ...players.filter(p => positions.includes(p.pos)).map(p => row(p, cols, deals)));
+  box.append(head, ...players.filter(p => positions.includes(p.pos)).map(p => row(p, cols)));
   return box;
 }
 
 /* One club's ratings, offense or defense, under the color key. */
-function ratingsList(club, def, deals) {
+function ratingsList(club, def) {
   const key = el('div', 'rkey'),
     players = listed(club);
   key.append(...KEY.map((text, i) => el('span', 'tier' + (i + 1), text)));
-  return [key, ...(def ? DEFENSE : OFFENSE).map(g => group(g, players, deals))];
+  return [key, ...(def ? DEFENSE : OFFENSE).map(g => group(g, players))];
 }
 
 function build() {

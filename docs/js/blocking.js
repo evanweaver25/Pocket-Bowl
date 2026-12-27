@@ -1,5 +1,5 @@
 /* Pass and run blocking: the offensive line against rushers, block holds and the pocket push. */
-import { W, clamp, nearest } from './constants.js';
+import { PPY, W, clamp, nearest } from './constants.js';
 import { G, ball, world } from './state.js';
 
 /* A block holds for a minimum time, then each second it has a chance to fail. More rushers means more chances for one to win. */
@@ -45,6 +45,7 @@ export function engage(b, d, scale = 1) {
     (HOLD_MIN + HOLD_MEAN * -Math.log(1 - Math.random())) *
     grip(b, d, runBlocking()) *
     scale *
+    (runBlocking() ? d.habit.stuck : d.habit.held) *
     (G.key === 'RUN' && G.pkg !== 'goal' ? (runBlocking() ? SOLD_OUT.run : SOLD_OUT.pass) : 1) *
     (G.play.kind === 'pass' ? PASS_LONGER : 1);
 }
@@ -89,12 +90,20 @@ export function keepBlock(b, tx, ty, pace, dt) {
   return true;
 }
 
-/* The man the center should help with: the best rusher a guard has hold of, and between equals the one pushing harder. */
+/* The man a free lineman should help with: the best rusher the man beside him has hold of, and between equals the one pushing
+   harder. The center helps either guard; a protector helps on both sides of him wherever he plays. */
 function manToDouble(center) {
   let best = null;
-  for (const g of [world.oline[CENTER - 1], world.oline[CENTER + 1]]) {
-    const d = g.eng;
-    if (!d || d.role !== 'DL' || Math.hypot(d.x - center.hx, d.y - center.hy) > center.pickup) continue;
+  const at = world.oline.indexOf(center);
+  for (const g of [world.oline[at - 1], world.oline[at + 1]]) {
+    const d = g?.eng;
+    if (
+      !d ||
+      (d.helper && d.helper !== center) ||
+      d.role !== 'DL' ||
+      Math.hypot(d.x - center.hx, d.y - center.hy) > center.pickup
+    )
+      continue;
     if (!best || d.prs > best.prs || (d.prs === best.prs && d.pushMul > best.pushMul)) best = d;
   }
   return best;
@@ -126,6 +135,13 @@ function blockable(o, d) {
   return (
     o === world.oline[CENTER] && !runBlocking() && !d.beatCenter && d.role === 'DL' && Math.abs(d.homeX - o.hx) < INSIDE
   );
+}
+
+/* A mauler with nobody in front of him on a run goes on to the nearest free man past the line. */
+const CLIMBS = { after: 0.5, reach: 6 * PPY }; // s after the snap, and px
+function upfield(o) {
+  const free = world.defs.filter(d => blockable(o, d) && d.y < o.y && Math.hypot(d.x - o.x, d.y - o.y) < CLIMBS.reach);
+  return nearest(free, o.x, o.y);
 }
 
 /* Offensive line: each lineman fires out at the most dangerous rusher near him and locks up.
@@ -164,7 +180,7 @@ export function updateBlocking(dt) {
         break;
       }
     }
-    if (o === center) stopHelping(o); // whether he still can is settled below
+    if (o.help) stopHelping(o); // whether he still can is settled below
     if (o.eng) continue;
     let tgt = null,
       bd = 1e9;
@@ -177,13 +193,15 @@ export function updateBlocking(dt) {
         tgt = d;
       }
     }
-    const double = o === center && !tgt && !run ? manToDouble(o) : null;
+    const double = (o === center || (o.habit.helps && !o.stays)) && !tgt && !run ? manToDouble(o) : null;
     if (double) {
       helpOut(o, double, dt);
       continue;
     }
     let gx = o.hx,
       gy = o.hy;
+    const next = !tgt && o.habit.climb && runBlocking() && G.t > CLIMBS.after ? upfield(o) : null;
+    if (next) [gx, gy] = [next.x, next.y + 6];
     if (tgt) {
       const dx = world.qb.x - tgt.x,
         dy = world.qb.y - tgt.y,

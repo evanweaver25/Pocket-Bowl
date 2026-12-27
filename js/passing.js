@@ -26,7 +26,6 @@ import { pop } from './popups.js';
 import { sfx } from './sound.js';
 import { G, ball, ptr, userOff, world } from './state.js';
 import { stat } from './stats.js';
-import { countPass } from './traits.js';
 import { say } from './ui.js';
 import { span } from './view.js';
 
@@ -74,14 +73,14 @@ function tryThrow(tx, ty, bullet) {
 
 /* How far a throw strays, in px, the same for your quarterback and the computer's: more the further his ACC is below 100 and the
    longer the throw, and nothing at 100. A defender this close hurries the throw, blocked or not: it strays half as far again,
-   and HURRY_FLAT on top whatever his ACC; but not a man with ice in his veins. */
+   and HURRY_FLAT on top whatever his ACC. */
 const RUSHED = 24, // px
   RUSH_STRAY = 1.5,
   HURRY_FLAT = 2.3; // px: moves a typical throw 0.3 yd further off
 export const hurried = q => world.defs.some(d => Math.hypot(d.x - q.x, d.y - q.y) < RUSHED);
 export function scatter(q, d) {
   const clean = (100 - q.acc) * (0.0525 + d * 0.001225) * (G.sky === 'rain' ? RAIN.stray : 1);
-  return hurried(q) && q.trait !== 'ice' ? clean * RUSH_STRAY + HURRY_FLAT : clean;
+  return hurried(q) ? clean * RUSH_STRAY + HURRY_FLAT : clean;
 }
 
 /* The ring where a throw is aimed: LANDS of every 10 come down inside it, so it grows with everything that makes them stray. */
@@ -90,8 +89,11 @@ const LANDS = 8,
   SMALLEST = (1.2 / 0.9144 / 2) * PPY; // px: 1.2 m across, less is too hard to see
 export const landingRing = d => Math.max(SMALLEST, scatter(world.qb, d) * RINGS);
 
+const LONG_BALL = 18 * PPY, // px of throw
+  BREAKS = 0.6; // the share of the usual time a center fielder takes to read one
 export function launch(tx, ty, bullet) {
-  const d = Math.hypot(tx - world.qb.x, ty - world.qb.y);
+  const d = Math.hypot(tx - world.qb.x, ty - world.qb.y),
+    far = d;
   if (bullet && d > bulletMax(world.qb) * 1.03) bullet = false; // too far for a bullet: it goes up as a lob
   // the wind takes a lob; the computer's quarterback allows for some of it, yours is up to you
   if (!bullet) tx = clamp(tx + drift(airTime(d, false)) * (userOff() ? 1 : 1 - KNOWS_WIND), 4, W - 4);
@@ -127,7 +129,7 @@ export function launch(tx, ty, bullet) {
   if (best && bd < MEANT) best.targeted = true; // thrown at, so not locked down (coverage.js)
   for (const d of world.defs) {
     // defenders read the throw too, quicker if they are aware
-    d.ballT = d.ballDelay;
+    d.ballT = d.ballDelay * (d.deep && d.habit.range && far > LONG_BALL ? BREAKS : 1);
     d.jdec = false;
   }
   // the receiver nearest the landing spot goes after the ball; a bullet is on him at once, so he is quicker to look for it
@@ -384,8 +386,8 @@ function caught(best) {
   ball.y = best.y;
   sfx.catch();
   ball.rcv = best;
+  best.caughtAt = G.t;
   stat(best).rec++;
   sawCatch(best);
   stat(world.qb).cmp++;
-  countPass(G.off, true);
 }

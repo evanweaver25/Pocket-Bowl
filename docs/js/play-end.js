@@ -12,8 +12,8 @@ import { RUNOFF, addScore, aiGoesForTwo, driveOver, otDecided } from './rules.js
 import { sfx } from './sound.js';
 import { G, ball, userOff, world } from './state.js';
 import { kicked, stat } from './stats.js';
+import { rest } from './stamina.js';
 import { startCoast } from './tackle.js';
-import { countPass, tonight } from './traits.js';
 import { setMode, updateHud } from './ui.js';
 
 const teamName = t => ROSTER[t].name;
@@ -146,7 +146,7 @@ function touchdown(p) {
     G.twoNext = true;
     tag = teamName(off) + ' GO FOR TWO';
   } else {
-    const ok = computerKick(tonight(off, ROSTER[off].k), XP_DIST) === 'good';
+    const ok = computerKick(ROSTER[off].k, XP_DIST) === 'good';
     kicked(ROSTER[off].k, 'xp', ok, XP_DIST);
     if (ok) addScore(off, 1);
     tag = ok ? 'EXTRA POINT GOOD' : 'EXTRA POINT NO GOOD';
@@ -265,7 +265,7 @@ function creditPlay({ c, off, tk, sacked }, kind) {
 export function endPlay(kind, why) {
   if (G.mode !== 'live') return;
   startCoast(kind, G.tackler);
-  if (kind === 'incomplete' || kind === 'int') countPass(G.off, false); // a two-point try too
+  rest();
   const c = ball.carrier,
     off = G.off,
     tk = G.tackler;

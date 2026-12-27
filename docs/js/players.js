@@ -5,7 +5,7 @@ import { archetype, habits } from './archetypes.js';
 import { PPY, W, WORLD_H, airTime, clamp, gauss } from './constants.js';
 import { STR_POS } from './roster.js';
 import { OVERALL, overall } from './overall.js';
-import { badgeOf, tonight } from './traits.js';
+import { left } from './stamina.js';
 
 /* Every player carries his own skills (1-99). Each one does what its name says:
    SPD speed         STR strength: breaking tackles and fumbles; a QB's longest throw, a kicker's distance
@@ -16,8 +16,7 @@ import { badgeOf, tonight } from './traits.js';
    BSK ball skills: a defender's break-ups and interceptions
    JUK juking: side step size and how fast it recharges
    AWR awareness: how soon a receiver breaks toward the ball after a throw */
-export function mk(team, role, x, y, him) {
-  const r = tonight(team, him); // what his trait makes of his ratings right now
+export function mk(team, role, x, y, r) {
   return {
     team,
     role,
@@ -48,7 +47,9 @@ export function mk(team, role, x, y, him) {
     spent: 0, // s after a stiff arm: no other one, and no tackle breaks by itself
     mv: null,
     sta: r.sta,
-    stam: r.sta, // stamina cap and what is left of it this play (every snap starts full)
+    stam: left(team, r), // the most stamina he can have, and what is left of it (stamina.js)
+    began: left(team, r), // and what he came into the play with
+    carried: false, // he has had the ball this play
     str: r.str || 50,
     acc: r.acc || 50,
     might: r.pos === 'QB' || r.pos === 'K' ? STR_POS[r.pos] : r.str || 50, // strength in contact: an arm or a leg is not a body
@@ -66,12 +67,9 @@ export function mk(team, role, x, y, him) {
     cov: r.cov,
     bsk: r.bsk || 0,
     juk: r.juk,
-    trait: r.trait,
-    base: him, // his ratings without tonight's boost or slump, for the arrows on his card
-    badge: badgeOf(team, him), // shown over him, if any
-    ovr: OVERALL[r.pos] && overall(r), // tonight's, so a boost or a slump shows in the color of his initials
-    habit: habits(him), // what he tends to choose (archetypes.js)
-    type: archetype(him)?.tag, // its short name, shown over his head while scouting; nothing for a balanced man
+    ovr: OVERALL[r.pos] && overall(r),
+    habit: habits(r), // what he tends to choose (archetypes.js)
+    type: archetype(r)?.tag, // its short name, shown over his head while scouting; nothing for a balanced man
     speed: (34 + r.spd * 0.2 + Math.max(0, r.spd - 55) * 0.15) * (G.sky === 'snow' ? SNOW.speed : 1), // px/s; each point above 55 counts for more, so the fast pull away
     range: 140 + (r.str || 50) * 2.4, // longest throw, px
     catchR: 8 + r.cth * 0.07, // catch radius, px
@@ -114,17 +112,10 @@ export function crowdChance(near) {
   return (near.length > 2 ? 0.5 : 0.3) + clamp((bsk - 62) * 0.002, -0.05, 0.05);
 }
 
-/* Stamina: a juke costs JUKE_COST and a stiff arm STIFF_COST, the juke more as it is the better move. Below his cap a player slows, down to half speed with none left. */
+/* What stamina is spent on: a juke, a stiff arm, and every second with the ball. He gets it back between snaps (stamina.js). */
 export const JUKE_COST = 30,
-  STIFF_COST = 15;
-export const CARRY_DRAIN = 4; // stamina a ball carrier loses every second he has the ball: protecting it slows him, and a long run lets the defense catch up
-/* A workhorse spends less on carrying the ball and on stiff arms. Not on jukes: one or two more of those a run made him unstoppable. */
-const EASY = 2 / 3,
-  EASY_RUN = 0.75;
-const tireless = p => p.trait === 'workhorse';
-export const stiffCost = p => Math.round(STIFF_COST * (tireless(p) ? EASY : 1));
-export const carryDrain = p => CARRY_DRAIN * (tireless(p) ? EASY_RUN : 1);
-export const RUN_SAVED = 1 - EASY_RUN; // the share of it a workhorse is spared
+  STIFF_COST = 15,
+  CARRY_DRAIN = 4;
 /* Hit stick: a defender's lunge is a hit. It costs HIT_COST, and a tackle made with it is far more likely to jar the ball loose. */
 export const HIT_COST = 25,
   HIT_MUL = 2.2;
@@ -206,7 +197,12 @@ export function startJump(d) {
 /* A bullet is a fast flat throw with a short reach: about 15 yards for a QB with 80 STR (a range of 332 px), more for a stronger arm and less for a weaker one. */
 export const bulletMax = q => (15 * PPY * q.range) / 332;
 
-export const tired = p => 1 - 0.5 * (1 - Math.max(0, p.stam) / p.sta);
+/* The share of his speed he has left. What he spends during a play winds him at once: half his speed for all of his stamina.
+   Coming into the play below half of it costs him too, up to WORN with none left. */
+const WINDED = 0.5,
+  WORN = 0.15;
+export const tired = p =>
+  1 - (WINDED * (p.began - Math.max(0, p.stam))) / p.sta - WORN * Math.max(0, 1 - (2 * p.began) / p.sta);
 /* The share of his top speed a defender has, the player's man and the computer's alike: less when tired, and less again while in the air. */
 const JUMP_SLOW = 0.6;
 export const defPace = d => tired(d) * (d.jump > 0 ? JUMP_SLOW : 1);

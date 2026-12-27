@@ -1,6 +1,6 @@
-/* The round badge of each trait, drawn from pixels: as a picture beside a name, and on the field at a player's feet. */
+/* Nothing uses these yet: they were the badges of the old traits, kept for what comes next.
+   Round badges drawn from pixels: as a picture beside a name, and on the field at a player's feet. */
 import { el } from './constants.js';
-import { TRAITS } from './traits.js';
 
 /* 13 x 13 each: # in the first color, o in the second, x in the third. `back` is the disc, `ring` the edge. */
 const ART = {
@@ -80,17 +80,15 @@ function picture(key) {
   return c;
 }
 
-/* Beside his name; nothing for a man without a trait. */
+/* As a picture beside a name; nothing without a key. */
 export function badge(key) {
   if (!key) return '';
   const i = el('img', 'badge');
   i.src = urls[key] ||= picture(key).toDataURL();
-  i.dataset.trait = key;
-  i.onclick = () => {}; // tips.js answers; this makes a touch land on it and not on the button beside it
-  i.alt = TRAITS[key]?.name || '';
+  i.alt = '';
   return i;
 }
-/* A little arrow beside a rating his trait has moved, in the badge's color: up for more, down for less. */
+/* A little arrow beside a rating that has moved, in the badge's color: up for more, down for less. */
 const ARROW = ['...#...', '..###..', '.#####.', '#######', '..###..', '..###..', '..###..'];
 export function arrow(key, up) {
   const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg'),

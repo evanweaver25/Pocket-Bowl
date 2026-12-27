@@ -6,7 +6,6 @@ import { defLayout } from './calls.js';
 import { LINE, isKick } from './playbook.js';
 import { overall } from './overall.js';
 import { INITIALS_WIDE, drawTiered } from './render.js';
-import { tonight } from './traits.js';
 import { G, world } from './state.js';
 
 function strokeRoute(c, pts, o) {
@@ -220,7 +219,7 @@ export function drawPlayArt(cvs, pl, five) {
     drawTiered(
       c,
       five[i],
-      overall(tonight('home', five[i])),
+      overall(five[i]),
       Math.round(clamp(p.x, edge, cvs.width - edge)),
       Math.min(Math.round(p.y) + 5, cvs.height - 6)
     );

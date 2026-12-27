@@ -1,13 +1,12 @@
 /* The ratings guide: every rating, and what it changes in the game. Example numbers come from mk() itself, so they cannot drift from the real formulas. */
 import { MOST, catchChance, reachFor, traffic } from './catching.js';
 import { LAB } from './lab.js';
+import { BACK, COMES_BACK, GOES_OFF } from './stamina.js';
 import { ARMS, SQUARE } from './tackle.js';
 import { $, PPY, TEMPO, el, screenEl } from './constants.js';
 import {
   CARRY_DRAIN,
   JUKE_COST,
-  RUN_SAVED,
-  stiffCost,
   STIFF_COOL,
   STIFF_COST,
   STIFF_HIT,
@@ -422,17 +421,34 @@ const RATINGS = [
   [
     'STA',
     'STAMINA',
-    'Refills to the cap on every snap.',
+    'The most he can have. What he spends stays spent: he gets some back after each snap, and all of it at halftime.',
     [
       [
         'Speed',
-        'A ball carrier or a defender slows as stamina drops: half speed at zero. A defender also moves slower while jumping.'
+        'What he spends during a play winds him: he would be down to half speed after spending all of it. Starting a play below half his stamina slows him too, by up to 15%. A defender also moves slower while jumping.'
       ],
       [
         'Carrying the ball',
         'A ball carrier loses ' +
           (CARRY_DRAIN * TEMPO).toFixed(1) +
           ' stamina every second, so a long run slows him and the defense catches up. A QB still in the pocket does not lose any.'
+      ],
+      [
+        'Getting it back',
+        BACK.ball +
+          ' after a snap on which he had the ball, ' +
+          BACK.on +
+          ' if he did not, ' +
+          BACK.off +
+          ' if he was off the field.'
+      ],
+      [
+        'Coming off',
+        'A back, receiver, tight end or defensive lineman below ' +
+          GOES_OFF * 100 +
+          '% sits down for the next man until he is back to ' +
+          COMES_BACK * 100 +
+          '%. Linemen tire from fighting their blocker, so a long drive wears them down. For your team, AUTO SUBS in the menu turns this off.'
       ],
       [
         'Spending it',
@@ -449,58 +465,43 @@ const RATINGS = [
   [
     'TYPE',
     'ARCHETYPES',
-    'What kind of player he is, worked out from his ratings against the rest of his position. Ratings decide whether something works; his type decides how often he tries it. The type is under his name on the roster screen, and BALANCED means nothing stands out. The TYPES button beside the field before the snap shows it over each head: GS Gunslinger, FG Field General, SC Scrambler, PWR Power, ELU Elusive, REC Receiving, DP Deep Threat, POS Possession, BLK Blocker, BLZ Blitzer, COV Coverage, RS Run Stopper, BH Ball Hawk, LCK Lockdown, EN Enforcer. It guides the computer and your teammates, never the player you are steering.',
+    'What he does best for his own level: his ratings are set against his position, how good he is overall is taken out, and what still stands out names him. BALANCED means nothing does. In a franchise it is settled when he enters the league. A type can lean his coach toward some calls, give him a job on some downs, and guide what he does when nobody steers him. The TYPES button in the menu shows it over each head.',
     [
+      ['Gunslinger (QB, GS)', 'More deep calls. Prefers the deep man and throws into tighter windows.'],
+      ['Field General (QB, FG)', 'More medium passes. Waits longer for the long routes, seldom runs.'],
+      ['Scrambler (QB, SC)', 'More quarterback runs. Takes off more.'],
+      ['Power (RB, PWR)', 'More dives. Comes in with a yard or two to go. Stiff arms first and saves his jukes.'],
+      ['Elusive (RB, ELU)', 'More sweeps and draws. Jukes sooner and cuts back quicker, so he tires sooner.'],
+      ['Receiving (RB, REC)', 'More screens. Comes in on third and long. The quarterback looks to him sooner.'],
+      ['Deep Threat (WR, DP)', 'Usually gets the deepest route, and is looked for there.'],
+      ['Possession (WR, POS)', 'Usually gets the shortest route, and is looked for there.'],
+      ['Playmaker (WR, PLY)', 'Usually lines up inside. Jukes right after the catch.'],
+      ['Receiving (TE, REC)', 'Fewer sets without a tight end. First one in on third and long.'],
+      ['Blocker (TE, BLK)', 'More sets with two tight ends. First one in with a yard or two to go. Thrown to less.'],
+      ['Mauler (OL)', 'Sweeps go to his side. With nobody to block on a run he goes on to the next man.'],
+      ['Protector (OL)', 'With nobody to block on a pass he helps the man beside him.'],
       [
-        'QB',
-        'Gunslinger: more deep throws, to tighter windows. Field General: waits longer for his long routes, runs less. Scrambler: takes off more.'
+        'Rusher (DL, RSH)',
+        'Comes in on third and long. Gets off pass blocks sooner and run blocks later; slow to see a runner.'
       ],
+      ['Run Stuffer (DL, STF)', 'Comes in with a yard or two to go. Gets off run blocks sooner and pass blocks later.'],
+      ['Blitzer (LB, BLZ)', 'More blitzes, and he is the one sent. Goes for the sack.'],
+      ['Coverage (LB, COV)', 'Plays with five or six defensive backs. Jumps for more passes.'],
+      ['Run Stopper (LB, RS)', 'Plays in the base defense. Sees a handoff sooner and hits hard, but buys more fakes.'],
+      ['Lockdown (CB, LCK)', 'More man coverage, and he takes their best receiver. Few gambles.'],
       [
-        'RB',
-        'Power: stiff arms sooner, even with a second man near. Elusive: jukes unless the arm is a safe bet. Receiving: thrown to more.'
+        'Ball Hawk (CB and S, BH)',
+        'A corner brings more zone and plays outside. Jumps for more passes, buys more pump fakes.'
       ],
+      ['Enforcer (S, EN)', 'Always the strong safety. More safety blitzes and big hits.'],
       [
-        'WR and TE',
-        'Deep Threat: looked for downfield. Possession: looked for on short throws. Blocker (TE): thrown to less.'
-      ],
-      [
-        'LB',
-        'Blitzer: sent most often, and goes for the sack. Coverage: rarely sent, jumps for more passes. Run Stopper: more big hits.'
-      ],
-      [
-        'CB and S',
-        'Ball Hawk: jumps for more passes. Lockdown: stays with his man, fewer jumps and big hits. Enforcer: more big hits, sent more often.'
+        'Center Field (S, CF)',
+        'Always the deep safety. More calls with one man deep. Stays back and breaks sooner on long balls.'
       ],
       [
         'The coach',
-        'He still makes the calls. How far he bends them to his players is ADAPTS on his card, and it never moves a call by more than 10 points: a Blitzer brings more blitzes, a Gunslinger more deep calls, a Scrambler more quarterback runs.'
+        'He still makes the calls. How far he bends them to his players is ADAPTS on his card, and it never moves a call by more than 10 points. Your own calls are yours; the jobs count for both teams. A man loses his job to a better player by 10 OVR or more.'
       ]
-    ]
-  ],
-  [
-    'TRAIT',
-    'TRAITS',
-    'What sets some players apart, one at most each, and more often the better ones. The badge is beside his name; tap it to see what it does. In a game it shows only while it counts: left of a receiver’s or back’s initials, or over anyone else’s head. The initials are in the color of his OVR right now. A rookie’s shows once he is drafted.',
-    [
-      ['Icy Veins (QB)', 'A defender close to him does not make his throws stray any further.'],
-      [
-        'Streaky (QB)',
-        'Three completions in a row put a fire badge over his head: +8 to all his ratings until a pass is not caught. Three misses in a row put a snowflake there: -8 until one is. In between he has no badge in a game. An interception is a miss; runs and sacks do not count. It changes from one snap to the next.'
-      ],
-      [
-        'Workhorse (RB)',
-        'Running with the ball tires him ' +
-          RUN_SAVED * 100 +
-          '% less, and a stiff arm costs him ' +
-          stiffCost({ trait: 'workhorse' }) +
-          ' stamina.'
-      ],
-      [
-        'Clutch',
-        '+8 to all his ratings but STA in the fourth quarter and overtime while the teams are within 8 points. The badge shows while it lasts. No offensive lineman has it.'
-      ],
-      ['Greedy', 'Franchise: every new deal costs 10% more. What a rookie is paid is fixed.'],
-      ['Loyal', 'Franchise: he signs again for 15% less while his old team is the only one that can have him.']
     ]
   ]
 ];

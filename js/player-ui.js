@@ -1,6 +1,5 @@
 /* One player of the franchise: who he is, his ratings, contract, years, awards and stats, with the buttons to sign, draft or cut him. */
 import { archetype } from './archetypes.js';
-import { badge } from './badges.js';
 import { el } from './constants.js';
 import { maySquad, onClock, squad, yearOf } from './franchise.js';
 import { lockPct } from './awards.js';
@@ -13,7 +12,6 @@ import { LONGEST } from './stats.js';
 import { down, pop, quick, up } from './deal-ui.js';
 import { top } from './office-ui.js';
 import { box, cells, payYears, rated, tabs } from './parts-ui.js';
-import { traitOf } from './traits.js';
 
 function panel(title, ...inside) {
   const box = el('div', 'panel');
@@ -228,10 +226,7 @@ export function playerPage(host, f) {
           : p.held === 'draft' && f.phase === 'draft' && onClock(f)
             ? [button('go', 'DRAFT', ask('draft'))]
             : [];
-  who.append(
-    badge(traitOf(p)),
-    el('small', '', (p.team || (p.held && p.held !== 'draft') ? p.pos : groupOf(p.pos)) + ' - ' + status(p))
-  );
+  who.append(el('small', '', (p.team || (p.held && p.held !== 'draft') ? p.pos : groupOf(p.pos)) + ' - ' + status(p)));
   top(
     host,
     f,

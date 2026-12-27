@@ -12,7 +12,8 @@ import { PLAYS, formationOf, isKick, LINE, lineUp, playable, tooLong } from './p
 import { defCall } from './coaches.js';
 import { lineUpFor } from './adapt.js';
 import { mk, setRoute } from './players.js';
-import { ROSTER, coachOf, other, eleven, personnel } from './roster.js';
+import { eleven, personnel } from './jobs.js';
+import { ROSTER, coachOf, other } from './roster.js';
 import { G, ball, userDef, userOff, world, yardsToGo } from './state.js';
 
 const PRESS = 0.5, // share of his usual cushion a man leaves in press coverage
@@ -49,7 +50,7 @@ export function setupPlay() {
     depth = y0 + pl.qbBack * PPY;
   world.qb = mk(OT, 'QB', CX, drops ? y0 + Math.max(1, pl.qbBack - DROP) * PPY : depth, ROSTER[OT].qb);
   world.qb.dropTo = drops ? depth : 0;
-  const five = personnel(OT, form.pos);
+  const five = personnel(OT, form.pos, pl);
   world.recv = pl.players.map((def, i) => {
     const p = mk(OT, 'WR', def.x, y0 + def.back * PPY, five[i]);
     setRoute(p, def.route, def.cont);
@@ -63,7 +64,7 @@ export function setupPlay() {
   const readRun = pl.kind === 'run' && pl.qbRun !== 'draw' ? 0.8 : 1, // the defense reads a run a bit faster
     at = yd => Math.max(4, y0 - yd * PPY);
   const layout = defLayout(pl, G.pkg, G.call, coachOf(DT)),
-    men = eleven(DT, layout);
+    men = eleven(DT, layout, five);
   world.defs = layout.map((L, i) => {
     const d = mk(DT, L.role, L.x, at(L.yd), men[i]);
     d.homeX = d.x;
@@ -213,6 +214,7 @@ export function showDefense() {
 export function rollPlay() {
   G.dice = [Math.random(), Math.random(), Math.random(), Math.random()];
   G.mirror = Math.random() < 0.5;
+  G.trade = Math.random(); // whether the receivers trade places for their routes (jobs.js)
 }
 
 /* What the defensive coach goes by: who they have out there, and the down, distance and time. */

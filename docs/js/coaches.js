@@ -17,7 +17,7 @@
    blitz   how often he sends an extra man, and `send` the positions he may send
    fake    how often one of those only shows blitz, and drops back at the snap
    flex    how far he bends his calls to what his players do best (0 not at all, 1 fully; archetypes.js) */
-import { blitzPull, nudge, pull } from './archetypes.js';
+import { blitzPull, is, nudge, pull } from './archetypes.js';
 import { clamp } from './constants.js';
 import { legs } from './players.js';
 
@@ -345,22 +345,60 @@ export function passShares(coach) {
 }
 export const playAction = coach => coach.action ?? 0.08 + coach.run * 0.25;
 
-/* A big arm talks him into a few more deep ones: the share of DEEP moves, the others keep their balance. */
-function goDeeper(w, coach, qb) {
-  const all = w.SHORT + w.MEDIUM + w.DEEP,
-    share = w.DEEP / all,
-    want = nudge(share, coach.flex, pull(qb, 'GUNSLINGER'));
-  return want === share ? w : { ...w, DEEP: ((all - w.DEEP) * want) / (1 - want) };
+/* His men talk him into a few more of what suits them: the share of `tag` moves, the others keep their balance. */
+function more(w, tag, coach, lean) {
+  const all = Object.values(w).reduce((a, b) => a + b, 0),
+    share = (w[tag] || 0) / all,
+    want = Math.min(0.99, nudge(share, coach.flex, lean));
+  return want === share ? w : { ...w, [tag]: ((all - w[tag]) * want) / (1 - want) };
+}
+/* A big arm: deep passes. A field general: medium ones. */
+const passes = (w, coach, qb) =>
+  w.DEEP && is(qb, 'GUNSLINGER')
+    ? more(w, 'DEEP', coach, 1)
+    : w.MEDIUM && is(qb, 'FIELD GENERAL')
+      ? more(w, 'MEDIUM', coach, 1)
+      : w;
+/* A blocking tight end: more sets with two of them, from a coach who uses them. A receiving one: fewer sets without any. */
+function favorites(coach, end) {
+  if (is(end, 'BLOCKER') && coach.sets['2te']) return more(coach.sets, '2te', coach, 1);
+  if (!is(end, 'RECEIVING') || !coach.sets['5wr']) return coach.sets;
+  const all = Object.values(coach.sets).reduce((a, b) => a + b, 0),
+    none = coach.sets['5wr'] / all,
+    want = 1 - nudge(1 - none, coach.flex, 1);
+  return { ...coach.sets, '5wr': ((all - coach.sets['5wr']) * want) / (1 - want) };
+}
+/* Which run or short pass it is, out of those `can` be called: a power back brings more dives, an elusive one more sweeps and
+   draws, a receiving one more screens. A sweep goes behind the maulers when one side has more of them. */
+export function whichPlay(coach, tag, can, back, line) {
+  const named = part => can.filter(n => n.includes(part)),
+    even = Object.fromEntries(can.map(n => [n, 1]));
+  if (tag === 'SHORT' && is(back, 'RECEIVING') && can.includes('RB SCREEN'))
+    return weighted(more(even, 'RB SCREEN', coach, 1));
+  if (tag !== 'RUN' && !(tag === 'QB' && can.length > 1)) return weighted(even); // a sneak is the only one of its kind
+  const kind = { DIVE: named('DIVE').length, SWEEP: named('SWEEP').length, DRAW: named('DRAW').length };
+  let w = kind;
+  if (tag === 'RUN' && is(back, 'POWER')) w = more(kind, 'DIVE', coach, 1);
+  if (tag === 'RUN' && is(back, 'ELUSIVE')) {
+    const less = 1 - nudge(1 - kind.DIVE / can.length, coach.flex, 1);
+    w = { ...kind, DIVE: ((can.length - kind.DIVE) * less) / (1 - less) };
+  }
+  const pick = weighted(w);
+  if (pick !== 'SWEEP') return named(pick)[0];
+  const count = pos => line.filter(p => pos.includes(p.pos) && is(p, 'MAULER')).length,
+    side = Math.sign(count(['RG', 'RT']) - count(['LT', 'LG'])) || (Math.random() < 0.5 ? -1 : 1);
+  return named(side < 0 ? 'SWEEP LEFT' : 'SWEEP RIGHT')[0];
 }
 
 /* The kind of play and the formation for this down and distance. A handoff only comes from a formation with a running
    back; a quarterback run comes from any. With a yard to go the quarterback run is a sneak, which takes no speed.
    `drill` (defense only practice) settles the kind of play: RUN, PASS, P-ACT or QB. */
-export function offCall(coach, qb, down, toGo, toGoal, hasBack, drill = '') {
+export function offCall(coach, qb, end, down, toGo, toGoal, hasBack, drill = '') {
+  const likesBest = favorites(coach, end);
   const when = toGo <= 2 ? 'short' : toGo >= 8 && down >= 2 ? 'long' : down === 1 ? 'first' : 'other';
   const scale = { short: 1.1, long: 0.22, first: 1, other: 0.55 }[when];
   const run = drill ? drill === 'RUN' || drill === 'QB' : Math.random() < clamp(coach.run * scale, 0, 0.9);
-  let tag = run ? 'RUN' : weighted(goDeeper(passWeights(coach, when), coach, qb));
+  let tag = run ? 'RUN' : weighted(passes(passWeights(coach, when), coach, qb));
   if (toGoal < 8 && tag === 'DEEP') tag = 'MEDIUM';
   const sneak = toGo <= 1;
   if (
@@ -369,8 +407,8 @@ export function offCall(coach, qb, down, toGo, toGoal, hasBack, drill = '') {
       ? drill === 'QB'
       : Math.random() < (sneak ? coach.qbRun : nudge(coach.qbRun * legs(qb), coach.flex, pull(qb, 'SCRAMBLER'))))
   )
-    return { tag: 'QB', sneak, form: weighted(coach.sets) };
-  const sets = Object.entries(coach.sets).filter(([id]) => !(run || drill === 'P-ACT') || hasBack(id));
+    return { tag: 'QB', sneak, form: weighted(likesBest) };
+  const sets = Object.entries(likesBest).filter(([id]) => !(run || drill === 'P-ACT') || hasBack(id));
   return { tag, form: weighted(Object.fromEntries(sets)) };
 }
 
@@ -400,10 +438,16 @@ function likes(coach, pkg, man, long) {
    formation gets the same answer. `def` is his defense: a blitzer among the men he sends brings more blitzes. */
 export function defCall(coach, when, dice, def) {
   const pkg = weighted(packages(coach, when), dice[0]),
-    man = dice[1] < coach.man,
+    [corner] = def.filter(p => p.pos === 'CB'),
+    deep = def.some(p => is(p, 'CENTER FIELD')),
+    // a lockdown corner is an argument for man, a ball hawk for zone, and a center fielder for one man deep
+    inMan = is(corner, 'BALL HAWK')
+      ? 1 - nudge(1 - coach.man, coach.flex, 1)
+      : nudge(coach.man, coach.flex, pull(corner, 'LOCKDOWN')),
+    man = dice[1] < inMan,
     call = weighted(
-      likes(coach, pkg, man, when.long),
-      man ? dice[1] / coach.man : (dice[1] - coach.man) / (1 - coach.man)
+      likes({ ...coach, single: nudge(coach.single, coach.flex, +deep) }, pkg, man, when.long),
+      man ? dice[1] / inMan : (dice[1] - inMan) / (1 - inMan)
     ),
     who = coach.send[Math.floor(dice[3] * coach.send.length)],
     rate = nudge(coach.blitz, coach.flex, Math.max(...who.map(role => blitzPull(def, role)))),

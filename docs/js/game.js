@@ -17,6 +17,7 @@ import { clearPops } from './popups.js';
 import { openReport } from './report.js';
 import { ROSTER, coachOf, other, setTeams } from './roster.js';
 import { TIMEOUTS, aiWantsTimeout, newRules, otDecided, spendRunoff, startOvertime, useTimeout } from './rules.js';
+import { freshen } from './stamina.js';
 import { currentCall, rollPlay, setupPlay } from './setup.js';
 import { sfx } from './sound.js';
 import { G, ball, ptr, userDef, userOff, world } from './state.js';
@@ -36,8 +37,8 @@ export function startGame(only = 'both', mine, theirs, fixture = null) {
   G.only = only;
   resetStats();
   newRules();
-  G.streak = { home: 0, away: 0 }; // passes caught in a row, or below 0 missed in a row (traits.js)
   resetHabits();
+  freshen();
   rollSky();
   resetJumps();
   resetSpy();
@@ -286,6 +287,7 @@ export function nextPlay() {
       G.q++;
       G.clock = QUARTER;
       if (done === 2) {
+        freshen();
         G.to = { home: TIMEOUTS, away: TIMEOUTS };
         // the second half starts with a kickoff the other way from the first; whatever was pending ends with the half
         if (G.only === 'both') G.change = { team: 'away', losY: START_Y, kickoff: 'home' };

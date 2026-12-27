@@ -18,7 +18,6 @@ import { updateLive, updateRoam } from './sim.js';
 import { updateCamera } from './camera.js';
 import { ST } from './stats.js';
 import { franchiseTeams, initSeason } from './season-ui.js';
-import { arrow } from './badges.js';
 import { short } from './parts-ui.js';
 import { initReport } from './report.js';
 import { initRoster } from './roster-ui.js';
@@ -30,7 +29,6 @@ import { initZoom } from './zoom.js';
 import { initMenu } from './menu.js';
 import { TIMEOUTS, newRules } from './rules.js';
 import { coast } from './tackle.js';
-import { initTips } from './tips.js';
 import { tickPops } from './popups.js';
 import { initSpeed, pace } from './speed.js';
 import { G, ball, userDef, userOff, world } from './state.js';
@@ -52,11 +50,7 @@ function update(dt) {
     $('who').replaceChildren(
       el('b', '', short(who)),
       el('br'),
-      ...stats.flatMap((k, i) => {
-        const was = who.base?.[k],
-          moved = was !== undefined && who[k] !== was;
-        return [(i ? '\n' : '') + k.toUpperCase() + ' ' + who[k], moved ? arrow(who.badge, who[k] > was) : ''];
-      })
+      stats.map(k => k.toUpperCase() + ' ' + who[k]).join('\n')
     );
   }
   const mm = ud || movesMode(),
@@ -150,7 +144,6 @@ function boot(d) {
   initHuddle();
   initSeason();
   initReport();
-  initTips();
   newRules();
   if (d && d.teams && d.teams.every(id => TEAMS[id])) {
     if (d.fixture) franchiseTeams(...d.teams);
@@ -182,6 +175,8 @@ function boot(d) {
     G.sky = d.sky || 'clear';
     G.wind = d.wind || 0;
     G.habits = d.habits || null;
+    if (d.stam) [G.stam, G.resting] = [d.stam, d.resting];
+    G.trade = d.trade ?? 0;
     G.sold = d.sold || { home: 0, away: 0 };
     G.jumps = d.jumps || { home: {}, away: {} };
     G.ran = d.ran || { home: 0, away: 0 };
@@ -243,6 +238,9 @@ window.claude?.hot?.snapshot(() => ({
   sky: G.sky,
   wind: G.wind,
   habits: G.habits,
+  stam: G.stam,
+  resting: G.resting,
+  trade: G.trade,
   sold: G.sold,
   jumps: G.jumps,
   ran: G.ran,
