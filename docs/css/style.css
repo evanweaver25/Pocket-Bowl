@@ -56,15 +56,20 @@ body{font-family:var(--pixel)}
 #pdef,#pname{display:none;color:#7dff7d}
 #screen:is([data-mode="pre"],[data-mode="live"],[data-mode="dead"]) #pdef:not(:empty),#screen:is([data-mode="pre"],[data-mode="live"],[data-mode="dead"]) #pname:not(:empty){display:block}
 #man,#info{top:calc(var(--top) + 88*var(--p));padding:calc(6*var(--p)) 0}
-/* as tall with one line of a name or a play as with two */
-#man{align-content:center;min-height:calc(7*1.57em + 1.57*max(5px,6*var(--p)) + 29*var(--p))}
+/* the player panel starts higher and packs tighter than the other, so that his game fits under his ratings, clear of the button */
+#man{top:calc(var(--top) + 85*var(--p));align-content:start;padding:calc(3*var(--p)) 0 calc(4*var(--p));gap:calc(2*var(--p))}
 #info{align-content:start;min-height:calc(5*1.57em + 26*var(--p))}
-#who{white-space:pre-line}
+#who{white-space:pre-line;line-height:1.3}
+#who .rule{display:block;margin:1px 6px;border-top:1px solid #ffffff40}
+#who .key,#who .num{display:block;white-space:nowrap}
+#who .key{color:#8fa3c0;font-size:.72em;line-height:1.2}
+#who .num{color:#5fd7ff}
+#who .num.long{font-size:.82em}
 #who .arrow{width:1em;height:1em;margin-left:.45em;vertical-align:-.12em;shape-rendering:crispEdges}
 #who b{font-weight:400;color:var(--gold)}
 #who b.long{font-size:.84em}
 #who em{font-style:normal;font-size:.84em;white-space:nowrap;color:#7dff7d}
-#sta{visibility:hidden;font-size:max(5px,6*var(--p));padding:0 calc(5*var(--p))}
+#sta{visibility:hidden;line-height:1.3;margin-top:-1px;font-size:max(5px,6*var(--p));padding:0 calc(5*var(--p))}
 #sta.on{visibility:visible}
 #sta i{display:block;height:calc(5*var(--p));background:#2c3a50;margin-top:calc(2*var(--p))}
 #sta i b{display:block;height:100%;width:100%;background:#7dff7d}

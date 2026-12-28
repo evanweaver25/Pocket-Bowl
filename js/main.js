@@ -33,10 +33,12 @@ import { initSpeed, pace } from './speed.js';
 import { G, ball, userDef, userOff, world } from './state.js';
 import { buildCalls, setMode, updateHud } from './ui.js';
 import { archetype } from './archetypes.js';
+import { statLines } from './panel.js';
 
 let lastMM = '', // what the HUD last showed, so it is only redrawn when that changes
-  lastWho = null,
-  lastClock = -1;
+  lastPanel = '',
+  lastClock = -1,
+  atSnap = null; // everybody's stats when the ball was snapped: the panel holds them until the play is over
 
 // types too long for one line of the player panel
 const SHORT_TYPES = {
@@ -52,8 +54,12 @@ function update(dt) {
   tickAmbience(dt);
   const ud = userDef() && !G.simPlay,
     who = ud ? world.ctrl : ball.carrier || world.ctrl;
-  if (who && who !== lastWho) {
-    lastWho = who;
+  if (G.mode !== 'live') atSnap = null;
+  else atSnap ||= structuredClone(ST);
+  const lines = who ? statLines(who, (atSnap || ST)[who.id]) : [],
+    panel = who ? who.id + lines.join() : '';
+  if (who && panel !== lastPanel) {
+    lastPanel = panel;
     const stats = ud
       ? ['spd', 'tkl', 'cov', who.role === 'DL' ? 'prs' : 'bsk']
       : ['spd', 'str', who.pos === 'QB' ? 'acc' : 'cth', 'juk'];
@@ -62,7 +68,12 @@ function update(dt) {
       el('b', who.name.length > 9 ? 'long' : '', who.name),
       el('br'),
       ...(type ? [el('em', '', SHORT_TYPES[type.name] || type.name), el('br')] : []),
-      stats.map(k => k.toUpperCase() + ' ' + who[k]).join('\n')
+      stats.map(k => k.toUpperCase() + ' ' + who[k]).join('\n'),
+      ...(lines.length ? [el('span', 'rule')] : []),
+      ...lines.flatMap(([label, numbers]) => [
+        el('span', 'key', label),
+        el('span', numbers.length > 9 ? 'num long' : 'num', numbers)
+      ])
     );
   }
   const mm = ud || movesMode(),
