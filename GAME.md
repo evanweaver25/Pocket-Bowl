@@ -46,7 +46,7 @@ The defensive alignment shown under your score, and the test scenarios behind th
 | `js/view.js` | The screen's shape, the field's window, the thumbs' sides, and turning everything when the phone is held upright |
 | `js/lab.js` | The LAB switches |
 | `js/adapt.js` | THEY ADAPT: what kind of play they expect and how they line up for it |
-| `js/catching.js` | The chance of a catch, and what a badly placed ball does to a receiver's stride |
+| `js/catching.js` | How a receiver goes after the ball, the chance of a catch, and the balance and speed he makes it with |
 | `js/weather.js`, `js/sky.js` | The weather, its picker and its effects; drawing it |
 | `js/scout.js` | The OPP ART, TYPES and AUTO SUBS switches in the menu |
 | `js/zoom.js` | The player's own zoom setting, the - and + in the menu |

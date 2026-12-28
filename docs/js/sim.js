@@ -24,7 +24,8 @@ import {
   jukeChance,
   stiffChance
 } from './players.js';
-import { GATHER } from './catching.js';
+import { GATHER, chase } from './catching.js';
+import { LAB } from './lab.js';
 import { pop } from './popups.js';
 import { stat } from './stats.js';
 import { updateScramble } from './scramble.js';
@@ -115,6 +116,7 @@ function moveReceivers(c, caught, inp, dt) {
       r.hunt.t -= dt;
       if (r.hunt.t > 0)
         followRoute(r, dt); // still reading the throw
+      else if (LAB.stride) chase(r, ball, world.defs, dt);
       else {
         const dx = ball.tx - r.x,
           dy = ball.ty - r.y,

@@ -1,7 +1,7 @@
 /* Throwing: aiming, launching, the ball in flight, catches and break-ups. */
 import { sawCatch, sawThrow } from './jump.js';
 import { MEANT } from './coverage.js';
-import { TOUGH, broken, catchChance, reachFor, traffic, twisted } from './catching.js';
+import { TOUGH, catchChance, meet, reachFor, traffic, twisted } from './catching.js';
 import { LAB } from './lab.js';
 import { KNOWS_WIND, RAIN, drift } from './weather.js';
 import { OB, PPY, W, WORLD_H, airTime, clamp, gauss, nearest, peakFor } from './constants.js';
@@ -118,6 +118,7 @@ export function launch(tx, ty, bullet) {
     bd = 1e9;
   for (const r of world.recv) {
     r.hunt = null;
+    r.go = null;
     if (r.stays) continue;
     const q = routePos(r, ball.dur),
       dd = Math.hypot(q.x - tx, q.y - ty);
@@ -136,20 +137,18 @@ export function launch(tx, ty, bullet) {
   ball.to = best;
   sawThrow(best);
   if (best) {
-    // how the throw fits his run: settled by where it was put, felt if he catches it
     const at = routePos(best, ball.dur),
       then = routePos(best, Math.max(0, ball.dur - 0.1)),
       hx = at.x - then.x,
       hy = at.y - then.y,
-      l = Math.hypot(hx, hy);
-    best.moving = l > 1;
-    best.brokenBy = best.moving ? broken(tx - at.x, ty - at.y, hx / l, hy / l) : broken(tx - at.x, ty - at.y, 0, 0);
+      l = Math.hypot(hx, hy),
+      runs = l > 1;
     /* His hands reach for it on the far side of him: ahead on the run, or back toward the passer when he is waiting for it. Behind
        a man on the run they reach back instead, to where his defender is. */
-    const back = best.moving ? Math.min(0, ((tx - at.x) * hx + (ty - at.y) * hy) / l + 4) : 0,
+    const back = runs ? Math.min(0, ((tx - at.x) * hx + (ty - at.y) * hy) / l + 4) : 0,
       out = HANDS_OUT * clamp(1 + back / 8, -0.5, 1),
-      ux = best.moving ? hx / l : (world.qb.x - tx) / (d || 1),
-      uy = best.moving ? hy / l : (world.qb.y - ty) / (d || 1);
+      ux = runs ? hx / l : (world.qb.x - tx) / (d || 1),
+      uy = runs ? hy / l : (world.qb.y - ty) / (d || 1);
     ball.hands = { x: tx + ux * out, y: ty + uy * out };
   }
   if (best) best.hunt = { t: best.ballDelay * (bullet ? 0.4 : 1) };
@@ -305,6 +304,7 @@ export function updateBall(dt) {
       best = r;
     }
   }
+  if (best) meet(best, ball);
   let db = null,
     dd0 = 1e9;
   for (const d of world.defs) {
@@ -363,6 +363,7 @@ export function updateBall(dt) {
 }
 /* Your throw had him reaching: said whether he holds on to it or not, so a drop is seen to be the throw's fault. */
 const OFF_BALANCE = 0.3, // of his speed
+  IN_STRIDE = 0.1, // and the most he may be without for the good word
   ANSWER = 0.6; // s before the word on what came of it
 function offBalance(r) {
   if (!LAB.stride || !userOff() || !(r.brokenBy > OFF_BALANCE)) return false;
@@ -377,10 +378,8 @@ function drop(r, wait = 0) {
 }
 function caught(best) {
   ball.carrier = best;
-  if (LAB.stride && best.brokenBy !== undefined) {
-    best.lost = best.brokenBy;
-    if (!offBalance(best) && userOff() && best.moving && best.lost < 0.05) pop(best, 'stride');
-  }
+  if (!LAB.stride) best.lost = 0;
+  else if (!offBalance(best) && userOff() && best.moving && best.lost < IN_STRIDE) pop(best, 'stride');
   if (userOff()) world.ctrl = best;
   ball.x = best.x;
   ball.y = best.y;
