@@ -6,22 +6,13 @@ import { hurried, launch, scatter } from './passing.js';
 import { offCall, playAction, whichPlay } from './coaches.js';
 import { BACK_LINE, look, misread, openness } from './coverage.js';
 import { LAB } from './lab.js';
+import { kickFrom, plan } from './late.js';
 import { PUMP_WAIT, pump } from './pump.js';
 import { takeOff } from './defense.js';
 import { crowdReact } from './ambience.js';
 import { addScore, driveOver } from './rules.js';
 import { PLAYS, formationOf, playable } from './playbook.js';
-import {
-  bulletMax,
-  computerKick,
-  isRusher,
-  kickRange,
-  laneReach,
-  legs,
-  leadSpot,
-  canStiff,
-  stiffChance
-} from './players.js';
+import { bulletMax, computerKick, isRusher, laneReach, legs, leadSpot, canStiff, stiffChance } from './players.js';
 import { popRead } from './popups.js';
 import { backOf } from './jobs.js';
 import { ROSTER, coachOf, other } from './roster.js';
@@ -33,15 +24,18 @@ import { G, ball, world, yardsToGo } from './state.js';
 const IDLE = { x: 0, y: 0, active: false };
 
 /* Play caller: the coach's tendencies, by down, distance and field position. Fourth down is a field goal when in range, otherwise it punts, unless it is short enough to go for it.
+   At the end of a half the clock and the score come first (late.js).
    In a defense only drill it runs the one kind of play you asked for, on every down. */
 export function aiCall() {
   const toGoal = (G.losY - TOP_GOAL) / PPY,
     toGo = yardsToGo();
-  const drill = G.only === 'def' ? G.drill : '';
+  const drill = G.only === 'def' ? G.drill : '',
+    late = plan(),
+    dist = kickFrom(toGoal);
+  if (dist && late.kickNow) return { kick: true, dist };
   if (G.down === 4 && !drill) {
-    if (toGoal + 17 <= Math.min(50, kickRange(ROSTER[G.off].k, 'fg') - 3))
-      return { kick: true, dist: Math.round(toGoal + 17) }; // inside 50 and within his leg
-    if (!(toGo <= 2 && toGoal < 50) && !(toGo <= 1)) return { punt: true }; // short on the opponent's side of the field it goes for it; otherwise it punts
+    if (dist && !late.go) return { kick: true, dist };
+    if (!(toGo <= 2 && toGoal < 50) && !(toGo <= 1) && !late.noPunt) return { punt: true }; // short on the opponent's side of the field it goes for it; otherwise it punts
   }
   const coach = coachOf(G.off),
     call = offCall(
@@ -52,7 +46,8 @@ export function aiCall() {
       toGo,
       toGoal,
       id => formationOf(id).pos.includes('RB'),
-      drill
+      drill,
+      late
     ),
     { form } = call;
   let { tag } = call;
@@ -64,7 +59,7 @@ export function aiCall() {
         tag !== 'QB' &&
         G.down < 3 &&
         formationOf(form).pos[1] === 'RB' &&
-        Math.random() < playAction(coach)
+        Math.random() < playAction(coach) * (1 - late.hurry)
   )
     tag = 'P-ACT';
   const f = formationOf(form),
@@ -134,13 +129,15 @@ const HOLD_EXTRA = 1.0, // extra hold time, up to
   PATIENCE = { MEDIUM: 0.8, 'P-ACT': 0.8, DEEP: 1.2 }, // s the most aware quarterback gives the longer routes to develop before he looks at anyone short
   LONG = 8, // yards downfield past which a throw is long, and a risk
   LONG_FEAR = 1.5, // how much more open a man must be for each yard beyond that, px
-  MAX_EL = 2.9; // when he gives up waiting
+  MAX_EL = 2.9, // when he gives up waiting
+  HEAVE = 30; // yards down the field he throws the last ball of a half, or into the end zone if that is nearer
 function aiQB(dt) {
   const q = world.qb;
   if (q.aiHold === undefined) {
     // each play he holds the ball a different time before he starts reading, longer after a fake
     q.aiHold = 0.7 + (100 - q.awr) * 0.015 + Math.random() * HOLD_EXTRA + (G.play.fake ? 0.4 : 0);
     readBlitz(q);
+    q.heave = plan().heave ? Math.min(HEAVE, (G.losY - TOP_GOAL) / PPY) : 0; // the last play: only a ball that far down the field will do
     q.mayRun = Math.random() < coachOf(G.off).scramble * legs(q) * CHANCES * q.habit.scramble;
     // PUMP FAKES: the more aware he is, the likelier he has one in mind for this play
     q.mayPump = LAB.pump && Math.random() < clamp((q.awr - PUMP_FROM) * PUMP_PER, 0, PUMP_MOST);
@@ -166,7 +163,7 @@ function aiQB(dt) {
     const sep = openness(p, dur, lost) + misread(q, r); // he does not read the coverage perfectly
     look(r, p, dur, sep, lost);
     const yd = (G.losY - p.y) / PPY;
-    if (longOnly && yd < LONG) continue;
+    if (yd < q.heave || (longOnly && yd < LONG)) continue;
     const back = r.pos === 'RB',
       taste = yd > LONG ? r.habit.deep : r.habit.short; // liking a man picks him from the open ones; it never makes a covered man look open
     if (back && el < r.habit.wait && !(rush && el > 0.3)) continue; // the back is a checkdown: he is only an option once the play has had time to develop (or the rush is on him)
@@ -190,7 +187,7 @@ function aiQB(dt) {
     ai.next = PUMP_WAIT;
     return;
   }
-  if (!best && (el > MAX_EL || (rush && el > 0.3))) best = any && any.sep > 2 ? any : { away: true };
+  if (!best && (el > MAX_EL || (rush && el > 0.3))) best = any && (q.heave || any.sep > 2) ? any : { away: true };
   if (!best) return;
   if (best.away) {
     // throw it away

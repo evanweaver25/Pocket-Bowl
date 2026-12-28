@@ -67,6 +67,7 @@ The defensive alignment shown under your score, and the test scenarios behind th
 | `js/passing.js` | Aiming, throwing, the ball in flight, catches, drops and break-ups |
 | `js/moves.js` | The ball carrier's side step, stiff arm and dive |
 | `js/userdef.js` | The player's defender: move, switch, dash, jump |
+| `js/late.js` | What the clock and the score ask of a coach's offense at the end of a half |
 | `js/ai.js` | The computer's offense: play caller, quarterback (reads, throws, scrambles), ball carrier, field goal roll |
 | `js/huddle.js` | The buttons between plays: run the coach's play, pick your own, the last one again, or on defense watch one play (SIM PLAY) or skip their drive |
 | `js/moments.js` | Big moments drawn after a play: the shake, the touchdown celebration, the chains moving |

@@ -390,15 +390,37 @@ export function whichPlay(coach, tag, can, back, line) {
   return named(side < 0 ? 'SWEEP LEFT' : 'SWEEP RIGHT')[0];
 }
 
+const SITTING = 0.85; // the share of runs of a team that only wants the clock to run out
+const runs = (share, hurry, sit) => share * (1 - hurry) + Math.max(0, SITTING - share) * sit;
+
 /* The kind of play and the formation for this down and distance. A handoff only comes from a formation with a running
    back; a quarterback run comes from any. With a yard to go the quarterback run is a sneak, which takes no speed.
-   `drill` (defense only practice) settles the kind of play: RUN, PASS, P-ACT or QB. */
-export function offCall(coach, qb, end, down, toGo, toGoal, hasBack, drill = '') {
+   `drill` (defense only practice) settles the kind of play: RUN, PASS, P-ACT or QB. The last argument is what the clock asks
+   of him (late.js). */
+export function offCall(
+  coach,
+  qb,
+  end,
+  down,
+  toGo,
+  toGoal,
+  hasBack,
+  drill = '',
+  { hurry = 0, sit = 0, heave = false } = {}
+) {
   const likesBest = favorites(coach, end);
   const when = toGo <= 2 ? 'short' : toGo >= 8 && down >= 2 ? 'long' : down === 1 ? 'first' : 'other';
   const scale = { short: 1.1, long: 0.22, first: 1, other: 0.55 }[when];
-  const run = drill ? drill === 'RUN' || drill === 'QB' : Math.random() < clamp(coach.run * scale, 0, 0.9);
-  let tag = run ? 'RUN' : weighted(passes(passWeights(coach, when), coach, qb));
+  const run = drill
+    ? drill === 'RUN' || drill === 'QB'
+    : Math.random() < runs(clamp(coach.run * scale, 0, 0.9), hurry, sit);
+  const w = passes(passWeights(coach, when), coach, qb),
+    all = w.SHORT + w.MEDIUM + w.DEEP; // in a hurry he gives up some of the short ones for deep ones
+  let tag = run
+    ? 'RUN'
+    : heave
+      ? 'DEEP'
+      : weighted({ ...w, SHORT: w.SHORT * (1 - hurry / 2), DEEP: w.DEEP + (hurry * all) / 4 });
   if (toGoal < 8 && tag === 'DEEP') tag = 'MEDIUM';
   const sneak = toGo <= 1;
   if (

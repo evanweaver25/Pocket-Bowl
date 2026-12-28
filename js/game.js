@@ -70,14 +70,17 @@ export function startGame(only = 'both', mine, theirs, fixture = null) {
     G.losY = seriesY();
     G.fdY = Math.max(G.losY - 10 * PPY, TOP_GOAL);
   }
-  G.off = only === 'def' || only === 'both' ? 'away' : 'home'; // a game opens with a kickoff to the player
+  G.opens = Math.random() < 0.5 ? 'home' : 'away'; // the coin toss: who gets the opening kickoff; the other side gets the one after halftime
+  G.off = only === 'both' ? other(G.opens) : only === 'def' ? 'away' : 'home';
   if (only === 'both' || only === 'kickoff') {
     G.losY = KICK_Y;
     G.kickoffNext = true;
   }
   if (!G.sim) $('title').style.display = 'none';
   nextPlay();
-  if (SKY_WORDS[G.sky]) showBanner(...SKY_WORDS[G.sky], '', '', 2600);
+  const sky = SKY_WORDS[G.sky];
+  if (only === 'both') showBanner('COIN TOSS', ROSTER[G.opens].name + ' RECEIVE', sky ? sky[0] : '', '', 2600);
+  else if (sky) showBanner(...sky, '', '', 2600);
 }
 
 /* Break the huddle with this play, in this formation. */
@@ -291,7 +294,7 @@ export function nextPlay() {
         freshen();
         G.to = { home: TIMEOUTS, away: TIMEOUTS };
         // the second half starts with a kickoff the other way from the first; whatever was pending ends with the half
-        if (G.only === 'both') G.change = { team: 'away', losY: START_Y, kickoff: 'home' };
+        if (G.only === 'both') G.change = { team: other(G.opens), losY: START_Y, kickoff: G.opens };
         if (reported()) {
           openReport('half', nextPlay);
           updateHud();

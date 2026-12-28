@@ -3,6 +3,7 @@ import { other } from './roster.js';
 import { G } from './state.js';
 
 export const RUNOFF = 10, // seconds that run off between plays after a tackle in bounds
+  PLAY = 6, // seconds a coach allows for a play
   TIMEOUTS = 3; // per half
 
 /* Points on the board, and in the quarter they were scored (overtime is the fifth). */
@@ -37,6 +38,8 @@ export function spendRunoff() {
 export function aiWantsTimeout(side, toGoal) {
   if (!canTimeout(side)) return false;
   const lead = G[side] - G[other(side)];
+  // the last one he keeps until he would have no time for a play without it: it may be what lets him kick
+  if (G.off === side && G.to[side] === 1 && G.clock - G.runoff > PLAY) return false;
   if (G.q === 4) return G.clock <= 40 && ((lead < 0 && lead >= -16) || (lead === 0 && G.off === side));
   return G.q === 2 && G.clock <= 30 && G.off === side && toGoal <= 60;
 }

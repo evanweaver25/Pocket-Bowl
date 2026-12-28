@@ -102,7 +102,7 @@ body{font-family:var(--pixel)}
 #prompt.show{display:block}
 #prompt .go{font-size:2.3cqh;color:var(--gold)}
 #prompt .hint{margin:1cqh 6cqh 0;font-size:2.3cqh;line-height:1.7;color:var(--chalk);text-align:center;padding:1.6cqh 3cqh;background:rgba(10,14,21,.72)}
-#prompt.nohint .hint{display:none!important}
+#prompt.nohint .hint,#banner.show~#prompt .hint{display:none!important}
 /* title screen: the name over the buttons, all on one center line. TEST swaps in the list of test scenarios. */
 #title{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:7cqh;padding:3cqh;text-align:center;background:linear-gradient(90deg,#05070b var(--side),rgba(8,12,18,.88) var(--side) calc(100% - var(--side)),#05070b calc(100% - var(--side)))}
 #title[data-view="home"]{inset:var(--bz) var(--side);padding:0;background:rgba(8,12,18,.88)} /* the console shows around it */

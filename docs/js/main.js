@@ -187,6 +187,7 @@ function boot(d) {
     G.jumps = d.jumps || { home: {}, away: {} };
     G.ran = d.ran || { home: 0, away: 0 };
     G.spied = d.spied || { home: false, away: false };
+    G.opens = d.opens || 'home';
     G.to = d.to || { home: TIMEOUTS, away: TIMEOUTS };
     G.runoff = d.runoff || 0;
     G.ot = d.ot || null;
@@ -251,6 +252,7 @@ window.claude?.hot?.snapshot(() => ({
   jumps: G.jumps,
   ran: G.ran,
   spied: G.spied,
+  opens: G.opens,
   to: G.to,
   runoff: G.runoff,
   ot: G.ot,

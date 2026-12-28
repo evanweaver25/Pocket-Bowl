@@ -189,6 +189,8 @@ export function syncTimeouts() {
 export function callTimeout() {
   if (!['huddle', 'call', 'dcall'].includes(G.mode) || !useTimeout('home')) return;
   G.tookTimeout = true;
+  G.advice = null; // your coach thinks again: there is more time now
+  if (G.mode === 'huddle') openHuddle();
   syncTimeouts();
   if (G.mode !== 'huddle') say('TIMEOUT. CLOCK STOPPED');
   updateHud();
