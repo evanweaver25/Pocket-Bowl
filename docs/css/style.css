@@ -63,7 +63,7 @@ body{font-family:var(--pixel)}
 #who .arrow{width:1em;height:1em;margin-left:.45em;vertical-align:-.12em;shape-rendering:crispEdges}
 #who b{font-weight:400;color:var(--gold)}
 #who b.long{font-size:.84em}
-#who em{font-style:normal;color:#7dff7d}
+#who em{font-style:normal;font-size:.84em;white-space:nowrap;color:#7dff7d}
 #sta{visibility:hidden;font-size:max(5px,6*var(--p));padding:0 calc(5*var(--p))}
 #sta.on{visibility:visible}
 #sta i{display:block;height:calc(5*var(--p));background:#2c3a50;margin-top:calc(2*var(--p))}

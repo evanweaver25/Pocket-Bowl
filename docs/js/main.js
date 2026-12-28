@@ -38,6 +38,14 @@ let lastMM = '', // what the HUD last showed, so it is only redrawn when that ch
   lastWho = null,
   lastClock = -1;
 
+// types too long for one line of the player panel
+const SHORT_TYPES = {
+  'FIELD GENERAL': 'FIELD GEN',
+  'CENTER FIELD': 'CTR FIELD',
+  'RUN STUFFER': 'RUN STUFF',
+  'RUN STOPPER': 'RUN STOP',
+  'DEEP THREAT': 'DEEP THRT'
+};
 const LOOK = 1100; // ms you see them lined up before a play you only watch
 
 function update(dt) {
@@ -53,7 +61,7 @@ function update(dt) {
     $('who').replaceChildren(
       el('b', who.name.length > 9 ? 'long' : '', who.name),
       el('br'),
-      ...(type ? [el('em', '', type.name), el('br')] : []),
+      ...(type ? [el('em', '', SHORT_TYPES[type.name] || type.name), el('br')] : []),
       stats.map(k => k.toUpperCase() + ' ' + who[k]).join('\n')
     );
   }
