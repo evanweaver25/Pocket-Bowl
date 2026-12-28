@@ -1,4 +1,4 @@
-/* SIM DEFENSE: their drive played out with the real engine, nothing drawn, your coach calling the defense. It stops as soon
+/* SIM DRIVE: their drive played out with the real engine, nothing drawn, your coach calling the defense. It stops as soon
    as there is something for you to do (game.js hands the game back): your ball, a punt or kickoff to return, halftime or
    the end. Your timeouts are left alone. */
 import { breakHuddle, snap } from './game.js';

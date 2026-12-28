@@ -316,6 +316,8 @@ body{font-family:var(--pixel)}
 #huddle{position:absolute;left:calc(var(--side) + 28cqh);right:calc(var(--side) + 28cqh);bottom:10cqh;display:none;grid-template-columns:1fr 1fr;gap:3cqh}
 #screen[data-mode="huddle"] #huddle{display:grid}
 #huddle.three{grid-template-columns:repeat(3,1fr);left:calc(var(--side) + 8cqh);right:calc(var(--side) + 8cqh)}
+#screen.watch .ring{visibility:hidden} /* a play you only watch */
+#huddle.four{grid-template-columns:repeat(4,1fr);gap:2.4cqh;left:calc(var(--side) + 4cqh);right:calc(var(--side) + 4cqh)}
 #huddle>button[hidden]{display:none}
 #huddle>button:disabled{opacity:.45;cursor:default}
 #huddle>button{font-family:var(--pixel);font-size:3cqh;line-height:1.6;min-height:21cqh;color:var(--gold);background:#1d2735;border:.7cqh solid var(--gold);padding:2.4cqh 1.6cqh;cursor:pointer;box-shadow:1cqh 1cqh 0 #000}

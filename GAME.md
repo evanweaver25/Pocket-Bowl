@@ -67,7 +67,7 @@ The defensive alignment shown under your score, and the test scenarios behind th
 | `js/moves.js` | The ball carrier's side step, stiff arm and dive |
 | `js/userdef.js` | The player's defender: move, switch, dash, jump |
 | `js/ai.js` | The computer's offense: play caller, quarterback (reads, throws, scrambles), ball carrier, field goal roll |
-| `js/huddle.js` | The buttons between plays: run the coach's play, pick your own, the last one again, or sim their drive |
+| `js/huddle.js` | The buttons between plays: run the coach's play, pick your own, the last one again, or on defense watch one play (SIM PLAY) or skip their drive |
 | `js/moments.js` | Big moments drawn after a play: the shake, the touchdown celebration, the chains moving |
 | `js/popups.js` | The small words over players (CONFUSED, JUKED!, SACK!): when each shows, which one wins, and keeping them apart. Drawing only |
 | `js/popfx.js` | Each pop-up word's motion and effect, in gold or red |
@@ -82,7 +82,7 @@ The defensive alignment shown under your score, and the test scenarios behind th
 | `js/office-ui.js`, `js/squad-ui.js` | The top of every franchise page and the offseason's steps; ratings with the depth chart, and contracts |
 | `js/signing-ui.js`, `js/deal-ui.js`, `js/player-ui.js` | Free agents and the draft; the pop-up that settles contracts, picks, cuts and hires; a player's page |
 | `js/parts-ui.js` | What those pages are built from: boxes, table rows, tabs, money |
-| `js/simdrive.js` | SIM DEFENSE: playing out their drive without controlling it |
+| `js/simdrive.js` | SIM DRIVE: playing out their drive without controlling it |
 | `js/coverage.js` | Lockdown coverage: who was on each receiver, and whether he was seen as covered |
 | `js/awards.js`, `js/awards-ui.js` | MVP, DMVP and All-Pro: the scoring, and the screen |
 | `js/records.js`, `js/records-ui.js` | The record book and the Hall of Fame: what is kept and who gets in; the page |

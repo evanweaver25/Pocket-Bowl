@@ -32,9 +32,10 @@ export function showTitle(view) {
 export function setMode(m) {
   G.mode = m;
   screenEl.dataset.mode = m;
+  screenEl.classList.toggle('watch', G.simPlay);
   closeMenu();
   if (m !== 'dead') G.roam = null;
-  $('prompt').classList.toggle('show', m === 'pre');
+  $('prompt').classList.toggle('show', m === 'pre' && !G.simPlay);
   if (['pre', 'pat', 'huddle', 'call', 'dcall'].includes(m)) G.openedAt = performance.now();
   if (m !== 'pre') return;
   G.tookTimeout = false;

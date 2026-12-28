@@ -9,7 +9,7 @@ import { PLAYS, formationOf, kickIdx, tooLong } from './playbook.js';
 import { callWords, defenseName } from './setup.js';
 import { unlockAudio } from './sound.js';
 import { canSim, simDefense } from './simdrive.js';
-import { G, userDef } from './state.js';
+import { G, userDef, world } from './state.js';
 import { openCall, setMode, settled, syncTimeouts } from './ui.js';
 
 /* Your coach's play, found the way the computer finds its own. */
@@ -30,7 +30,9 @@ export function openHuddle() {
   const test = G.only === 'off' && !userDef(),
     last = test && G.testLast;
   setMode('huddle');
-  $('huddle').classList.toggle('three', test || canSim());
+  $('huddle').classList.toggle('three', test || (userDef() && !canSim()));
+  $('huddle').classList.toggle('four', canSim());
+  $('hwatch').hidden = !userDef();
   $('hsim').hidden = !canSim();
   $('hsame').hidden = !test;
   $('hsame').disabled = !last || tooLong(PLAYS[last.idx]);
@@ -58,6 +60,14 @@ export function pickPlay() {
   else openCall();
 }
 
+/* SIM PLAY: your coach's call, with the computer running your whole defense. It snaps by itself (main.js). */
+export function simPlay() {
+  if (!ready() || !userDef()) return;
+  G.simPlay = true;
+  world.ctrl = null;
+  breakDefense();
+}
+
 /* Offense test: the last snap again, the same play the same way round against the same call. */
 export function samePlay() {
   const last = G.testLast;
@@ -72,6 +82,7 @@ export function initHuddle() {
     ['hcoach', coachPlay],
     ['hpick', pickPlay],
     ['hsame', samePlay],
+    ['hwatch', simPlay],
     ['hsim', () => ready() && simDefense()]
   ])
     $(id).addEventListener('click', () => {

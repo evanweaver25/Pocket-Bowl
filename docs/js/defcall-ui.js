@@ -24,6 +24,7 @@ const theirs = () => !userDef();
 export function openDefCall() {
   if (theirs() && isKick(PLAYS[G.playIdx])) G.playIdx = 1; // there is no defense to see behind a kick
   const pick = G.defPick;
+  G.simPlay = false; // you are taking over
   G.defPick = null;
   setupPlay(); // lines up in the coach's call
   coachCall = currentCall();

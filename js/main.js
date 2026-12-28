@@ -26,7 +26,7 @@ import { initDefCall } from './defcall-ui.js';
 import { initHuddle, openHuddle } from './huddle.js';
 import { initScout } from './scout.js';
 import { initZoom } from './zoom.js';
-import { initMenu } from './menu.js';
+import { initMenu, menuOpen } from './menu.js';
 import { TIMEOUTS, newRules } from './rules.js';
 import { coast } from './tackle.js';
 import { tickPops } from './popups.js';
@@ -38,9 +38,11 @@ let lastMM = '', // what the HUD last showed, so it is only redrawn when that ch
   lastWho = null,
   lastClock = -1;
 
+const LOOK = 1100; // ms you see them lined up before a play you only watch
+
 function update(dt) {
   tickAmbience(dt);
-  const ud = userDef(),
+  const ud = userDef() && !G.simPlay,
     who = ud ? world.ctrl : ball.carrier || world.ctrl;
   if (who && who !== lastWho) {
     lastWho = who;
@@ -61,6 +63,10 @@ function update(dt) {
     aimEl.classList.toggle('mvs', mm);
   }
   if (G.auto && G.mode === 'pre') snap();
+  if (G.simPlay && G.mode === 'pre') {
+    if (menuOpen() || hidden()) G.openedAt = performance.now();
+    else if (performance.now() - G.openedAt > LOOK) snap();
+  }
   const sc = userOff()
     ? ball.carrier && ball.carrier.sta
       ? ball.carrier

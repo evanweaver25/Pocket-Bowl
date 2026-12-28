@@ -105,7 +105,7 @@ export function setupPlay() {
     // the player runs one defender: start with the linebacker nearest the middle
     const pool = world.defs.filter(d => d.role === 'LB'),
       all = pool.length ? pool : world.defs;
-    world.ctrl = all.reduce((a, b) => (Math.abs(b.x - CX) < Math.abs(a.x - CX) ? b : a));
+    world.ctrl = G.simPlay ? null : all.reduce((a, b) => (Math.abs(b.x - CX) < Math.abs(a.x - CX) ? b : a));
   }
   resetPumps();
   resetHot();

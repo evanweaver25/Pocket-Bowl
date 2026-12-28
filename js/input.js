@@ -73,6 +73,10 @@ const HOT_REACH = 18; // px of the field
 /* A touch before the snap. Touching either black strip beside the field snaps, and the same touch carries on as that stick; a mouse click or a tap before a kick snaps from anywhere.
    On defense any other tap near a defender picks him. Returns false when the touch should do nothing more. */
 function preSnap(e) {
+  if (G.simPlay) {
+    if (settled()) snap(); // no need to wait for it
+    return false;
+  }
   const mouse = e.pointerType === 'mouse',
     side = !mouse && !isKick(G.play) && !!strip(at(e));
   if (!side && hotTap(e, mouse)) return false;
@@ -155,6 +159,7 @@ export function initInput() {
       return;
     }
     const wasLive = G.mode === 'live';
+    if (wasLive && G.simPlay) return; // you are only watching
     if (G.mode === 'pre' && !preSnap(e)) return;
     const z = G.roam ? 'move' : zoneFor(e); // running on after a score, either thumb (or the mouse) steers
     if (ptr[z]) return;

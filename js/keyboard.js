@@ -5,7 +5,7 @@ import { closeLab, labOpen } from './lab.js';
 import { closeMenu, menuOpen, openMenu } from './menu.js';
 import { goForTwo, kickTry, resumeGame, snap } from './game.js';
 import { breakDefense, openDefCall } from './defcall-ui.js';
-import { coachPlay, pickPlay, samePlay } from './huddle.js';
+import { coachPlay, pickPlay, samePlay, simPlay } from './huddle.js';
 import { simDefense } from './simdrive.js';
 import { IDS, chooseTeams, pickTeam, teamsBack } from './teams-ui.js';
 import { seasonBack } from './season-ui.js';
@@ -78,8 +78,8 @@ function huddleKey(e) {
   else if (digit(e) === 2 || e.code === 'KeyC') pickPlay();
   else if (digit(e) === 3) {
     samePlay();
-    simDefense(); // each only answers where its button shows
-  }
+    simPlay(); // each only answers where its button shows
+  } else if (digit(e) === 4) simDefense();
 }
 function defCallKey(e) {
   if (e.code === 'KeyT') callTimeout();

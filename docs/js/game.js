@@ -102,7 +102,7 @@ export function snap() {
     beginKick();
     return;
   }
-  G.seenHint[userDef() ? 'def' : 'off'] = true;
+  if (!G.simPlay) G.seenHint[userDef() ? 'def' : 'off'] = true;
   sawPlay();
   fadeJumps();
   fadeRuns();
@@ -260,6 +260,7 @@ export function nextPlay() {
   G.pickedBy = null;
   G.two = false;
   G.defPick = null;
+  G.simPlay = false;
   if (G.xpNext) {
     setMode('pat'); // after your touchdown: kick the extra point or go for two
     updateHud();
