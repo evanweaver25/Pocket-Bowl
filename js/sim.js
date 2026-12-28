@@ -8,6 +8,7 @@ import { fakeHandoff, takeOff, updateDefense, seeHandoff } from './defense.js';
 import { endPlay } from './play-end.js';
 import { aiOffense } from './ai.js';
 import { getInput } from './input.js';
+import { carryOn } from './momentum.js';
 import { applyMove, processMoves } from './moves.js';
 import { updateBall } from './passing.js';
 import {
@@ -24,8 +25,7 @@ import {
   jukeChance,
   stiffChance
 } from './players.js';
-import { GATHER, chase } from './catching.js';
-import { LAB } from './lab.js';
+import { GATHER, carries, chase } from './catching.js';
 import { pop } from './popups.js';
 import { stat } from './stats.js';
 import { updateScramble } from './scramble.js';
@@ -100,6 +100,7 @@ export function updateLive(dt) {
     if (runBlocking()) updateRunBlockers(dt);
     else if (ball.rcv && ball.carrier) updateCatchBlockers(dt);
   }
+  carryOn(dt);
   separate();
   checkTackles();
 }
@@ -116,7 +117,7 @@ function moveReceivers(c, caught, inp, dt) {
       r.hunt.t -= dt;
       if (r.hunt.t > 0)
         followRoute(r, dt); // still reading the throw
-      else if (LAB.stride) chase(r, ball, world.defs, dt);
+      else if (carries()) chase(r, ball, world.defs, dt);
       else {
         const dx = ball.tx - r.x,
           dy = ball.ty - r.y,

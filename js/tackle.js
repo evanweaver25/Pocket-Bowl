@@ -4,6 +4,7 @@
 import { W, WORLD_H, clamp } from './constants.js';
 import { separate } from './bodies.js';
 import { LUNGE_TIME, LUNGE_PACE, tired } from './players.js';
+import { delayed } from './momentum.js';
 import { pop } from './popups.js';
 import { sfx } from './sound.js';
 import { G, ball, userDef, world } from './state.js';
@@ -33,7 +34,7 @@ function look(d, c) {
     eye.y = c.y;
     return;
   }
-  const then = G.t - d.tklLag;
+  const then = G.t - delayed(d.tklLag);
   let i = path.length - 1;
   while (i > 0 && path[i].t > then) i--;
   let j = i;

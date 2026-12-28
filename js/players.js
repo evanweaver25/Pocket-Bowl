@@ -6,6 +6,8 @@ import { PPY, W, WORLD_H, airTime, clamp, gauss } from './constants.js';
 import { STR_POS } from './roster.js';
 import { OVERALL, overall } from './overall.js';
 import { left } from './stamina.js';
+import { LAB } from './lab.js';
+import { inHand } from './momentum.js';
 
 /* Every player carries his own skills (1-99). Each one does what its name says:
    SPD speed         STR strength: breaking tackles and fumbles; a QB's longest throw, a kicker's distance
@@ -271,7 +273,9 @@ export function steer(p, speed, dt, inp) {
   p.y = clamp(p.y + inp.y * speed * dt, 2, WORLD_H);
 }
 
-const BLOCKED = 8; // px
+const BLOCKED = 8, // px
+  ROUND = 5,
+  THERE = 1.5;
 export function followRoute(p, dt) {
   if (p.scr) {
     // off his route, getting open
@@ -287,10 +291,15 @@ export function followRoute(p, dt) {
       dx = t.x - p.x,
       dy = t.y - p.y,
       d = Math.hypot(dx, dy);
-    if (d > rem && d < BLOCKED && G.t - p.bumped < 0.1) {
-      p.seg++; // somebody is standing on the spot: near enough
+    const last = p.seg === r.pts.length - 1;
+    if (
+      (d > rem && d < BLOCKED && G.t - p.bumped < 0.1) || // somebody is standing on the spot: near enough
+      (LAB.momentum && d < (last ? THERE : ROUND)) // he rounds a corner
+    ) {
+      p.seg++;
       continue;
     }
+    if (last) rem = Math.min(rem, inHand(d, dt));
     if (d <= rem) {
       p.x = t.x;
       p.y = t.y;

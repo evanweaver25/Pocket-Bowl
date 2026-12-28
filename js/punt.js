@@ -10,6 +10,7 @@ import { K } from './kicking.js';
 import { showResult } from './play-end.js';
 import { resetMoves } from './moves.js';
 import { stat } from './stats.js';
+import { inHand } from './momentum.js';
 import { flyBall } from './passing.js';
 import { mk } from './players.js';
 import { ROSTER, other } from './roster.js';
@@ -72,12 +73,12 @@ export function setupPunt() {
 }
 
 /* A step of up to `most` px toward (x, y). Returns how far he went. */
-function goTo(p, x, y, most) {
+function goTo(p, x, y, pace, dt) {
   const dx = x - p.x,
     dy = y - p.y,
     l = Math.hypot(dx, dy);
   if (l < 1) return 0;
-  const s = Math.min(l, most);
+  const s = Math.min(l, pace * dt, inHand(l, dt));
   p.x += (dx / l) * s;
   p.y += (dy / l) * s;
   return s;
@@ -92,7 +93,7 @@ export function updatePuntRush(dt) {
     if (d.job !== 'rush') continue;
     const tx = q.x + (d.homeX - q.x) * 0.5,
       ty = G.losY + RUSH_STOP * PPY,
-      s = goTo(d, tx, ty, d.speed * RUSH_PACE * dt);
+      s = goTo(d, tx, ty, d.speed * RUSH_PACE, dt);
     d.anim += s * 0.18;
   }
 }
@@ -242,7 +243,7 @@ export function updatePuntBall(dt) {
   flyBall(dt);
   const steered = userOff() && getInput().active;
   for (const r of world.recv) {
-    if (r.ret && r.tx !== undefined && !(steered && r === world.ctrl)) goTo(r, r.tx, r.ty, r.speed * dt);
+    if (r.ret && r.tx !== undefined && !(steered && r === world.ctrl)) goTo(r, r.tx, r.ty, r.speed, dt);
   }
   if (ball.prog < 1) return;
   ball.flying = false;
@@ -292,7 +293,7 @@ export function updateLoose(dt) {
   ball.h = Math.abs(Math.sin(p * Math.PI * 2.5)) * 6 * (1 - p);
   const steered = userOff() && getInput().active;
   for (const r of world.recv) {
-    if (r.ret && !(steered && r === world.ctrl)) goTo(r, ball.x, ball.y, r.speed * dt); // returners go and get it
+    if (r.ret && !(steered && r === world.ctrl)) goTo(r, ball.x, ball.y, r.speed, dt); // returners go and get it
   }
   const R = G.off;
   if (ball.x < OB + 1 || ball.x > W - OB - 1) {

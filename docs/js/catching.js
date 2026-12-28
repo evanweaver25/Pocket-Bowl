@@ -1,6 +1,7 @@
 /* Whether a ball that reaches a receiver is caught, and what it does to his stride. */
 import { W, WORLD_H, clamp } from './constants.js';
 import { LAB } from './lab.js';
+import { turning } from './momentum.js';
 import { G } from './state.js';
 import { RAIN } from './weather.js';
 
@@ -30,20 +31,22 @@ export const TOUGH = 0.55; // a catch with less of a chance than this is worth a
 
 /* HIT HIM IN STRIDE. A receiver going after the ball carries his momentum: it takes him a moment to stop or turn round. He times
    his run to meet the ball, unless a defender could be there first: then he sprints for the spot and brakes. */
+export const carries = () => LAB.stride || LAB.momentum; // MOMENTUM is for everybody, a receiver and his catch included
 const TURN = 160, // px/s each second that he can change how he is moving: about 0.3 s to stop from a full run
   RACE = 9; // px a defender may be short of the spot and still be in the race for it
 export function chase(r, ball, defs, dt) {
-  const dx = ball.tx - r.x,
+  const turn = LAB.momentum ? turning() : TURN,
+    dx = ball.tx - r.x,
     dy = ball.ty - r.y,
     d = Math.hypot(dx, dy),
     left = Math.max(dt, ball.dur - ball.t),
     raced = defs.some(q => Math.hypot(q.x - ball.tx, q.y - ball.ty) < r.speed * left + RACE),
-    pace = Math.min(r.speed, raced ? Math.max(Math.sqrt(2 * TURN * d), d / left) : d / left),
+    pace = Math.min(r.speed, raced ? Math.max(Math.sqrt(2 * turn * d), d / left) : d / left),
     k = d > 0.5 ? pace / d : 0;
   r.go ||= { x: r.vx, y: r.vy }; // he starts from how he was running
   const ax = dx * k - r.go.x,
     ay = dy * k - r.go.y,
-    share = Math.min(1, (TURN * dt) / (Math.hypot(ax, ay) || 1));
+    share = Math.min(1, (turn * dt) / (Math.hypot(ax, ay) || 1));
   r.go.x += ax * share;
   r.go.y += ay * share;
   r.x = clamp(r.x + r.go.x * dt, 0, W);
@@ -75,8 +78,9 @@ export function meet(r, ball) {
   const v = Math.hypot(r.vx, r.vy);
   r.moving = v > STANDING;
   r.brokenBy = broken(ball.tx - r.x, ball.ty - r.y, r.moving ? r.vx / v : 0, r.moving ? r.vy / v : 0);
-  r.lost = clamp(1 - v / r.speed, r.brokenBy, MOST);
+  r.slowed = clamp(1 - v / r.speed, r.brokenBy, MOST);
+  r.lost = LAB.momentum ? r.brokenBy : r.slowed; // with MOMENTUM on, his legs take it from the speed he has
 }
 
 /* And how much less likely he is to hold on to it, with his body going one way and the ball the other. Good hands help. */
-export const twisted = r => (LAB.stride ? r.brokenBy * (0.75 - r.cth * 0.004) : 0);
+export const twisted = r => (carries() ? r.brokenBy * (0.75 - r.cth * 0.004) : 0);

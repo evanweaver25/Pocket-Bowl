@@ -380,6 +380,10 @@ const RATINGS = [
           '% down, and has it all back within a second.'
       ],
       [
+        'Momentum (LAB)',
+        'With it on, nobody stops or turns in an instant, your own man included. STOP is how long it takes from a full run; a faster man takes a little longer. DEF DELAYS HALF cuts in half how long defenders take to see a cut, by a receiver (COV) or a runner (TKL), since now they have to turn as well. Routes, going up for the ball and the catch all follow from it, as if HIT HIM IN STRIDE were on too: he runs on from the speed he caught it at.'
+      ],
+      [
         'Pump fake (LAB)',
         "The lower a defender's AWR, the likelier he bites and the longer he is fooled. The more often you fake, the less they believe it. A computer quarterback with more AWR fakes more."
       ],

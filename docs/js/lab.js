@@ -10,8 +10,14 @@ export const LAB = {
   hands: true,
   pump: true,
   past: true,
-  stride: true
+  stride: true,
+  momentum: false
 };
+/* MOMENTUM (momentum.js): s to stop from a full run, and whether the defenders' delays are halved with it. */
+export const FEEL = { stop: 0.14, half: true };
+const QUICK = 10, // hundredths of a second
+  HEAVY = 20,
+  STEP = 2;
 
 const ABOUT = {
   adapt: [
@@ -78,4 +84,52 @@ export function initLab() {
     });
     $('labList').appendChild(b);
   }
+  $('labList').appendChild(momentumCard());
+}
+
+/* The one with settings of its own. */
+function momentumCard() {
+  const card = el('div', 'labSwitch labFeel'),
+    button = (label, name, go) => {
+      const b = el('button', '', label);
+      b.type = 'button';
+      if (name) b.setAttribute('aria-label', name);
+      b.addEventListener('click', go);
+      return b;
+    },
+    onOff = el('b'),
+    stop = el('b'),
+    delays = el('b'),
+    show = () => {
+      power.setAttribute('aria-pressed', LAB.momentum);
+      card.classList.toggle('on', LAB.momentum);
+      onOff.textContent = LAB.momentum ? 'ON' : 'OFF';
+      stop.textContent = FEEL.stop.toFixed(2) + 'S';
+      delays.textContent = FEEL.half ? 'HALF' : 'FULL';
+      const at = Math.round(FEEL.stop * 100);
+      less.disabled = !LAB.momentum || at <= QUICK;
+      more.disabled = !LAB.momentum || at >= HEAVY;
+      half.disabled = !LAB.momentum;
+    },
+    change = (key, value) => {
+      (key === 'momentum' ? LAB : FEEL)[key] = value;
+      remember(KEY + key, value === true ? 'on' : value === false ? 'off' : value);
+      show();
+    },
+    step = by => change('stop', Math.round(FEEL.stop * 100 + by) / 100),
+    power = button('MOMENTUM', '', () => change('momentum', !LAB.momentum)),
+    less = button('-', 'Quicker stops', () => step(-STEP)),
+    more = button('+', 'Slower stops', () => step(STEP)),
+    half = button('DEF DELAYS', '', () => change('half', !FEEL.half)),
+    row = el('div', 'feelRow', 'STOP');
+  power.append(onOff);
+  half.append(delays);
+  row.append(stop, less, more);
+  card.append(power, el('small', '', 'NOBODY CUTS INSTANTLY.'), row, half);
+  LAB.momentum = recall(KEY + 'momentum') === 'on';
+  FEEL.half = recall(KEY + 'half') !== 'off';
+  const saved = +recall(KEY + 'stop');
+  if (saved * 100 >= QUICK && saved * 100 <= HEAVY) FEEL.stop = saved;
+  show();
+  return card;
 }

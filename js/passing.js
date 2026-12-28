@@ -1,7 +1,7 @@
 /* Throwing: aiming, launching, the ball in flight, catches and break-ups. */
 import { sawCatch, sawThrow } from './jump.js';
 import { MEANT } from './coverage.js';
-import { TOUGH, catchChance, meet, reachFor, traffic, twisted } from './catching.js';
+import { TOUGH, carries, catchChance, meet, reachFor, traffic, twisted } from './catching.js';
 import { LAB } from './lab.js';
 import { KNOWS_WIND, RAIN, drift } from './weather.js';
 import { OB, PPY, W, WORLD_H, airTime, clamp, gauss, nearest, peakFor } from './constants.js';
@@ -366,7 +366,7 @@ const OFF_BALANCE = 0.3, // of his speed
   IN_STRIDE = 0.1, // and the most he may be without for the good word
   ANSWER = 0.6; // s before the word on what came of it
 function offBalance(r) {
-  if (!LAB.stride || !userOff() || !(r.brokenBy > OFF_BALANCE)) return false;
+  if (!carries() || !userOff() || !(r.brokenBy > OFF_BALANCE)) return false;
   pop(r, 'slowed');
   return true;
 }
@@ -378,8 +378,8 @@ function drop(r, wait = 0) {
 }
 function caught(best) {
   ball.carrier = best;
-  if (!LAB.stride) best.lost = 0;
-  else if (!offBalance(best) && userOff() && best.moving && best.lost < IN_STRIDE) pop(best, 'stride');
+  if (!carries()) best.lost = 0;
+  else if (!offBalance(best) && userOff() && best.moving && best.slowed < IN_STRIDE) pop(best, 'stride');
   if (userOff()) world.ctrl = best;
   ball.x = best.x;
   ball.y = best.y;

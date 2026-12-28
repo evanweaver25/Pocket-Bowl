@@ -6,6 +6,7 @@ import { CX, W, clamp } from './constants.js';
 import { BITE, WARY } from './adapt.js';
 import { G, ball, userDef, world } from './state.js';
 import { startJump, defPace, fakeOdds, fakeHold, FAKE_SPREAD, runRead } from './players.js';
+import { delayed, inHand } from './momentum.js';
 import { popFooled } from './popups.js';
 import { cutOff, spySpot, spying } from './spy.js';
 import { flyAtHim, spotted, tryTackle, watchRunner } from './tackle.js';
@@ -95,7 +96,7 @@ function track() {
 }
 function seen(d, r) {
   const path = r.trail,
-    then = G.t - d.cutLag;
+    then = G.t - delayed(d.cutLag);
   let i = path.length - 1;
   while (i > 0 && path[i].t > then) i--;
   if (i < 1) return r; // too early in the play to have been fooled
@@ -204,6 +205,14 @@ const RUBS = 0.15; // s after they last touched
 const rubbing = d =>
   d.rub && G.t - d.rub.t < RUBS && ball.carrier !== d.rub.who && -(d.rub.who.vy || 0) > d.rub.who.speed * 0.8;
 
+/* How fast the spot he heads for is moving, px/s; a new job is no movement. */
+const JUMPED = 60;
+function spotPace(d, dt) {
+  const was = d.spotWas;
+  d.spotWas = { x: spot.x, y: spot.y };
+  return was ? Math.min(JUMPED, Math.hypot(spot.x - was.x, spot.y - was.y) / dt) : 0;
+}
+
 function moveToSpot(d, dt) {
   if (rubbing(d) && !(ball.flying && d.ballT <= 0) && Math.sign(spot.x - d.x) === Math.sign(d.rub.who.x - d.x))
     spot.x = d.x;
@@ -220,6 +229,7 @@ function moveToSpot(d, dt) {
       l,
       d.speed * defPace(d) * clamp((PUSH * d.pushMul) / d.leverage, 0.05, 0.9) * (d.helper ? HELP_PUSH : 1) * dt
     );
+  if (!d.block) s = Math.min(s, inHand(l, dt, spotPace(d, dt)));
   d.x += (dx / l) * s;
   d.y += (dy / l) * s;
 }
