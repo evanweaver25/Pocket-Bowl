@@ -55,6 +55,13 @@ function pickDefender(e) {
   return true;
 }
 
+/* Before the snap: the man under the finger, on either side. */
+const LOOK_REACH = 16; // px of the field
+function manAt(e) {
+  const { x, y } = fieldSpot(e);
+  return nearest([...world.offAll, ...world.oline, ...world.defs], x, y, LOOK_REACH) || null;
+}
+
 /* On your pass, a tap on a receiver offers him a hot route, and a tap elsewhere puts the offer away. */
 function hotTap(e, mouse) {
   if (!userOff() || G.play.kind !== 'pass') return false;
@@ -79,7 +86,13 @@ function preSnap(e) {
   }
   const mouse = e.pointerType === 'mouse',
     side = !mouse && !isKick(G.play) && !!strip(at(e));
+  // a tap on a man shows him in the side panel; your own defender you take over instead
+  if (!side && !isKick(G.play)) {
+    const man = manAt(e);
+    G.look = userDef() && world.defs.includes(man) ? null : man;
+  }
   if (!side && hotTap(e, mouse)) return false;
+  if (!side && G.look) return false;
   if (!side && userDef() && pickDefender(e)) return false;
   if (!side && !mouse && !isKick(G.play)) return false; // a tap on open grass does not snap
   if (!settled()) return false;
@@ -153,7 +166,11 @@ export function initInput() {
       skipDead();
       return;
     }
-    if (['huddle', 'call', 'dcall', 'pat', 'half', 'final'].includes(G.mode)) return;
+    if (G.mode === 'huddle') {
+      G.look = manAt(e); // the buttons are their own: a tap on the field looks a man over
+      return;
+    }
+    if (['call', 'dcall', 'pat', 'half', 'final'].includes(G.mode)) return;
     if (G.mode === 'kick') {
       kickTap();
       return;

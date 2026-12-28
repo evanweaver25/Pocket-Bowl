@@ -57,6 +57,7 @@ export const G = {
   simPlay: false, // this play on defense is played for you while you watch (huddle.js)
   simDrive: null, // while their drive is being simulated (simdrive.js)
   testLast: null, // offense test: the last snap, both sides of it, for SAME AGAIN
+  look: null, // the man tapped before the snap: the side panel shows him, and a grey ring marks him
   seenHint: {} // which of the pre-snap how-to texts have been seen (offense, defense, kicking)
 };
 

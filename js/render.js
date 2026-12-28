@@ -509,6 +509,7 @@ export function draw() {
     const holder = userDef() && all.find(showsBall);
     if (holder) drawRing(holder, cy, '#ff3b30');
     if (world.ctrl) drawRing(world.ctrl, cy, '#ffd23f'); // control ring
+    if (G.look) drawRing(G.look, cy, '#d0d4dc'); // the man in the side panel
   }
   const mc = ball.carrier;
   if (mc && mc.mv && mc.mv.type === 'step') {

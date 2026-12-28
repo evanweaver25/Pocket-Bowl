@@ -1,5 +1,5 @@
 /* The game so far of the man in the player panel: a small label and one line of numbers under his ratings. */
-const DEFENSE = ['DL', 'LB', 'CB', 'S'];
+export const DEFENSE = ['DL', 'LB', 'CB', 'S'];
 
 /* [label, numbers] pairs from his stats, `s` (undefined until he has some). Linemen and kickers have none. A running back's
    catches, and a quarterback's or a receiver's carries, get their own line once there is one. */

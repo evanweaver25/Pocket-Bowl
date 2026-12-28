@@ -33,7 +33,7 @@ import { initSpeed, pace } from './speed.js';
 import { G, ball, userDef, userOff, world } from './state.js';
 import { buildCalls, setMode, updateHud } from './ui.js';
 import { archetype } from './archetypes.js';
-import { statLines } from './panel.js';
+import { DEFENSE, statLines } from './panel.js';
 
 let lastMM = '', // what the HUD last showed, so it is only redrawn when that changes
   lastPanel = '',
@@ -48,21 +48,27 @@ const SHORT_TYPES = {
   'RUN STOPPER': 'RUN STOP',
   'DEEP THREAT': 'DEEP THRT'
 };
+const BLOCKERS = ['LT', 'LG', 'C', 'RG', 'RT'];
+const onTheField = p => world.offAll.includes(p) || world.oline.includes(p) || world.defs.includes(p);
 const LOOK = 1100; // ms you see them lined up before a play you only watch
 
 function update(dt) {
   tickAmbience(dt);
+  // the man tapped is let go at the snap, or when others line up
+  if (G.look && !(['pre', 'huddle'].includes(G.mode) && onTheField(G.look))) G.look = null;
   const ud = userDef() && !G.simPlay,
-    who = ud ? world.ctrl : ball.carrier || world.ctrl;
+    who = G.look || (ud ? world.ctrl : ball.carrier || world.ctrl);
   if (G.mode !== 'live') atSnap = null;
   else atSnap ||= structuredClone(ST);
   const lines = who ? statLines(who, (atSnap || ST)[who.id]) : [],
     panel = who ? who.id + lines.join() : '';
   if (who && panel !== lastPanel) {
     lastPanel = panel;
-    const stats = ud
-      ? ['spd', 'tkl', 'cov', who.role === 'DL' ? 'prs' : 'bsk']
-      : ['spd', 'str', who.pos === 'QB' ? 'acc' : 'cth', 'juk'];
+    const stats = DEFENSE.includes(who.pos)
+      ? ['spd', 'tkl', 'cov', who.pos === 'DL' ? 'prs' : 'bsk']
+      : BLOCKERS.includes(who.pos)
+        ? ['spd', 'str', 'blk', 'awr']
+        : ['spd', 'str', who.pos === 'QB' ? 'acc' : 'cth', 'juk'];
     const type = archetype(who);
     $('who').replaceChildren(
       el('b', who.name.length > 9 ? 'long' : '', who.name),
@@ -88,13 +94,17 @@ function update(dt) {
     if (menuOpen() || hidden()) G.openedAt = performance.now();
     else if (performance.now() - G.openedAt > LOOK) snap();
   }
-  const sc = userOff()
-    ? ball.carrier && ball.carrier.sta
-      ? ball.carrier
+  const sc = G.look
+    ? G.look.sta
+      ? G.look
       : null
-    : userDef() && G.mode === 'live' && world.ctrl
-      ? world.ctrl
-      : null; // stamina bar for the player's ball carrier
+    : userOff()
+      ? ball.carrier && ball.carrier.sta
+        ? ball.carrier
+        : null
+      : userDef() && G.mode === 'live' && world.ctrl
+        ? world.ctrl
+        : null; // stamina bar for the player's ball carrier, or the man looked at
   $('sta').classList.toggle('on', !!sc);
   if (sc) {
     const f = Math.max(0, sc.stam) / sc.sta;
