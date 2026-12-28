@@ -1,6 +1,7 @@
 /* Whether a ball that reaches a receiver is caught, and what it does to his stride. */
 import { W, WORLD_H, clamp } from './constants.js';
-import { LAB } from './lab.js';
+import { FEEL, LAB } from './lab.js';
+import { routePos } from './players.js';
 import { turning } from './momentum.js';
 import { G } from './state.js';
 import { RAIN } from './weather.js';
@@ -33,9 +34,20 @@ export const TOUGH = 0.55; // a catch with less of a chance than this is worth a
    his run to meet the ball, unless a defender could be there first: then he sprints for the spot and brakes. */
 export const carries = () => LAB.stride || LAB.momentum; // MOMENTUM is for everybody, a receiver and his catch included
 const TURN = 160, // px/s each second that he can change how he is moving: about 0.3 s to stop from a full run
+  /* With MOMENTUM on, by the LAB's CATCH: turning to find a ball takes longer than a cut he has planned (never less than his
+     stop), and with SET his body takes SETTLES seconds more to square up to it. EASY is as quick as any cut. */
+  FIND = { EASY: 0, AIM: 0.3, SET: 0.2 },
+  SETTLES = 0.25,
+  FITS = 4, // px: a throw this near where his route takes him, he just runs his route
   RACE = 9; // px a defender may be short of the spot and still be in the race for it
+const finding = () => (LAB.momentum ? turning(Math.max(FEEL.stop, FIND[FEEL.catch])) : TURN);
+export function runsHisRoute(r, ball) {
+  if (!LAB.momentum || FEEL.catch === 'EASY' || r.go) return false;
+  const at = routePos(r, Math.max(0, ball.dur - ball.t));
+  return Math.hypot(at.x - ball.tx, at.y - ball.ty) < FITS;
+}
 export function chase(r, ball, defs, dt) {
-  const turn = LAB.momentum ? turning() : TURN,
+  const turn = finding(),
     dx = ball.tx - r.x,
     dy = ball.ty - r.y,
     d = Math.hypot(dx, dy),
@@ -43,12 +55,18 @@ export function chase(r, ball, defs, dt) {
     raced = defs.some(q => Math.hypot(q.x - ball.tx, q.y - ball.ty) < r.speed * left + RACE),
     pace = Math.min(r.speed, raced ? Math.max(Math.sqrt(2 * turn * d), d / left) : d / left),
     k = d > 0.5 ? pace / d : 0;
-  r.go ||= { x: r.vx, y: r.vy }; // he starts from how he was running
+  if (!r.go) {
+    r.go = { x: r.vx, y: r.vy }; // he starts from how he was running
+    r.squared = { x: r.vx, y: r.vy };
+  }
   const ax = dx * k - r.go.x,
     ay = dy * k - r.go.y,
     share = Math.min(1, (turn * dt) / (Math.hypot(ax, ay) || 1));
   r.go.x += ax * share;
   r.go.y += ay * share;
+  const turned = 1 - Math.exp(-dt / SETTLES);
+  r.squared.x += (r.go.x - r.squared.x) * turned;
+  r.squared.y += (r.go.y - r.squared.y) * turned;
   r.x = clamp(r.x + r.go.x * dt, 0, W);
   r.y = clamp(r.y + r.go.y * dt, 2, WORLD_H);
 }
@@ -77,9 +95,12 @@ const STANDING = 10; // px/s: slower than this he is not going anywhere
 export function meet(r, ball) {
   const v = Math.hypot(r.vx, r.vy);
   r.moving = v > STANDING;
-  r.brokenBy = broken(ball.tx - r.x, ball.ty - r.y, r.moving ? r.vx / v : 0, r.moving ? r.vy / v : 0);
+  const off = broken(ball.tx - r.x, ball.ty - r.y, r.moving ? r.vx / v : 0, r.moving ? r.vy / v : 0);
+  // SET: and how far his body still is from the way he is moving
+  const twist = LAB.momentum && FEEL.catch === 'SET' && r.go;
+  r.brokenBy = twist ? Math.min(MOST, off + Math.hypot(r.squared.x - r.vx, r.squared.y - r.vy) / r.speed) : off;
   r.slowed = clamp(1 - v / r.speed, r.brokenBy, MOST);
-  r.lost = LAB.momentum ? r.brokenBy : r.slowed; // with MOMENTUM on, his legs take it from the speed he has
+  r.lost = LAB.momentum ? off : r.slowed; // with MOMENTUM on, his legs take it from the speed he has
 }
 
 /* And how much less likely he is to hold on to it, with his body going one way and the ball the other. Good hands help. */

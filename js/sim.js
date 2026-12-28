@@ -25,7 +25,7 @@ import {
   jukeChance,
   stiffChance
 } from './players.js';
-import { GATHER, carries, chase } from './catching.js';
+import { GATHER, carries, chase, runsHisRoute } from './catching.js';
 import { pop } from './popups.js';
 import { stat } from './stats.js';
 import { updateScramble } from './scramble.js';
@@ -115,8 +115,8 @@ function moveReceivers(c, caught, inp, dt) {
       steer(r, r.speed, dt, inp); // a pass in the air is his to run down: you take over at the catch
     else if (r.hunt && ball.flying) {
       r.hunt.t -= dt;
-      if (r.hunt.t > 0)
-        followRoute(r, dt); // still reading the throw
+      if (r.hunt.t > 0 || runsHisRoute(r, ball))
+        followRoute(r, dt); // still reading the throw, or it is coming to where he is going
       else if (carries()) chase(r, ball, world.defs, dt);
       else {
         const dx = ball.tx - r.x,

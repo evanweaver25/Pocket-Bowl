@@ -13,8 +13,10 @@ export const LAB = {
   stride: true,
   momentum: false
 };
-/* MOMENTUM (momentum.js): s to stop from a full run, and whether the defenders' delays are halved with it. */
-export const FEEL = { stop: 0.14, half: true };
+/* MOMENTUM (momentum.js): s to stop from a full run, how much of the defenders' delays is left with it, and how a receiver goes
+   up for the ball (catching.js). */
+export const FEEL = { stop: 0.14, delays: 'HALF', catch: 'AIM' };
+const CHOICES = { delays: ['FULL', 'HALF', 'NONE', 'SHARP'], catch: ['EASY', 'AIM', 'SET'] };
 const QUICK = 10, // hundredths of a second
   HEAVY = 20,
   STEP = 2;
@@ -99,35 +101,45 @@ function momentumCard() {
     },
     onOff = el('b'),
     stop = el('b'),
-    delays = el('b'),
+    picked = { delays: el('b'), catch: el('b') },
     show = () => {
       power.setAttribute('aria-pressed', LAB.momentum);
       card.classList.toggle('on', LAB.momentum);
       onOff.textContent = LAB.momentum ? 'ON' : 'OFF';
       stop.textContent = FEEL.stop.toFixed(2) + 'S';
-      delays.textContent = FEEL.half ? 'HALF' : 'FULL';
+      for (const key in picked) picked[key].textContent = FEEL[key];
       const at = Math.round(FEEL.stop * 100);
       less.disabled = !LAB.momentum || at <= QUICK;
       more.disabled = !LAB.momentum || at >= HEAVY;
-      half.disabled = !LAB.momentum;
+      for (const b of cycles) b.disabled = !LAB.momentum;
     },
     change = (key, value) => {
       (key === 'momentum' ? LAB : FEEL)[key] = value;
-      remember(KEY + key, value === true ? 'on' : value === false ? 'off' : value);
+      remember(KEY + key, key === 'momentum' ? (value ? 'on' : 'off') : value);
       show();
     },
     step = by => change('stop', Math.round(FEEL.stop * 100 + by) / 100),
     power = button('MOMENTUM', '', () => change('momentum', !LAB.momentum)),
     less = button('-', 'Quicker stops', () => step(-STEP)),
     more = button('+', 'Slower stops', () => step(STEP)),
-    half = button('DEF DELAYS', '', () => change('half', !FEEL.half)),
+    cycles = ['delays', 'catch'].map(key => {
+      const all = CHOICES[key],
+        b = button(key === 'delays' ? 'DEF DELAYS' : 'CATCH', '', () =>
+          change(key, all[(all.indexOf(FEEL[key]) + 1) % all.length])
+        );
+      b.append(picked[key]);
+      return b;
+    }),
     row = el('div', 'feelRow', 'STOP');
   power.append(onOff);
-  half.append(delays);
   row.append(stop, less, more);
-  card.append(power, el('small', '', 'NOBODY CUTS INSTANTLY.'), row, half);
+  card.append(power, row, ...cycles);
   LAB.momentum = recall(KEY + 'momentum') === 'on';
-  FEEL.half = recall(KEY + 'half') !== 'off';
+  if (recall(KEY + 'half') === 'off') FEEL.delays = 'FULL'; // as it was kept before there were more of them
+  for (const key in CHOICES) {
+    const was = recall(KEY + key);
+    if (CHOICES[key].includes(was)) FEEL[key] = was;
+  }
   const saved = +recall(KEY + 'stop');
   if (saved * 100 >= QUICK && saved * 100 <= HEAVY) FEEL.stop = saved;
   show();

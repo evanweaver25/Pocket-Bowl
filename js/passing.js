@@ -3,6 +3,7 @@ import { sawCatch, sawThrow } from './jump.js';
 import { MEANT } from './coverage.js';
 import { TOUGH, carries, catchChance, meet, reachFor, traffic, twisted } from './catching.js';
 import { LAB } from './lab.js';
+import { readsThrow } from './momentum.js';
 import { KNOWS_WIND, RAIN, drift } from './weather.js';
 import { OB, PPY, W, WORLD_H, airTime, clamp, gauss, nearest, peakFor } from './constants.js';
 import { endPlay } from './play-end.js';
@@ -130,7 +131,7 @@ export function launch(tx, ty, bullet) {
   if (best && bd < MEANT) best.targeted = true; // thrown at, so not locked down (coverage.js)
   for (const d of world.defs) {
     // defenders read the throw too, quicker if they are aware
-    d.ballT = d.ballDelay * (d.deep && d.habit.range && far > LONG_BALL ? BREAKS : 1);
+    d.ballT = readsThrow(d.ballDelay) * (d.deep && d.habit.range && far > LONG_BALL ? BREAKS : 1);
     d.jdec = false;
   }
   // the receiver nearest the landing spot goes after the ball; a bullet is on him at once, so he is quicker to look for it

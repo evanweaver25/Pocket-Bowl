@@ -1,6 +1,6 @@
 /* MOMENTUM (LAB): nobody changes how he is moving in an instant. Everyone still works out where he wants to be each frame; then
-   carryOn holds him to what his legs can do from how he was running. The LAB sets how long a stop takes and whether the
-   defenders' delays, which stand in for some of this when it is off, are halved. */
+   carryOn holds him to what his legs can do from how he was running. The LAB sets how long a stop takes and how much is
+   left of the defenders' delays, which stand in for some of this when it is off. */
 import { W, WORLD_H, clamp } from './constants.js';
 import { FEEL, LAB } from './lab.js';
 import { G, ball, world } from './state.js';
@@ -9,11 +9,13 @@ const RUN = 48, // px/s: a usual full run, which takes FEEL.stop seconds to stop
   FASTEST = 90; // px/s anybody brings out of a dash or a juke
 
 /* How much he can change his speed or heading, px/s each second. */
-export const turning = () => RUN / FEEL.stop;
+export const turning = (stop = FEEL.stop) => RUN / stop;
 /* The most he can cover this frame and still stop `d` px on, or fall in with something there moving at `v`. */
 export const inHand = (d, dt, v = 0) => (LAB.momentum ? (v + Math.sqrt(2 * turning() * d)) * dt : Infinity);
-/* A defender's delay before he sees a cut. */
-export const delayed = s => (LAB.momentum && FEEL.half ? s / 2 : s);
+/* A defender's delay before he sees a cut, and before he reads a throw. */
+const LEFT = { FULL: 1, HALF: 0.5, NONE: 0, SHARP: 0 };
+export const delayed = s => (LAB.momentum ? s * LEFT[FEEL.delays] : s);
+export const readsThrow = s => (LAB.momentum && FEEL.delays === 'SHARP' ? s / 2 : s);
 
 /* Moved by something other than his legs, or by rules of its own: a block, a dash, a juke, a fall, or going up for a pass (catching.js). */
 const otherwise = p =>
@@ -23,7 +25,7 @@ const otherwise = p =>
   p.down > 0 ||
   p.mv ||
   p.evade > 0 ||
-  (p.hunt && ball.flying && G.play.kind === 'pass' && p.hunt.t <= 0);
+  (p.hunt && ball.flying && G.play.kind === 'pass' && p.hunt.t <= 0 && p.go);
 
 function carry(p, dt) {
   const vx = (p.x - p.bx) / dt, // how he means to move
