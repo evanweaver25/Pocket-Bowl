@@ -18,7 +18,6 @@ import { updateLive, updateRoam } from './sim.js';
 import { updateCamera } from './camera.js';
 import { ST } from './stats.js';
 import { franchiseTeams, initSeason } from './season-ui.js';
-import { short } from './parts-ui.js';
 import { initReport } from './report.js';
 import { initRoster } from './roster-ui.js';
 import { initAmbience, tickAmbience } from './ambience.js';
@@ -33,6 +32,7 @@ import { tickPops } from './popups.js';
 import { initSpeed, pace } from './speed.js';
 import { G, ball, userDef, userOff, world } from './state.js';
 import { buildCalls, setMode, updateHud } from './ui.js';
+import { archetype } from './archetypes.js';
 
 let lastMM = '', // what the HUD last showed, so it is only redrawn when that changes
   lastWho = null,
@@ -49,9 +49,11 @@ function update(dt) {
     const stats = ud
       ? ['spd', 'tkl', 'cov', who.role === 'DL' ? 'prs' : 'bsk']
       : ['spd', 'str', who.pos === 'QB' ? 'acc' : 'cth', 'juk'];
+    const type = archetype(who);
     $('who').replaceChildren(
-      el('b', '', short(who)),
+      el('b', who.name.length > 9 ? 'long' : '', who.name),
       el('br'),
+      ...(type ? [el('em', '', type.name), el('br')] : []),
       stats.map(k => k.toUpperCase() + ' ' + who[k]).join('\n')
     );
   }

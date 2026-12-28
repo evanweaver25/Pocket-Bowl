@@ -57,11 +57,13 @@ body{font-family:var(--pixel)}
 #screen:is([data-mode="pre"],[data-mode="live"],[data-mode="dead"]) #pdef:not(:empty),#screen:is([data-mode="pre"],[data-mode="live"],[data-mode="dead"]) #pname:not(:empty){display:block}
 #man,#info{top:calc(var(--top) + 88*var(--p));padding:calc(6*var(--p)) 0}
 /* as tall with one line of a name or a play as with two */
-#man{align-content:center;min-height:calc(6*1.57em + 1.57*max(5px,6*var(--p)) + 29*var(--p))}
+#man{align-content:center;min-height:calc(7*1.57em + 1.57*max(5px,6*var(--p)) + 29*var(--p))}
 #info{align-content:start;min-height:calc(5*1.57em + 26*var(--p))}
 #who{white-space:pre-line}
 #who .arrow{width:1em;height:1em;margin-left:.45em;vertical-align:-.12em;shape-rendering:crispEdges}
 #who b{font-weight:400;color:var(--gold)}
+#who b.long{font-size:.84em}
+#who em{font-style:normal;color:#7dff7d}
 #sta{visibility:hidden;font-size:max(5px,6*var(--p));padding:0 calc(5*var(--p))}
 #sta.on{visibility:visible}
 #sta i{display:block;height:calc(5*var(--p));background:#2c3a50;margin-top:calc(2*var(--p))}
