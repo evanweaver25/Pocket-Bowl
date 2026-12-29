@@ -74,7 +74,6 @@ export function mk(team, role, x, y, r) {
     type: archetype(r)?.tag, // its short name, shown over his head while scouting; nothing for a balanced man
     speed: (34 + r.spd * 0.2 + Math.max(0, r.spd - 55) * 0.15) * (G.sky === 'snow' ? SNOW.speed : 1), // px/s; each point above 55 counts for more, so the fast pull away
     range: 140 + (r.str || 50) * 2.4, // longest throw, px
-    catchR: 8 + r.cth * 0.07, // catch radius, px
     pickup: 14 + r.blk * 0.25, // how far a blocker looks for a rusher, px (a rusher outside this is not picked up until he is close)
     tkR: 5 + r.tkl * 0.05, // tackle radius, px
     tklLag: clamp(0.46 - r.tkl * 0.0044, 0.04, 0.32) * (G.sky === 'snow' ? SNOW.slip : 1), // how old his picture of the runner is, s
@@ -102,17 +101,7 @@ export const pickChance = (d, place, bullet) =>
   (0.06 + d.bsk * 0.0035 + (d.jump > 0 ? 0.14 : 0)) * (place < 0 ? 0.4 : bullet && place > 0 ? 1.7 : 1);
 export const isRusher = d => d.role === 'DL' || !!d.blitz;
 
-/* A ball that reaches a receiver can still be dropped. The worse his hands, the more often. */
-export const dropChance = p => clamp((96 - p.cth) * 0.0035, 0.01, 0.25) + (G.sky === 'rain' ? RAIN.drop : 0);
-
-/* A crowd: two or more defenders within CROWD of the ball as it comes down spoil the catch by their numbers, on top of each one's
-   own chance to break it up. Their ball skills only shift it a little. */
-export const CROWD = 18; // px (2 yards)
-export function crowdChance(near) {
-  if (near.length < 2) return 0;
-  const bsk = near.reduce((sum, d) => sum + d.bsk, 0) / near.length;
-  return (near.length > 2 ? 0.5 : 0.3) + clamp((bsk - 62) * 0.002, -0.05, 0.05);
-}
+export const CROWD = 18; // px (2 yards): a defender this near where the ball comes down is in the crowd round it
 
 /* What stamina is spent on: a juke, a stiff arm, and every second with the ball. He gets it back between snaps (stamina.js). */
 export const JUKE_COST = 30,

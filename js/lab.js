@@ -7,7 +7,7 @@ export const LAB = {
   adapt: true,
   jump: true,
   weather: true,
-  hands: true,
+  move: true,
   pump: true,
   past: true,
   stride: true,
@@ -17,6 +17,9 @@ export const LAB = {
    up for the ball (catching.js). */
 export const FEEL = { stop: 0.14, delays: 'HALF', catch: 'AIM' };
 const CHOICES = { delays: ['FULL', 'HALF', 'NONE', 'SHARP'], catch: ['EASY', 'AIM', 'SET'] };
+/* THROWS ON THE MOVE: how much running spoils a throw (passing.js). */
+export const ON_MOVE = { level: 'MED' };
+const LEVELS = ['LOW', 'MED', 'HIGH'];
 const QUICK = 10, // hundredths of a second
   HEAVY = 20,
   STEP = 2;
@@ -27,7 +30,6 @@ const ABOUT = {
     'LEAN ON ONE KIND OF PLAY, OR ON YOUR QB RUNNING, AND THEY STOP IT BUT LEAVE SOMETHING ELSE OPEN.'
   ],
   jump: ['THEY JUMP ROUTES', 'KEEP THROWING THE SAME ROUTE AND THEY BREAK FOR IT EARLY. SHOW IT, THEN RUN ANOTHER.'],
-  hands: ['OPEN MEN CATCH IT', 'SPACE HELPS THE CATCH. GOOD HANDS COUNT MOST IN TRAFFIC.'],
   past: ['RUN PAST THEM', 'A FASTER RECEIVER SLIPS PAST THE MAN ON HIM INSTEAD OF GETTING STUCK BEHIND HIM.'],
   stride: ['HIT HIM IN STRIDE', 'RECEIVERS CARRY MOMENTUM. LEAD HIM. A QUICK THROW BEHIND HIM CATCHES HIM TURNING.'],
   pump: ['PUMP FAKES', 'FLICK THE THROW STICK LEFT, RIGHT OR UP. SOME DEFENDERS BITE.'],
@@ -84,19 +86,50 @@ export function initLab() {
     });
     $('labList').appendChild(b);
   }
-  $('labList').appendChild(momentumCard());
+  $('labList').append(moveCard(), momentumCard());
 }
 
-/* The one with settings of its own. */
+/* A small button on a card. */
+function small(label, name, go) {
+  const b = el('button', '', label);
+  b.type = 'button';
+  if (name) b.setAttribute('aria-label', name);
+  b.addEventListener('click', go);
+  return b;
+}
+
+/* How much running spoils a throw. */
+function moveCard() {
+  const card = el('div', 'labSwitch labFeel'),
+    level = el('b'),
+    show = () => {
+      setSwitch(power, 'THROWS ON THE MOVE', LAB.move);
+      card.classList.toggle('on', LAB.move);
+      level.textContent = ON_MOVE.level;
+      cycle.disabled = !LAB.move;
+    },
+    power = small('', '', () => {
+      LAB.move = !LAB.move;
+      remember(KEY + 'move', LAB.move ? 'on' : 'off');
+      show();
+    }),
+    cycle = small('PENALTY', '', () => {
+      ON_MOVE.level = LEVELS[(LEVELS.indexOf(ON_MOVE.level) + 1) % LEVELS.length];
+      remember(KEY + 'moveLevel', ON_MOVE.level);
+      show();
+    });
+  cycle.append(level);
+  card.append(power, cycle, el('small', '', 'RUNNING SPOILS YOUR AIM. PLANT YOUR FEET FOR A TRUE THROW.'));
+  LAB.move = recall(KEY + 'move') !== 'off';
+  const was = recall(KEY + 'moveLevel');
+  if (LEVELS.includes(was)) ON_MOVE.level = was;
+  show();
+  return card;
+}
+
+/* How everybody stops and turns. */
 function momentumCard() {
   const card = el('div', 'labSwitch labFeel'),
-    button = (label, name, go) => {
-      const b = el('button', '', label);
-      b.type = 'button';
-      if (name) b.setAttribute('aria-label', name);
-      b.addEventListener('click', go);
-      return b;
-    },
     stop = el('b'),
     picked = { delays: el('b'), catch: el('b') },
     show = () => {
@@ -115,12 +148,12 @@ function momentumCard() {
       show();
     },
     step = by => change('stop', Math.round(FEEL.stop * 100 + by) / 100),
-    power = button('MOMENTUM', '', () => change('momentum', !LAB.momentum)),
-    less = button('-', 'Quicker stops', () => step(-STEP)),
-    more = button('+', 'Slower stops', () => step(STEP)),
+    power = small('MOMENTUM', '', () => change('momentum', !LAB.momentum)),
+    less = small('-', 'Quicker stops', () => step(-STEP)),
+    more = small('+', 'Slower stops', () => step(STEP)),
     cycles = ['delays', 'catch'].map(key => {
       const all = CHOICES[key],
-        b = button(key === 'delays' ? 'DEF DELAYS' : 'CATCH', '', () =>
+        b = small(key === 'delays' ? 'DEF DELAYS' : 'CATCH', '', () =>
           change(key, all[(all.indexOf(FEEL[key]) + 1) % all.length])
         );
       b.append(picked[key]);

@@ -404,7 +404,7 @@ body{font-family:var(--pixel)}
 #labs .labFeel{grid-template-columns:minmax(0,1fr);gap:1.4cqh}
 #labs .labFeel.on{border-color:#7dff7d}
 #labs .labFeel button{font-size:2.2cqh;color:var(--chalk);background:#131b26;border:.5cqh solid #3a4658;padding:1.9cqh 1.2cqh;display:flex;justify-content:space-between}
-#labs .labFeel button:first-child{font-size:2.8cqh;background:none;border:0;padding:0 0 .6cqh}
+#labs .labFeel button:first-child{text-align:left;font-size:2.8cqh;background:none;border:0;padding:0 0 .6cqh}
 #labs .labFeel button:disabled{opacity:.4;cursor:default}
 #labs .feelRow{display:grid;grid-template-columns:auto 1fr 7cqh 7cqh;gap:.8cqh;align-items:center;font-size:2.2cqh}
 #labs .feelRow button{justify-content:center}

@@ -10,7 +10,7 @@ import { aiOffense } from './ai.js';
 import { getInput } from './input.js';
 import { carryOn } from './momentum.js';
 import { applyMove, processMoves } from './moves.js';
-import { updateBall } from './passing.js';
+import { feet, updateBall } from './passing.js';
 import {
   CARRY_DRAIN,
   MISS_TIME,
@@ -75,6 +75,7 @@ export function updateLive(dt) {
     p.vy = my / dt;
     p.anim += Math.hypot(mx, my) * 0.18;
   }
+  feet(world.qb, dt);
   meetTheBack(uo);
   if (G.play.kind === 'pass' && !world.qb.crossed && world.qb.y < G.losY) {
     world.qb.crossed = true;

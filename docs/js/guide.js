@@ -1,6 +1,5 @@
 /* The ratings guide: every rating, and what it changes in the game. Example numbers come from mk() itself, so they cannot drift from the real formulas. */
 import { MOST, catchChance, reachFor, traffic } from './catching.js';
-import { LAB } from './lab.js';
 import { BACK, COMES_BACK, GOES_OFF } from './stamina.js';
 import { ARMS, SQUARE } from './tackle.js';
 import { $, PPY, TEMPO, el, screenEl } from './constants.js';
@@ -17,7 +16,6 @@ import {
   bulletMax,
   fumbleChance,
   mk,
-  dropChance,
   fakeOdds,
   fakeHold,
   FAKE_SPREAD,
@@ -65,6 +63,19 @@ const kicks = (acc, D) => {
 const usual = mk('home', 'DL', 0, 0, { ...base(42), str: 85 });
 const drive = (b, d) => rate(DRIVE * leverage({ str: b }, { str: d }));
 const push = (b, d) => rate((usual.speed * PUSH) / leverage({ str: b }, { str: d }));
+
+/* Catching, by the room he has (catching.js). */
+const YARD_OFF = [{ x: PPY, y: 0, bsk: 75 }]; // a good defender a yard away
+function hands() {
+  const at = f => pair(p => f({ ...p, x: 0, y: 0 })),
+    odds = near => at(p => Math.round(catchChance(p, traffic(p, near), 0) * 100) + '%');
+  return [
+    ['Caught, wide open', odds([])],
+    ['Caught, a man a yard off', odds(YARD_OFF)],
+    ['Reach, wide open', at(p => yd(reachFor(p, 0)) + ' yd')],
+    ['Reach, covered', at(p => yd(reachFor(p, 1)) + ' yd')]
+  ];
+}
 
 const RATINGS = [
   [
@@ -200,6 +211,10 @@ const RATINGS = [
         'With a defender within about 2.7 yards of the QB a throw strays half as far again, plus about another 0.3 yards whatever his ACC. HURRIED shows under your QB while you aim. The ring where you aim shows it all: 8 of 10 throws come down inside, before any wind.'
       ],
       [
+        'On the move',
+        'With THROWS ON THE MOVE on in the LAB, running strays a throw the way a hurry does: half as much on LOW, the same on MED, twice as much on HIGH, less if he is only easing along. Run while hurried and they add up. Stop, and most of it is gone in a quarter of a second.'
+      ],
+      [
         'Your kicks',
         'A more accurate kicker has an arrow that sways more slowly, so it is easier to stop on the target.'
       ],
@@ -218,15 +233,7 @@ const RATINGS = [
       ["Computer's punts", 'ACC decides how close they come to the spot it is aiming for.']
     ]
   ],
-  [
-    'CTH',
-    'CATCHING',
-    'Receivers catching the ball.',
-    [
-      ['Catch radius', pair(p => yd(p.catchR), ' yd')],
-      ['Drop chance', pair(p => Math.round(dropChance(p) * 100), '%') + ' on a ball that reaches him']
-    ]
-  ],
+  ['CTH', 'CATCHING', 'Receivers catching the ball.', hands()],
   [
     'BLK',
     'BLOCKING',
@@ -514,24 +521,10 @@ const RATINGS = [
   ]
 ];
 
-/* Catching with OPEN MEN CATCH IT on (catching.js). */
-const YARD_OFF = [{ x: PPY, y: 0, bsk: 75 }]; // a good defender a yard away
-function hands() {
-  const at = f => pair(p => f({ ...p, x: 0, y: 0 })),
-    odds = near => at(p => Math.round(catchChance(p, traffic(p, near), 0) * 100) + '%');
-  return [
-    ['Caught, wide open', odds([])],
-    ['Caught, a man a yard off', odds(YARD_OFF)],
-    ['Reach, wide open', at(p => yd(reachFor(p, 0)) + ' yd')],
-    ['Reach, covered', at(p => yd(reachFor(p, 1)) + ' yd')]
-  ];
-}
-
 function buildGuide() {
   const host = $('gbody');
   host.textContent = ''; // afresh each time: the switches in the lab change what some of it says
-  for (const [key, name, intro, usual] of RATINGS) {
-    const rows = key === 'CTH' && LAB.hands ? hands() : usual;
+  for (const [key, name, intro, rows] of RATINGS) {
     const c = el('div', 'gcard'),
       h = el('div', 'gh');
     h.append(el('b', '', key), ' ' + name);

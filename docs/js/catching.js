@@ -6,7 +6,7 @@ import { turning } from './momentum.js';
 import { G } from './state.js';
 import { RAIN } from './weather.js';
 
-/* OPEN MEN CATCH IT. Whether a ball that reaches a receiver is caught depends on how much room he has, with no line anywhere
+/* Whether a ball that reaches a receiver is caught depends on how much room he has, with no line anywhere
    that a defender is either inside or outside of. `traffic` is 0 with nobody within ROOM of him and 1 with a man right on him;
    each further defender adds HELP of his own share. `clear` is how much of a way to the ball a defender has (passing.js). */
 const ROOM = 30, // px, a little over three yards

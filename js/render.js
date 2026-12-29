@@ -1,6 +1,6 @@
 /* Drawing the field, players, ball and aim guide each frame. */
 import { reachFor, traffic } from './catching.js';
-import { AIM, LAB, aimShows } from './lab.js';
+import { AIM, aimShows } from './lab.js';
 import { drawSky } from './sky.js';
 import { oval, shape } from './pixel.js';
 import { drawDefArt, drawFieldRoutes } from './art.js';
@@ -410,7 +410,7 @@ function drawAimGuide(cy) {
     pk = a.bullet ? 3 : peakFor(d),
     dur = Math.max(0.2, airTime(d, a.bullet));
   const ringR = landingRing(d);
-  const reach = r => (LAB.hands ? reachFor(r, traffic(r, world.defs)) : r.catchR);
+  const reach = r => reachFor(r, traffic(r, world.defs));
   const eligible = world.recv.filter(r => !r.stays),
     ghosts = eligible.map(r => routePos(r, dur));
   // green once somebody can get to the spot

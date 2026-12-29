@@ -2,27 +2,14 @@
 import { sawCatch, sawThrow } from './jump.js';
 import { MEANT } from './coverage.js';
 import { TOUGH, carries, catchChance, meet, reachFor, traffic, twisted } from './catching.js';
-import { LAB } from './lab.js';
+import { LAB, ON_MOVE } from './lab.js';
 import { readsThrow } from './momentum.js';
 import { KNOWS_WIND, RAIN, drift } from './weather.js';
 import { OB, PPY, W, WORLD_H, airTime, clamp, gauss, nearest, peakFor } from './constants.js';
 import { endPlay } from './play-end.js';
 import { movesMode } from './moves.js';
 import { pumping } from './pump.js';
-import {
-  BAT,
-  CROWD,
-  HANDS_UP,
-  JUMP_UP,
-  bulletMax,
-  crowdChance,
-  dropChance,
-  isRusher,
-  laneReach,
-  leadSpot,
-  pickChance,
-  routePos
-} from './players.js';
+import { BAT, HANDS_UP, JUMP_UP, bulletMax, isRusher, laneReach, leadSpot, pickChance, routePos } from './players.js';
 import { pop } from './popups.js';
 import { sfx } from './sound.js';
 import { G, ball, ptr, userOff, world } from './state.js';
@@ -76,12 +63,23 @@ function tryThrow(tx, ty, bullet) {
    longer the throw, and nothing at 100. A defender this close hurries the throw, blocked or not: it strays half as far again,
    and HURRY_FLAT on top whatever his ACC. */
 const RUSHED = 24, // px
-  RUSH_STRAY = 1.5,
+  RUSH_STRAY = 0.5,
   HURRY_FLAT = 2.3; // px: moves a typical throw 0.3 yd further off
 export const hurried = q => world.defs.some(d => Math.hypot(d.x - q.x, d.y - q.y) < RUSHED);
 export function scatter(q, d) {
-  const clean = (100 - q.acc) * (0.0525 + d * 0.001225) * (G.sky === 'rain' ? RAIN.stray : 1);
-  return hurried(q) ? clean * RUSH_STRAY + HURRY_FLAT : clean;
+  const clean = (100 - q.acc) * (0.0525 + d * 0.001225) * (G.sky === 'rain' ? RAIN.stray : 1),
+    off = (hurried(q) ? 1 : 0) + (LAB.move ? (q.running || 0) * MOVES[ON_MOVE.level] : 0);
+  return clean * (1 + RUSH_STRAY * off) + HURRY_FLAT * off;
+}
+/* THROWS ON THE MOVE. Running spoils a throw the way a defender in his face does, and the two add up; by the LAB's level, as shares
+   of that. `running` is 1 at the pace he can run while he aims, less if slower, and takes a moment to fade once he plants his feet. */
+export const MOVES = { LOW: 0.5, MED: 1, HIGH: 2 };
+const AIM_PACE = 0.5, // of his full speed
+  PLANT = 0.2; // s for most of it to fade, or to build up
+export function feet(q, dt) {
+  const now = Math.min(1, Math.hypot(q.vx, q.vy) / (q.speed * AIM_PACE)),
+    was = q.running || 0;
+  q.running = was + (now - was) * (1 - Math.exp(-dt / PLANT));
 }
 
 /* The ring where a throw is aimed: LANDS of every 10 come down inside it, so it grows with everything that makes them stray. */
@@ -300,7 +298,7 @@ export function updateBall(dt) {
     bd = 1e9;
   for (const r of world.recv) {
     const dd = toSpot(r);
-    if (!r.stays && dd < bd && dd < (LAB.hands ? reachFor(r, traffic(r, world.defs, open)) : r.catchR)) {
+    if (!r.stays && dd < bd && dd < reachFor(r, traffic(r, world.defs, open))) {
       bd = dd;
       best = r;
     }
@@ -331,36 +329,19 @@ export function updateBall(dt) {
     endPlay('incomplete', 'OUT OF BOUNDS');
     return;
   }
-  if (LAB.hands) {
-    const busy = traffic(best, world.defs, open),
-      odds = Math.max(0.05, catchChance(best, busy, bd) - twisted(best));
-    if (Math.random() < odds) {
-      if (odds < TOUGH) pop(best, 'tough');
-      caught(best);
-    } else if (busy > 0.3) {
-      const d = nearest(world.defs, best.x, best.y, 1e9);
-      stat(d).brk++;
-      offBalance(best);
-      pop(d, 'brokenUp');
-      fall(best.x, best.y + 4, 7, -10);
-      endPlay('incomplete', 'BROKEN UP');
-    } else drop(best, offBalance(best) ? ANSWER : 0);
-    return;
-  }
-  const crowd = world.defs.filter(d => toSpot(d) < CROWD && shielded(d) < 0.5);
-  if (Math.random() < crowdChance(crowd)) {
-    const d = crowd.reduce((a, b) => (toSpot(b) < toSpot(a) ? b : a));
+  const busy = traffic(best, world.defs, open),
+    odds = Math.max(0.05, catchChance(best, busy, bd) - twisted(best));
+  if (Math.random() < odds) {
+    if (odds < TOUGH) pop(best, 'tough');
+    caught(best);
+  } else if (busy > 0.3) {
+    const d = nearest(world.defs, best.x, best.y, 1e9);
     stat(d).brk++;
+    offBalance(best);
     pop(d, 'brokenUp');
-    fall(best.x, best.y + 4, 7, -10); // jarred loose in the crowd
+    fall(best.x, best.y + 4, 7, -10);
     endPlay('incomplete', 'BROKEN UP');
-    return;
-  }
-  if (Math.random() < dropChance(best)) {
-    drop(best);
-    return;
-  }
-  caught(best);
+  } else drop(best, offBalance(best) ? ANSWER : 0);
 }
 /* Your throw had him reaching: said whether he holds on to it or not, so a drop is seen to be the throw's fault. */
 const OFF_BALANCE = 0.3, // of his speed
