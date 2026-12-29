@@ -1,5 +1,5 @@
 /* Game stats and the stats screen. */
-import { $, el, screenEl } from './constants.js';
+import { $, screenEl } from './constants.js';
 import { boxed, playerTable } from './player-table.js';
 import { ROSTER } from './roster.js';
 
@@ -63,37 +63,29 @@ const used = () => ROSTER.home.bench.filter(p => didSomething(ST[p.id])); // ben
 export const STAB = [
   {
     name: 'QB',
-    cols: ['CMP', 'ATT', 'PASS YDS', 'INT'],
-    keys: ['cmp', 'att', 'pyd', 'int'],
+    cols: ['CMP', 'ATT', 'PASS YDS', 'TD', 'INT'],
+    keys: ['cmp', 'att', 'pyd', 'ptd', 'int'],
     list: () => [ROSTER.home.qb]
   },
   {
     name: 'RECEIVING',
-    cols: ['CATCH', 'YDS', 'DROPS', 'BRK TKL'],
-    keys: ['rec', 'ryd', 'drp', 'cbt'],
+    cols: ['CATCH', 'YDS', 'TD', 'DROPS', 'BRK TKL'],
+    keys: ['rec', 'ryd', 'ctd', 'drp', 'cbt'],
     list: () => [...ROSTER.home.skill, ...used()]
   },
   {
     name: 'RUSHING',
-    cols: ['RUSHES', 'RUSH YDS', 'AVG', 'BRK TKL'],
-    keys: ['rush', 'rsyd', 'avg', 'rbt'],
+    cols: ['RUSHES', 'RUSH YDS', 'AVG', 'TD', 'BRK TKL'],
+    keys: ['rush', 'rsyd', 'avg', 'rtd', 'rbt'],
     list: () => [ROSTER.home.qb, ...ROSTER.home.skill, ...used()]
   },
   {
     name: 'DEFENSE',
-    cols: ['TKL', 'BRK', 'SACKS', 'INT'],
-    keys: ['tkl', 'brk', 'sck', 'int'],
+    cols: ['TKL', 'SACKS', 'INT', 'PBU'],
+    keys: ['tkl', 'sck', 'int', 'brk'],
     list: () => ROSTER.home.def
   }
 ];
-
-/* A row of cells laid out by `cols`, a grid template. */
-export function row(cls, cols, cells) {
-  const r = el('div', 'srow ' + cls);
-  r.style.gridTemplateColumns = cols;
-  for (const c of cells) r.appendChild(el('span', '', c));
-  return r;
-}
 
 let statTab = 0;
 export function setStatTab(i) {
@@ -117,7 +109,7 @@ function buildStats() {
   host.appendChild(
     playerTable(
       'PLAYER',
-      [['OVR', 11], ...t.cols.map(c => [c, 18])],
+      [['OVR', 11], ...t.cols.map(c => [c, 17])],
       rows.map(({ p, s }) => ({ p, no: true, vals: [boxed(p), ...t.keys.map(value(s))] }))
     )
   );

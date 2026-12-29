@@ -8,15 +8,15 @@ import { boxed, playerTable } from './player-table.js';
 import { CLUBS, ROSTER, TEAMS, listed } from './roster.js';
 import { IDS } from './teams-ui.js';
 
-/* The ratings that do something for each group of positions, in the order shown. */
-const SKILL = ['spd', 'cth', 'blk', 'juk', 'awr', 'sta', 'str'],
-  DEFENDER = ['spd', 'tkl', 'cov', 'bsk', 'prs', 'awr', 'sta', 'str'];
+/* The ratings that do something for each group of positions, in the order of RATES below, as on every screen. */
+const SKILL = ['spd', 'str', 'cth', 'juk', 'blk', 'awr', 'sta'],
+  DEFENDER = ['spd', 'str', 'tkl', 'cov', 'bsk', 'prs', 'awr', 'sta'];
 const OFFENSE = [
-    ['QUARTERBACK', ['QB'], ['str', 'acc', 'spd', 'awr', 'juk', 'blk', 'sta']],
+    ['QUARTERBACK', ['QB'], ['spd', 'str', 'acc', 'juk', 'blk', 'awr', 'sta']],
     ['RUNNING BACKS', ['RB'], SKILL],
     ['WIDE RECEIVERS', ['WR'], SKILL],
     ['TIGHT ENDS', ['TE'], SKILL],
-    ['OFFENSIVE LINE', ['LT', 'LG', 'C', 'RG', 'RT'], ['blk', 'str', 'spd']],
+    ['OFFENSIVE LINE', ['LT', 'LG', 'C', 'RG', 'RT'], ['spd', 'str', 'blk']],
     ['KICKER', ['K'], ['str', 'acc']]
   ],
   DEFENSE = [

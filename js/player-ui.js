@@ -12,6 +12,7 @@ import { LONGEST } from './stats.js';
 import { down, pop, quick, up } from './deal-ui.js';
 import { top } from './office-ui.js';
 import { box, cells, payYears, rated, tabs } from './parts-ui.js';
+import { boxed, commas, playerTable } from './player-table.js';
 
 function panel(title, ...inside) {
   const box = el('div', 'panel');
@@ -143,7 +144,6 @@ function career(list) {
   return { games: list.reduce((t, y) => t + y.games, 0), stats };
 }
 
-const shown = v => (typeof v === 'number' ? v.toLocaleString('en-US') : v);
 const each = ([, value, divides = true], y) => (divides ? (y.games ? (value(y.stats) / y.games).toFixed(1) : '-') : '');
 function table(cls, cols, heads, rows) {
   const box = el('div', 'list sheet ' + cls);
@@ -157,7 +157,7 @@ function statSheet(p, list) {
   const now = list[0];
   if (!now) return none();
   const all = career(list),
-    games = y => [shown(y.games), ''];
+    games = y => [commas(y.games), ''];
   return table(
     'totals',
     '1fr 17cqh 15cqh 17cqh 15cqh',
@@ -165,7 +165,7 @@ function statSheet(p, list) {
     [
       { list: ['GAMES PLAYED', ...games(now), ...games(all)] },
       ...sheet(p).rows.map(row => ({
-        list: [row[0], shown(row[1](now.stats)), each(row, now), shown(row[1](all.stats)), each(row, all)]
+        list: [row[0], commas(row[1](now.stats)), each(row, now), commas(row[1](all.stats)), each(row, all)]
       }))
     ]
   );
@@ -174,19 +174,22 @@ function statSheet(p, list) {
 function history(p, list) {
   if (!list.length) return none();
   const { cols } = sheet(p),
-    grid = '1fr 2fr 1fr 1fr ' + '1.4fr '.repeat(cols.length) + '2fr',
-    line = (y, won) =>
-      cols
-        .map(([label, [, value]]) => shown(value(y.stats)) + (label === 'LOCK' && value(y.stats) !== '-' ? '%' : ''))
-        .concat(won);
-  return table(
-    'years',
-    grid,
-    ['YEAR', 'TEAM', 'GP', 'OVR', ...cols.map(c => c[0]), 'AWARDS'],
+    all = career(list),
+    line = ({ stats }) =>
+      cols.map(([label, [, value]]) => commas(value(stats)) + (label === 'LOCK' && value(stats) !== '-' ? '%' : ''));
+  return playerTable(
+    'TEAM',
+    [['GP', 10], ['OVR', 11], ...cols.map(c => [c[0], 16]), ['AWARDS', 34]],
     [
-      ...list.map(y => ({ list: [y.year, name(y.team), y.games, rated(y.ovr), ...line(y, y.won.join(', ') || '-')] })),
-      { list: ['ALL', '', career(list).games, '', ...line(career(list), '')], mine: true }
-    ]
+      ...list.map(y => ({
+        pos: y.year,
+        name: name(y.team),
+        low: true,
+        vals: [y.games, boxed(y.ovr), ...line(y), y.won.join(', ') || '-']
+      })),
+      { pos: 'ALL', name: 'CAREER', low: true, mine: true, vals: [all.games, '', ...line(all), ''] }
+    ],
+    'YEAR'
   );
 }
 

@@ -5,15 +5,15 @@ import { clubs, seasonAwards } from './franchise.js';
 import { top } from './office-ui.js';
 import { box } from './parts-ui.js';
 import { defends } from './people.js';
-import { playerTable } from './player-table.js';
+import { commas, playerTable } from './player-table.js';
 import { go, name } from './season-ui.js';
 
 /* The numbers behind a score, short. */
 function line({ p, s }) {
   const v = k => s[k] || 0;
-  if (p.pos === 'QB') return v('pyd') + ' YD, ' + v('ptd') + ' TD, ' + v('int') + ' INT';
+  if (p.pos === 'QB') return commas(v('pyd')) + ' YD, ' + v('ptd') + ' TD, ' + v('int') + ' INT';
   if (p.pos === 'K') return v('fgm') + '/' + v('fga') + ' FG, ' + v('xpm') + ' XP';
-  if (['RB', 'WR', 'TE'].includes(p.pos)) return v('rsyd') + v('ryd') + ' YD, ' + (v('rtd') + v('ctd')) + ' TD';
+  if (['RB', 'WR', 'TE'].includes(p.pos)) return commas(v('rsyd') + v('ryd')) + ' YD, ' + (v('rtd') + v('ctd')) + ' TD';
   const lock = p.pos in LOCK_MIN && s.cvr ? ', ' + lockPct(s) + '% LOCK' : '';
   return v('tkl') + ' TKL, ' + v('sck') + ' SK, ' + v('int') + ' INT, ' + v('brk') + ' PBU' + lock;
 }

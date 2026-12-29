@@ -7,10 +7,9 @@ import { FINAL, inPlayoffs, isDone, opponent, played, plays, roundOf } from './s
 import { clubs } from './franchise.js';
 import { top } from './office-ui.js';
 import { box } from './parts-ui.js';
-import { boxed, playerTable } from './player-table.js';
+import { boxed, commas, playerTable } from './player-table.js';
 import { defends } from './people.js';
 import { button, go, name, render, view } from './season-ui.js';
-import { row } from './stats.js';
 import { IDS } from './teams-ui.js';
 
 let statTab = 0,
@@ -151,9 +150,9 @@ const halves = (host, b) => {
 const WIDTH = {
   FG: 15,
   XP: 15,
-  'Y/G': 10.2,
+  'Y/G': 11.4,
   PUNTS: 10.6,
-  YDS: 8.6,
+  YDS: 10.4,
   CAR: 8.2,
   AVG: 8.2,
   TD: 8,
@@ -163,9 +162,11 @@ const WIDTH = {
   FUM: 6.2,
   LOCK: 8.6
 }; // or 9.4
-const gridOf = cols => cols.map(c => (WIDTH[c[0]] || 9.4) + 'cqh').join(' ');
 
 const columns = cols => cols.map(c => [c[0], (WIDTH[c[0]] || 9.4) * 1.45]);
+/* What a column says of his totals `s` over `games`, as it is or per game. */
+const shown = ([, value, count], p, s, games, each) =>
+  each && count === true ? per(value(s, games), games) : commas(value(s, games, each, p));
 /* A tap on a row opens the player's page, at his games. */
 const his = p => () => go('player', { id: p.id, tab: 'stats' });
 
@@ -203,10 +204,7 @@ export function statTables(host, f) {
     .filter(p => t.who(p))
     .map(p => ({ p, s: b.stats[p.id] || {} }))
     .sort((x, y) => t.sort(y.s) - t.sort(x.s));
-  const value =
-    (p, s) =>
-    ([, get, count]) =>
-      perGame && count === true ? per(get(s, games), games) : get(s, games, perGame, p);
+  const value = (p, s) => col => shown(col, p, s, games, perGame);
   host.append(
     playerTable(
       name(team),
@@ -255,7 +253,7 @@ export function leaders(host, f) {
           p: x.p,
           mine: x.team === b.team,
           tap: his(x.p),
-          vals: [name(x.team), perGame ? worth(x).toFixed(1) : worth(x)]
+          vals: [name(x.team), perGame ? worth(x).toFixed(1) : commas(worth(x))]
         }))
       );
     if (!best.length) part.appendChild(el('p', 'small', 'NONE YET.'));
@@ -264,22 +262,20 @@ export function leaders(host, f) {
   host.appendChild(lists);
 }
 
-/* A table of one player's stats: a line for each entry of `list`, { cells, stats, games, each, mine }. */
-function lines(title, heads, widths, cols, list) {
-  const box = el('div', 'sbox stat log'),
-    grid = widths + ' ' + gridOf(cols);
-  box.append(el('h3', '', title), row('h', grid, [...heads, ...cols.map(c => c[0])]));
-  for (const { cells, p, stats, games, each, mine } of list)
-    box.appendChild(
-      row('o' + (mine ? ' mine' : ''), grid, [
-        ...cells,
-        ...cols.map(([, value, count]) =>
-          each && count === true ? per(value(stats, games), games) : value(stats, games, each, p)
-        )
-      ])
-    );
-  return box;
-}
+/* A table of one player's games or years. Each of `list`: { pos: the week or year, name, stats, games, each, mine }. */
+const lines = (title, first, p, cols, list) =>
+  playerTable(
+    title,
+    columns(cols),
+    list.map(({ pos, name, stats, games, each, mine }) => ({
+      pos,
+      name,
+      mine,
+      low: true,
+      vals: cols.map(c => shown(c, p, stats, games, each))
+    })),
+    first
+  );
 
 /* One player: this year game by game with totals, and each year before it as totals and per game. */
 export function playerStats(host, p, book) {
@@ -293,10 +289,11 @@ export function playerStats(host, p, book) {
       : (fits.find(([, t]) => t === 'REC' && p.pos !== 'RB') || fits[0])[0],
     cols = TABLES[tab].cols.filter(c => c[2] !== 'total');
   if (fits.length > 1) host.appendChild(choices('', fits, tab, i => (statTab = i)));
-  const both = (name, stats, games, mine) => [
-    { cells: [name, 'TOTAL'], p, stats, games, mine },
-    { cells: ['', 'PER GAME'], p, stats, games, each: true }
-  ];
+  const both = (pos, stats, games) => [
+      { pos, name: 'TOTAL', stats, games, mine: true },
+      { pos: '', name: 'PER GAME', stats, games, each: true }
+    ],
+    before = host.childElementCount;
   if (book && p.team)
     for (const [title, post, totals] of [
       ['YEAR ' + book.number + ' REGULAR SEASON', false, book.stats],
@@ -305,14 +302,14 @@ export function playerStats(host, p, book) {
       const games = book.games.filter(g => isDone(g) && plays(g, p.team) && inPlayoffs(book, g) === post);
       if (!games.length) continue;
       host.appendChild(
-        lines(title, ['WK', 'VS'], '6cqh 1fr', cols, [
+        lines(title, 'WK', p, cols, [
           ...games.map(g => ({
-            cells: [post ? (roundOf(book, g.week) === FINAL ? 'F' : 'SF') : g.week, TEAMS[opponent(g, p.team)].name],
-            p,
+            pos: post ? (roundOf(book, g.week) === FINAL ? 'F' : 'SF') : g.week,
+            name: 'VS ' + TEAMS[opponent(g, p.team)].name,
             stats: book.logs[g.id][p.id] || {},
             games: 1
           })),
-          ...both('', totals[p.id] || {}, played(book, p, post), true)
+          ...both('', totals[p.id] || {}, played(book, p, post))
         ])
       );
     }
@@ -321,11 +318,11 @@ export function playerStats(host, p, book) {
     host.appendChild(
       lines(
         'PAST YEARS',
-        ['YR', ''],
-        '6cqh 1fr',
+        'YR',
+        p,
         cols,
         [...past].reverse().flatMap(y => both(y.year, y.stats, y.games))
       )
     );
-  if (host.lastElementChild.className !== 'sbox stat log') host.appendChild(el('p', 'small', 'NO GAMES YET.'));
+  if (host.childElementCount === before) host.appendChild(el('p', 'small', 'NO GAMES YET.'));
 }

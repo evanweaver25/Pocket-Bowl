@@ -2,7 +2,7 @@
 import { el } from './constants.js';
 import { top } from './office-ui.js';
 import { box, tabs } from './parts-ui.js';
-import { playerTable } from './player-table.js';
+import { commas, playerTable } from './player-table.js';
 import { defends } from './people.js';
 import { KINDS, NEEDED, bookOf, records } from './records.js';
 import { go, name, view } from './season-ui.js';
@@ -13,8 +13,7 @@ const TABS = [
   ['career', 'CAREER'],
   ['hall', 'HALL OF FAME']
 ];
-const count = v => v.toLocaleString('en-US'),
-  span = x => (x.from === x.to ? 'Y' + x.from : 'Y' + x.from + '-' + x.to);
+const span = x => (x.from === x.to ? 'Y' + x.from : 'Y' + x.from + '-' + x.to);
 const when = {
   game: x => 'Y' + x.year + (x.post ? ' POST' : ' WK ' + x.week),
   season: x => 'Y' + x.year,
@@ -38,7 +37,7 @@ function lists(f, scope) {
         name: x.name,
         mine: x.team === f.team,
         tap: f.players[x.id] && (() => go('player', { id: x.id, tab: 'history' })),
-        vals: [name(x.team), when[scope](x), count(x.v)]
+        vals: [name(x.team), when[scope](x), commas(x.v)]
       }))
     ); // no page once he has retired
     if (!book[id].length) part.appendChild(el('p', 'small', 'NONE YET.'));
@@ -49,10 +48,10 @@ function lists(f, scope) {
 
 function numbers({ pos, sum }) {
   const v = k => sum[k] || 0;
-  if (pos === 'QB') return count(v('pyd')) + ' YD, ' + v('ptd') + ' TD';
+  if (pos === 'QB') return commas(v('pyd')) + ' YD, ' + v('ptd') + ' TD';
   if (pos === 'K') return v('fgm') + ' FG';
   if (defends({ pos })) return v('tkl') + ' TKL, ' + v('sck') + ' SK, ' + v('int') + ' INT';
-  return count(v('rsyd') + v('ryd')) + ' YD, ' + (v('rtd') + v('ctd')) + ' TD';
+  return commas(v('rsyd') + v('ryd')) + ' YD, ' + (v('rtd') + v('ctd')) + ' TD';
 }
 function hall(f) {
   const men = [...bookOf(f).hall].reverse(),

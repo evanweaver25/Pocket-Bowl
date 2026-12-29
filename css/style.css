@@ -172,11 +172,6 @@ body{font-family:var(--pixel)}
 .champ b{font-weight:400;font-size:3.6cqh;color:var(--gold)}
 .last{font-size:2.2cqh;line-height:1.6;color:var(--chalk);text-align:left}
 .busy{font-size:2.6cqh;line-height:1.8;color:var(--gold);padding:3cqh 0}
-.sbox{display:grid;gap:.4cqh;text-align:left}
-#season .srow{font-size:2.3cqh}
-#season .srow.mine{color:var(--gold)}
-#season .stat .srow{font-size:2cqh;column-gap:.6cqh}
-#season .log .srow span:nth-child(2){text-align:left}
 #season .small{font-size:1.9cqh;line-height:1.8;color:var(--chalk);opacity:.7}
 #season .tabs{display:grid;grid-template-columns:repeat(5,1fr);gap:1.2cqh}
 #season .tabs.two{grid-template-columns:1fr 1fr}
@@ -364,9 +359,6 @@ body{font-family:var(--pixel)}
 #stabs{display:flex;gap:1.4cqh}
 .stab{flex:1;font-family:var(--pixel);font-size:2.1cqh;color:var(--chalk);background:#1d2735;border:.5cqh solid #3a4658;padding:1.5cqh 0;cursor:pointer}
 .stab.on{background:var(--gold);color:var(--ink);border-color:var(--gold)}
-.srow{display:grid;gap:.8cqh;align-items:center;font-size:2.2cqh;line-height:1.2;padding:1.1cqh 0;border-bottom:.3cqh solid #1d2735}
-.srow.h{color:var(--gold);font-size:1.9cqh}
-.srow span:not(:first-child){text-align:right}
 .hb{display:flex;gap:1.6cqh}
 .hb button{font-family:var(--pixel);font-size:2.2cqh;color:var(--chalk);background:#1d2735;border:.5cqh solid #3a4658;padding:1.2cqh 2cqh;cursor:pointer}
 #roster>*{flex-shrink:0}
@@ -597,7 +589,6 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%} /* iPhones held sidewa
 #season.fran{width:100%}
 .fran .panel{flex:none;align-self:stretch}
 #title #season.fran :is(.tabs,.pick) button.on{background:var(--chalk);border-color:var(--chalk);color:var(--ink)}
-#season.fran .stat .srow{column-gap:1.8cqh}
 .fran .htop h2:has(~.gap){flex:none!important;font-size:2.8cqh!important;white-space:nowrap}
 .fran .htop .badge{margin-left:1.4cqh}
 .fran .htop .chip{padding:.6cqh 1.6cqh;gap:.3cqh;font-size:1.6cqh}.fran .htop .chip b{font-size:3cqh}
