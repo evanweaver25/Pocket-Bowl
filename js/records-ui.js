@@ -50,18 +50,18 @@ function numbers({ pos, sum }) {
   const v = k => sum[k] || 0;
   if (pos === 'QB') return commas(v('pyd')) + ' YD, ' + v('ptd') + ' TD';
   if (pos === 'K') return v('fgm') + ' FG';
-  if (defends({ pos })) return v('tkl') + ' TKL, ' + v('sck') + ' SK, ' + v('int') + ' INT';
+  if (defends({ pos })) return commas(v('tkl')) + ' TKL, ' + v('sck') + ' SK, ' + v('int') + ' INT';
   return commas(v('rsyd') + v('ryd')) + ' YD, ' + (v('rtd') + v('ctd')) + ' TD';
 }
 function hall(f) {
   const men = [...bookOf(f).hall].reverse(),
     cols = [
-      ['TEAM', 22],
-      ['YEARS', 14],
+      ['YEARS', 17],
       ['MVP', 9],
+      ['POY', 9],
       ['AP-1', 11],
       ['TITLES', 14],
-      ['CAREER', 61],
+      ['CAREER', 69],
       ['PTS', 10]
     ],
     list = playerTable(
@@ -70,8 +70,9 @@ function hall(f) {
       men.map(x => ({
         pos: x.pos,
         name: x.name,
+        sub: x.teams.map(name).join(', '),
         mine: x.teams.includes(f.team),
-        vals: [x.teams.map(name).join(', '), span(x), x.mvp || '-', x.pro || '-', x.titles || '-', numbers(x), x.v]
+        vals: [span(x), x.mvp || '-', x.poy || '-', x.pro || '-', x.titles || '-', numbers(x), x.v]
       }))
     );
   return box(
@@ -81,7 +82,7 @@ function hall(f) {
       'small',
       '',
       NEEDED +
-        ' POINTS GET A PLAYER IN: MVP OR DMVP 5, AP-1 3, AP-2 1, LEADING THE LEAGUE 1, A TITLE 1 (WITH 2 AP-1), A CAREER RECORD 3, CAREER YARDS 5 OR 10.'
+        ' POINTS GET A PLAYER IN: MVP 5, OPOY OR DPOY 4, AP-1 3, AP-2 1, LEADING THE LEAGUE 1, A TITLE 1 (WITH 2 AP-1), A CAREER RECORD 3, CAREER YARDS 5 OR 10.'
     )
   );
 }

@@ -22,7 +22,9 @@ const team = x => x.prize;
 export function awardsPage(host, f) {
   const book = f.season,
     { records, won } = seasonAwards(book, clubs(f));
-  const lists = box('two');
+  const off = box(''),
+    def = box('');
+  let side = off; // the lists go under each other on it: the offense's on the left, the defense's on the right
   // `place` is what stands at the end of a row; the best get it in green
   const list = (title, entries, place) => {
     const best = place(entries[0] || {}, 0);
@@ -36,7 +38,7 @@ export function awardsPage(host, f) {
         vals: [name(x.p.team) + ' ' + r.w + '-' + r.l, el('b', place(x, i) === best ? 'tier4' : '', place(x, i))]
       };
     };
-    lists.appendChild(
+    side.appendChild(
       playerTable(
         title,
         [
@@ -49,16 +51,18 @@ export function awardsPage(host, f) {
   };
   top(host, f, 'AWARDS');
   list('MOST VALUABLE PLAYER', won.mvp, (x, i) => (i ? i + 1 : 'MVP'));
-  list('DEFENSIVE MVP', won.dmvp, (x, i) => (i ? i + 1 : 'DMVP'));
+  list('OFFENSIVE PLAYER', won.opoy, (x, i) => (i ? i + 1 : 'OPOY'));
   list(
     'ALL-PRO OFFENSE',
     won.allPro.filter(x => !defends(x.p)),
     team
   );
+  side = def;
+  list('DEFENSIVE PLAYER', won.dpoy, (x, i) => (i ? i + 1 : 'DPOY'));
   list(
     'ALL-PRO DEFENSE',
     won.allPro.filter(x => defends(x.p)),
     team
   );
-  host.appendChild(lists);
+  host.appendChild(box('two', off, def));
 }

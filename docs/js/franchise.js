@@ -10,6 +10,7 @@ import { noteYear, retire } from './records.js';
 import { TEAMS, everyone, listed } from './roster.js';
 import { finish, newSeason, standings, played } from './season.js';
 
+export const VERSION = 2; // of a saved franchise; the store drops one with any other
 export const CAP = 2000,
   FULL = 29, // spots on the team, every one of them to be filled
   SQUAD = 3, // and on the practice squad, which may stay empty
@@ -240,24 +241,10 @@ function squeeze(f, team, out) {
       else break;
     }
 }
-/* A franchise from before there were two All-Pro teams, or before the 29 spots. In midseason everyone it has plays on and the empty spots are filled; in the
-   offseason your own team keeps those it has too many of until you have chosen (`illegal`). */
-export function upgrade(f) {
-  for (const p of Object.values(f.players))
-    for (const y of p.past) y.won = y.won.map(w => (w === 'ALL-PRO' ? 'AP-1' : w));
-  if (f.squad) {
-    if (f.phase === 'season') fillAll(f); // begun when there were fewer spots
-    return;
-  }
-  const teams = Object.keys(f.depth);
-  f.squad = Object.fromEntries(teams.map(id => [id, []]));
-  if (f.phase === 'season') fillAll(f);
-  else for (const id of teams) squeeze(f, id, id !== f.team);
-}
 
 export function newFranchise(team, rng = Math.random) {
   const f = {
-    v: 1,
+    v: VERSION,
     id: 'F' + Date.now().toString(36) + Math.floor(rng() * 1e6).toString(36),
     team,
     year: 1,
@@ -665,7 +652,8 @@ export function closeYear(f) {
     { won } = seasonAwards(s, clubs(f)),
     prizes = {
       MVP: won.mvp.slice(0, 1),
-      DMVP: won.dmvp.slice(0, 1),
+      OPOY: won.opoy.slice(0, 1),
+      DPOY: won.dpoy.slice(0, 1),
       'AP-1': won.allPro.filter(x => x.prize === 'AP-1'),
       'AP-2': won.allPro.filter(x => x.prize === 'AP-2')
     };

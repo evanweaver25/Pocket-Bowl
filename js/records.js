@@ -151,7 +151,7 @@ export function noteYear(f) {
 /* ---------- the Hall of Fame ---------- */
 
 export const NEEDED = 18;
-const POINTS = { mvp: 5, pro: 3, second: 1, led: 1, title: 1, record: 3 },
+const POINTS = { mvp: 5, poy: 4, pro: 3, second: 1, led: 1, title: 1, record: 3 },
   STARS = 2, // first-team All-Pro years before his titles count
   OLD = 8; // years before holding a career record counts
 /* Career yards, and the points for reaching the first mark or the second. */
@@ -164,7 +164,8 @@ function caseFor(f, p) {
   const won = what => p.past.filter(y => y.won.includes(what)).length,
     sum = total(f, p),
     [key, low, high] = YARDS[p.pos] || [],
-    mvp = won('MVP') + won('DMVP'),
+    mvp = won('MVP'),
+    poy = won('OPOY') + won('DPOY'),
     pro = won('AP-1'),
     titles = p.past.filter(y => f.years.some(x => x.year === y.year && x.champion === y.team)).length,
     led = p.past.reduce((t, y) => t + n(y, 'led'), 0),
@@ -173,6 +174,7 @@ function caseFor(f, p) {
   return {
     points:
       mvp * POINTS.mvp +
+      poy * POINTS.poy +
       pro * POINTS.pro +
       won('AP-2') * POINTS.second +
       led * POINTS.led +
@@ -180,6 +182,7 @@ function caseFor(f, p) {
       tops * POINTS.record +
       (yards || 0),
     mvp,
+    poy,
     pro,
     titles,
     sum
@@ -189,7 +192,7 @@ function caseFor(f, p) {
 export function retire(f, p) {
   if (!p.past.length) return false;
   const book = bookOf(f),
-    { points, mvp, pro, titles, sum } = caseFor(f, p),
+    { points, mvp, poy, pro, titles, sum } = caseFor(f, p),
     row = career(f, p);
   book.career = enter(book.career, [row]);
   if (points < NEEDED) return false;
@@ -199,6 +202,7 @@ export function retire(f, p) {
     teams: [...new Set(p.past.map(y => y.team))],
     year: f.year - 1,
     mvp,
+    poy,
     pro,
     titles,
     sum: Object.fromEntries(kept.map(k => [k, sum[k]]))

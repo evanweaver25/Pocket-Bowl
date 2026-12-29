@@ -1,6 +1,7 @@
 /* Keeping the franchise between visits. There is one, written to the browser's storage at once and, where the page has a
-   database, to the viewer's private space. The newer copy wins. */
-import { upgrade } from './franchise.js';
+   database, to the viewer's private space. The newer copy wins, and one from an older version
+   of the game (VERSION) is erased wherever it is found. */
+import { VERSION } from './franchise.js';
 import { forget, openStore, recallJson, remember } from './store.js';
 
 const KEY = 'pocketbowl.franchise',
@@ -67,15 +68,22 @@ async function connect() {
     mine = store.db.doc(lists + 'franchise/current'),
     snap = await mine.get(),
     theirs = snap.exists ? snap.data() : null;
-  if (theirs && theirs.savedAt > savedAt) {
-    franchise = await unpack(theirs);
-    upgrade(franchise);
+  let current = null;
+  if (theirs) {
+    current = await unpack(theirs);
+    if (current?.v !== VERSION) {
+      current = null;
+      await mine.delete();
+    }
+  }
+  if (current && theirs.savedAt > savedAt) {
+    franchise = current;
     savedAt = theirs.savedAt;
     local();
   }
   doc = mine;
   savedWhere = 'account';
-  if (franchise && (!theirs || theirs.savedAt < savedAt)) send();
+  if (franchise && (!current || theirs.savedAt < savedAt)) send();
   // what season mode left there
   const old = await store.db.collection(lists + 'history').get();
   for (const d of old.docs) await store.db.doc(lists + 'history/' + d.id).delete();
@@ -87,9 +95,9 @@ export function loadFranchise(onChange) {
   listener = onChange;
   for (const key of RETIRED) forget(key);
   const kept = recallJson(KEY);
-  if (kept && kept.data) {
+  if (kept?.data && kept.data.v !== VERSION) forget(KEY);
+  else if (kept?.data) {
     franchise = kept.data;
-    upgrade(franchise);
     savedAt = kept.savedAt || 0;
   }
   const settle = () => {

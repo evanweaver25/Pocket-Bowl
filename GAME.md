@@ -87,7 +87,7 @@ The defensive alignment shown under your score, and the test scenarios behind th
 | `js/parts-ui.js` | What those pages are built from: boxes, table rows, tabs, money |
 | `js/simdrive.js` | SIM DRIVE: playing out their drive without controlling it |
 | `js/coverage.js` | Lockdown coverage: who was on each receiver, and whether he was seen as covered |
-| `js/awards.js`, `js/awards-ui.js` | MVP, DMVP and the first and second All-Pro teams (AP-1, AP-2): the scoring, and the screen |
+| `js/awards.js`, `js/awards-ui.js` | MVP, OPOY, DPOY and the first and second All-Pro teams (AP-1, AP-2): the scoring, and the screen |
 | `js/player-table.js` | The one table for players: position, name, overall, then what the screen needs |
 | `js/records.js`, `js/records-ui.js` | The record book and the Hall of Fame: what is kept and who gets in; the page |
 | `js/season-stats.js` | The season's stats screens: any team's players, league leaders, a player's games and years |
