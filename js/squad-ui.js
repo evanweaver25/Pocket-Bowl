@@ -98,7 +98,35 @@ export function teamPage(host, f) {
         heads.map(h => el('span', '', h))
       )
     );
-    men.forEach((p, i) => {
+    // a man of yours whose deal is up stays in his spot until he signs or leaves: where signing him would put him
+    const rows = [...men];
+    if (mine && open)
+      for (const p of held(f, f.team).filter(p => groupOf(p.pos) === g)) {
+        const worse = rows.findIndex(x => overall(x) < overall(p));
+        rows.splice(worse < 0 ? rows.length : worse, 0, p);
+      }
+    const label = i => (g === 'OL' && i < places ? LINEMEN[i] : g + (i + 1)),
+      rank = i => (i < start ? 'first' : '');
+    rows.forEach((p, row) => {
+      const i = men.indexOf(p); // his place among those signed, or -1
+      if (i < 0) {
+        const vals = pay
+          ? [
+              rated(overall(p)),
+              p.age,
+              money(worth(p)),
+              '',
+              el('small', 'tier2', 'DEAL UP'),
+              '',
+              button('', 'CONTRACT', () => pop({ kind: 'deal', id: p.id })),
+              quick(f, p)
+            ]
+          : [el('small', 'tier2', 'DEAL UP'), rated(overall(p)), ...rateCells(p, rates)];
+        sec.appendChild(
+          tableRow('up' + (row >= places ? ' out' : ''), slot(label(row), rank(row)), nameOf(p, p.no), vals)
+        );
+        return;
+      }
       const vals = pay
         ? [
             rated(overall(p)),
@@ -119,38 +147,14 @@ export function teamPage(host, f) {
             rated(overall(p)),
             ...rateCells(p, rates)
           ];
-      sec.appendChild(
-        tableRow(
-          i >= places ? 'out' : '',
-          slot(g === 'OL' && i < places ? LINEMEN[i] : g + (i + 1), i < start ? 'first' : ''),
-          nameOf(p, p.no),
-          vals
-        )
-      );
+      sec.appendChild(tableRow(row >= places ? 'out' : '', slot(label(row), rank(row)), nameOf(p, p.no), vals));
     });
-    if (pay)
-      for (const p of held(f, f.team).filter(p => groupOf(p.pos) === g))
-        sec.appendChild(
-          tableRow('up', slot(p.pos), nameOf(p, p.no), [
-            rated(overall(p)),
-            p.age,
-            money(worth(p)),
-            '',
-            el('small', 'tier2', 'DEAL UP'),
-            '',
-            button('', 'CONTRACT', () => pop({ kind: 'deal', id: p.id })),
-            quick(f, p)
-          ])
-        );
     if (mine && open)
-      for (let i = men.length; i < places; i++)
+      for (let i = rows.length; i < places; i++)
         sec.appendChild(
-          tableRow(
-            'open',
-            slot(g === 'OL' ? LINEMEN[i] : g + (i + 1), i < start ? 'first' : ''),
-            box('nm', el('span', '', 'OPEN SPOT')),
-            [...(pay ? [el('b', 'dim', '-'), '', '', '', '', '', find(g)] : [find(g), el('b', 'dim', '-')])]
-          )
+          tableRow('open', slot(label(i), rank(i)), box('nm', el('span', '', 'OPEN SPOT')), [
+            ...(pay ? [el('b', 'dim', '-'), '', '', '', '', '', find(g)] : [find(g), el('b', 'dim', '-')])
+          ])
         );
     list.appendChild(sec);
   }
