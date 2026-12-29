@@ -7,10 +7,10 @@ import { bestFit } from './coachfit.js';
 import { overall } from './overall.js';
 import { LINEMEN, aged, fixed, freeNumber, groupOf, grow, invent, promise, retires, scoutMiss } from './people.js';
 import { noteYear, retire } from './records.js';
-import { TEAMS, everyone, listed } from './roster.js';
+import { CONFERENCES, TEAMS, everyone, listed } from './roster.js';
 import { finish, newSeason, standings, played } from './season.js';
 
-export const VERSION = 2; // of a saved franchise; the store drops one with any other
+export const VERSION = 3; // of a saved franchise; the store drops one with any other
 export const CAP = 2000,
   FULL = 29, // spots on the team, every one of them to be filled
   SQUAD = 3, // and on the practice squad, which may stay empty
@@ -155,7 +155,7 @@ function standIn(team, pos, i) {
     p = invent('x-' + words, pos, WEAK, [], () => fixed(words + 'weak'));
   return { ...p, no: 60 + Math.floor(fixed(words) * 39), first: 'A', name: 'STAND-IN', standIn: true, team };
 }
-/* The eight clubs as the game engine knows them (roster.js), with the players of the franchise. */
+/* The clubs as the game engine knows them (roster.js), with the players of the franchise. */
 export function clubs(f) {
   return Object.fromEntries(
     Object.keys(TEAMS).map(id => {
@@ -220,7 +220,7 @@ function coachMoves(f, order, seeds) {
 /* ---------- a new franchise ---------- */
 
 /* Free agents there are to begin with, by position, and how good: most are ordinary, a few would start anywhere. */
-const FREE = { QB: 3, RB: 4, WR: 6, TE: 4, OL: 6, K: 2, DL: 6, LB: 4, CB: 5, S: 4 },
+const FREE = { QB: 4, RB: 6, WR: 9, TE: 6, OL: 9, K: 3, DL: 9, LB: 6, CB: 8, S: 6 },
   GOOD = 0.15;
 
 /* Today's contracts: dearer players have more years left, and nobody of 30 more than two. */
@@ -377,7 +377,7 @@ export function shop(f, team, list = pool(f), what = 'SIGNED') {
 
 /* ---------- free agency ---------- */
 
-const TURNS = 400; // far more than it ever takes
+const TURNS = 600; // far more than it ever takes
 function news(f, team, what, p) {
   f.market.news.push({ team, what, id: p.id });
 }
@@ -504,8 +504,8 @@ export function takeTurn(f, { id, years, rising, done, how, filled } = {}) {
 export const ROUNDS = [40, 20, 10]; // what a pick of each round is paid, for three years
 const TERM = 3,
   ROOKIES = 70; // the cap room a computer's team keeps for its picks
-/* A class of 40: a few stars, many who will never start. */
-const CLASS = { QB: 3, RB: 3, WR: 6, TE: 3, OL: 6, K: 1, DL: 7, LB: 4, CB: 4, S: 3 };
+/* A class of 60: a few stars, many who will never start. */
+const CLASS = { QB: 4, RB: 5, WR: 9, TE: 4, OL: 9, K: 2, DL: 10, LB: 6, CB: 6, S: 5 };
 const readiness = rng => 52 + rng() * 16 + (rng() < 0.2 ? 4 + rng() * 10 : 0),
   ceiling = (now, rng) => Math.min(97, Math.round(now + 3 + 25 * rng() * Math.sqrt(rng())));
 
@@ -626,7 +626,7 @@ export function nextOffseason(f, rng = Math.random) {
 
 export function startSeason(f) {
   fillAll(f);
-  f.season = newSeason(f.team, Object.keys(TEAMS), f.year);
+  f.season = newSeason(f.team, CONFERENCES, f.year);
   f.phase = 'season';
 }
 
@@ -670,7 +670,7 @@ export function closeYear(f) {
 }
 
 /* Your team by position: its players, the average of the starters (an empty spot counts as its stand-in, 50), and whether
-   that is among the three worst of the eight teams or a starter is missing. */
+   that is among the worst four of the twelve teams or a starter is missing. */
 export function needs(f) {
   const mean = (team, g) => {
     const v = at(f, team, g).slice(0, GROUPS[g].start).map(overall);
@@ -681,6 +681,6 @@ export function needs(f) {
     const avg = mean(f.team, g),
       men = at(f, f.team, g).slice(0, GROUPS[g].places),
       better = Object.keys(TEAMS).filter(t => t !== f.team && mean(t, g) > avg).length;
-    return { g, avg: Math.round(avg), men, need: better >= 5 || men.length < GROUPS[g].places };
+    return { g, avg: Math.round(avg), men, need: better >= 8 || men.length < GROUPS[g].places };
   });
 }
