@@ -82,7 +82,7 @@ function news(f, drafting) {
       kit(
         el(
           'span',
-          'nchip' + (n.team === f.team ? ' mine' : ''),
+          'nchip' + (p.team === f.team ? ' ours' : ''),
           (drafting ? n.number + ' ' + name(n.team) : name(n.team) + ' ' + n.what) +
             ' ' +
             p.name +
@@ -178,7 +178,7 @@ export function picksPage(host, f) {
         return {
           p,
           pos: groupOf(p.pos),
-          mine: n.team === f.team,
+          ours: p.team === f.team,
           tap: his(p),
           vals: [boxed(p), grade(p), n.number, name(n.team)]
         };

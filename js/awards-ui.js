@@ -33,7 +33,7 @@ export function awardsPage(host, f) {
       return {
         p: x.p,
         sub: line(x),
-        mine: x.p.team === book.team,
+        ours: x.p.team === book.team,
         tap: () => go('player', { id: x.p.id }),
         vals: [name(x.p.team) + ' ' + r.w + '-' + r.l, el('b', place(x, i) === best ? 'tier4' : '', place(x, i))]
       };

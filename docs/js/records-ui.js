@@ -35,6 +35,7 @@ function lists(f, scope) {
       book[id].map(x => ({
         pos: x.pos,
         name: x.name,
+        ours: f.players[x.id]?.team === f.team, // still with you
         mine: x.team === f.team,
         tap: f.players[x.id] && (() => go('player', { id: x.id, tab: 'history' })),
         vals: [name(x.team), when[scope](x), commas(x.v)]

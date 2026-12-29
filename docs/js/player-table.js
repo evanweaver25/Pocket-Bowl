@@ -26,7 +26,7 @@ function line(cls, grid, pos, name, vals, tap) {
 
 /* `cols` is a [heading, width] for each column after the name. Each of `rows`:
    { p: him, or pos and name for one who is gone; vals: a value per column; pos: other than his own; no: show his number;
-     sub: a second line; mine: he is yours; low: not a starter; tap: what a tap on the row does }
+     sub: a second line; ours: on your team now (green); mine: a total, or someone who was yours (gold); low: not a starter; tap: what a tap on the row does }
    One player's own games and years use it too, with `first` over the week or the year. */
 export function playerTable(title, cols, rows, first = 'POS') {
   const host = el('div', 'pt'),
@@ -40,12 +40,19 @@ export function playerTable(title, cols, rows, first = 'POS') {
       cols.map(c => c[0])
     )
   );
-  for (const { p, pos = p.pos, name = p.first[0] + '. ' + p.name, vals, no, sub, mine, low, tap } of rows) {
+  for (const { p, pos = p.pos, name = p.first[0] + '. ' + p.name, vals, no, sub, mine, ours, low, tap } of rows) {
     const who = el('span', 'pn', name);
     if (no) who.appendChild(el('em', '', p.no));
     if (sub) who.appendChild(el('small', '', sub));
     host.appendChild(
-      line((mine ? 'mine ' : '') + (low ? 'low ' : '') + (sub ? 'tall' : ''), grid, pos, who, vals, tap)
+      line(
+        (ours ? 'ours ' : mine ? 'mine ' : '') + (low ? 'low ' : '') + (sub ? 'tall' : ''),
+        grid,
+        pos,
+        who,
+        vals,
+        tap
+      )
     );
   }
   return host;

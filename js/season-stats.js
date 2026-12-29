@@ -251,7 +251,7 @@ export function leaders(host, f) {
         cols,
         best.map(x => ({
           p: x.p,
-          mine: x.team === b.team,
+          ours: x.team === b.team,
           tap: his(x.p),
           vals: [name(x.team), perGame ? worth(x).toFixed(1) : commas(worth(x))]
         }))

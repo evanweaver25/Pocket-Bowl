@@ -497,7 +497,7 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%} /* iPhones held sidewa
 /* draft and free agents */
 .news{display:flex;align-items:center;gap:1.4cqh;font-size:1.9cqh;color:var(--chalk)}.news>b{color:#8d9bb0}
 .news .strip{flex:1;display:flex;gap:1cqh;overflow-x:auto;scrollbar-width:none;touch-action:pan-x pan-y}
-.nchip{flex:none;border-left:1.2cqh solid var(--kit);background:#1d2735;padding:1.4cqh 1.4cqh;font-size:1.8cqh}.nchip.mine{color:var(--gold)}
+.nchip{flex:none;border-left:1.2cqh solid var(--kit);background:#1d2735;padding:1.4cqh 1.4cqh;font-size:1.8cqh}.nchip.ours{color:#4ade6a}
 #title #season.fran .news button{font-size:1.9cqh;padding:1.6cqh}
 .needs b{font-size:3.2cqh}.needs small{font-size:1.45cqh;color:#8d9bb0}
 #title #season.fran .needs .need{border-color:#ff9d2e;background:#2b1f12}.needs .need small{color:#ff9d2e}
@@ -623,7 +623,7 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%} /* iPhones held sidewa
 .pr.h{min-height:calc(var(--u)*5);font-size:calc(var(--u)*2);color:#8d9bb0;border-bottom:calc(var(--u)*.5) solid #3a4658}
 .pr b{font-weight:400}.pr .dim{color:#56657b}
 .ps{text-align:center;color:#5cb8ff;font-size:calc(var(--u)*2.2)}.pr.low .ps{color:#8d9bb0}.pr.h .ps{color:inherit;font-size:inherit}
-.pn{font-size:calc(var(--u)*2.5);white-space:nowrap}.pr.h .pn{font-size:calc(var(--u)*2.4);color:var(--gold)}.pr.mine .pn{color:var(--gold)}
+.pn{font-size:calc(var(--u)*2.5);white-space:nowrap}.pr.h .pn{font-size:calc(var(--u)*2.4);color:var(--gold)}.pr.mine .pn{color:var(--gold)}.pr.ours .pn{color:#4ade6a}
 .pn em{font-style:normal;color:#8d9bb0;font-size:calc(var(--u)*1.9);margin-left:calc(var(--u)*1.4)}
 .pn small{display:block;margin-top:calc(var(--u)*.9);font-size:calc(var(--u)*1.9);color:#b8c2d2}
 .pc{text-align:center;white-space:nowrap}.pc small{font-size:calc(var(--u)*1.9);color:#7fc4ff}
