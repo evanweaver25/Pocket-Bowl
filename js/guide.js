@@ -320,7 +320,7 @@ const RATINGS = [
       ],
       [
         'Interception',
-        'Once he gets a hand on it he picks it off with 6% + 0.35% per point of BSK, plus 14% if he jumped for it. It is much likelier on a bullet from in front, and less than half as likely from behind.'
+        'Once he gets a hand on it he picks it off with 3.3% + 0.19% per point of BSK, plus 8% if he jumped for it. The rest are knocked down. It is much likelier on a bullet from in front, and less than half as likely from behind.'
       ],
       [
         'Lob or bullet',
@@ -389,6 +389,10 @@ const RATINGS = [
       [
         'Momentum (LAB)',
         'With it on, nobody stops or turns in an instant, your own man included. STOP is how long it takes from a full run; a faster man takes a little longer. DEF DELAYS is how much is left of the time defenders take to see a cut, by a receiver (COV) or a runner (TKL), since now they have to turn as well; SHARP leaves none of it and has them read a throw twice as fast. CATCH is how a receiver goes up for a ball that is not where his route takes him: EASY turns as fast as any cut, AIM takes 0.3 s to turn for it, and SET 0.2 s and then needs a moment to square up, or it finds him off balance. Routes, going up for the ball and the catch all follow from it, as if HIT HIM IN STRIDE were on too: he runs on from the speed he caught it at.'
+      ],
+      [
+        'Placing a throw',
+        'A computer quarterback misjudges where his receiver will be by about 0.05 yd for each point of AWR below 100, on top of what his ACC does. Yours goes where you aim it.'
       ],
       [
         'Pump fake (LAB)',

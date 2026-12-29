@@ -120,6 +120,7 @@ export function launch(tx, ty, bullet) {
   ball.prog = 0;
   ball.peak = bullet ? 3 : peakFor(d);
   ball.rolled = new Set();
+  ball.near = 1e9; // how close it has come to the man it is meant for
   ball.x = world.qb.x;
   ball.y = world.qb.y;
   // hand the left stick to the receiver who will be closest to the landing spot
@@ -295,8 +296,24 @@ export function flyBall(dt) {
   ball.y = ball.sy + (ball.ty - ball.sy) * ball.prog;
 }
 
+/* A bullet is there to be caught all along, for the receiver as it is for the defenders: once it starts to go by him within his
+   reach, that is where he plays it. */
+function reachesHim() {
+  const r = ball.to;
+  if (!r || !ball.bullet || ball.prog >= 1) return false;
+  const d = Math.hypot(r.x - ball.x, r.y - ball.y),
+    going = d > ball.near && ball.near < reachFor(r, traffic(r, world.defs, open));
+  ball.near = Math.min(ball.near, d);
+  return going;
+}
+
 export function updateBall(dt) {
   flyBall(dt);
+  if (reachesHim()) {
+    ball.tx = ball.x;
+    ball.ty = ball.y;
+    ball.prog = 1;
+  }
   if (ball.prog < 1) {
     for (const d of world.defs) if (playBall(d)) return;
     return;

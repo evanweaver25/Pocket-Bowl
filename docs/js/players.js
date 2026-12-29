@@ -98,7 +98,7 @@ export const BAT = 0.05,
   JUMP_UP = 8; // and this much more when he jumps
 export const laneReach = (d, place, bullet) => d.reach * (d.jump > 0 ? 1.8 : 1) * (bullet && place > 0 ? 0.8 : 0.5);
 export const pickChance = (d, place, bullet) =>
-  (0.06 + d.bsk * 0.0035 + (d.jump > 0 ? 0.14 : 0)) * (place < 0 ? 0.4 : bullet && place > 0 ? 1.7 : 1);
+  (0.033 + d.bsk * 0.0019 + (d.jump > 0 ? 0.08 : 0)) * (place < 0 ? 0.4 : bullet && place > 0 ? 1.7 : 1);
 export const isRusher = d => d.role === 'DL' || !!d.blitz;
 
 export const CROWD = 18; // px (2 yards): a defender this near where the ball comes down is in the crowd round it

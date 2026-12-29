@@ -198,9 +198,12 @@ function aiQB(dt) {
   const sd = scatter(q, best.d),
     bullet = best.d < bulletMax(q) && Math.random() < bulletOdds(q, best.p),
     at = bullet ? leadSpot(q, best.r, true) : best.p; // it gets there sooner, so he leads him less
-  launch(clamp(at.x + gauss() * sd, 4, W - 4), Math.max(2, at.y + gauss() * sd), bullet);
+  // his arm strays from where he aims, and he aims a little off where the receiver will be
+  const off = Math.hypot(sd, (100 - q.awr) * MISJUDGE);
+  launch(clamp(at.x + gauss() * off, 4, W - 4), Math.max(2, at.y + gauss() * off), bullet);
 }
 
+const MISJUDGE = 0.05 * PPY; // px for each point of AWR he lacks
 const PUMP_FROM = 50, // awareness at which he starts to think of a pump fake,
   PUMP_PER = 0.015, // how much likelier each point above it makes one,
   PUMP_MOST = 0.6, // and the share of plays at most
@@ -235,7 +238,7 @@ function scramble(q) {
     }
   }
   if (best === null) return false;
-  q.lane = best;
+  q.head = best;
   takeOff();
   return true;
 }
@@ -271,7 +274,7 @@ function patience(c) {
   return G.t - c.gotAt < WAIT ? WAIT_PACE : 1;
 }
 
-/* Ball carrier: run upfield, bend away from defenders, side step when one is about to hit him and dive when a yard gets the first down. */
+/* Ball carrier: run for daylight, side step when one is about to hit him and dive when a yard gets the first down. */
 // a stiff arm is for one man: nobody else may be close, as the runner could not get away from him
 const oneOnOne = (c, man) =>
   !world.defs.some(d => d !== man && !d.block && !(d.stun > 0) && Math.hypot(d.x - c.x, d.y - c.y) < c.habit.alone);
@@ -281,40 +284,60 @@ function triesJuke(c, d) {
   return d.jukeHim;
 }
 const JUST_CAUGHT = 1; // s after a catch
-const WAY = 26, // px ahead that he looks for men in his way,
-  ROOM = 10, // how far to either side of him
-  AROUND = 1.5;
+/* Where the runner sees daylight. He tries each heading (sideways for one step upfield) in his mind and takes the one that gets him
+   furthest before a free man could be there or somebody is in the way. */
+const HEADS = [-1.4, -1, -0.6, -0.3, 0, 0.3, 0.6, 1, 1.4],
+  LOOKS = 0.1, // s between looks, and between the moments he pictures
+  AHEAD = 1.2, // s
+  LATE = 0.15, // s before a defender goes after him
+  ARMS = 8, // px round a free man,
+  HELD = 7, // round one tied up in a block,
+  OWN = 6, // and round his own linemen, who will have moved on after
+  GONE = 0.4, // s
+  TURNS = 2, // px it costs him to change his mind, for each step of heading
+  EDGE = 12; // px from the sideline
+function daylight(c) {
+  if (c.lookedAt !== undefined && G.t - c.lookedAt < LOOKS) return c.head;
+  c.lookedAt = G.t;
+  const was = c.head || 0;
+  let far = -1e9;
+  for (const h of HEADS) {
+    const d = clear(c, h) - Math.abs(h - was) * TURNS;
+    if (d > far) {
+      far = d;
+      c.head = h;
+    }
+  }
+  return c.head;
+}
+/* How far up the field heading h takes him, px. */
+function clear(c, h) {
+  const up = c.speed / Math.hypot(h, 1); // px/s
+  let got = 0;
+  for (let t = LOOKS; t < AHEAD + LOOKS / 2; t += LOOKS) {
+    const x = c.x + h * up * t,
+      y = c.y - up * t,
+      near = (o, r) => Math.hypot(o.x - x, o.y - y) < r;
+    if (x < EDGE || x > W - EDGE) break;
+    if (world.defs.some(d => !(d.down > 0) && near(d, d.block ? HELD : ARMS + d.speed * Math.max(0, t - LATE)))) break;
+    if (t < GONE && world.oline.some(o => near(o, OWN))) break;
+    got = up * t;
+  }
+  return got;
+}
 function aiCarrier(c) {
-  let vx = 0,
-    vy = -1,
+  const vy = -1;
+  let vx = daylight(c),
     near = null,
     nd = 1e9;
   for (const d of world.defs) {
-    if (d.block || d.down > 0) continue; // he runs off his blockers: a blocked man cannot tackle him
-    const dx = c.x - d.x,
-      dy = c.y - d.y,
-      l = Math.hypot(dx, dy) || 1;
-    if (dy > -6 && l < 45) {
-      const w = Math.pow(1 - l / 45, 1.5);
-      vx += (Math.abs(dx) < 2 ? (c.x < CX ? -1 : 1) : Math.sign(dx)) * w * 1.6;
-    }
-    if (dy > -4 && l < nd) {
+    if (d.block || d.down > 0 || c.y - d.y <= -4) continue; // a blocked man cannot tackle him, nor one he is past
+    const l = Math.hypot(c.x - d.x, c.y - d.y);
+    if (l < nd) {
       nd = l;
       near = d;
     }
   }
-  for (const o of [...world.oline, ...world.recv, ...world.defs]) {
-    // men tied up in blocks, and his own, are in the way too: he runs for the gaps between them
-    if (o === c || (o.team !== c.team && !o.block)) continue;
-    const dx = c.x - o.x,
-      dy = c.y - o.y;
-    if (dy < 0 || dy > WAY || Math.abs(dx) > ROOM) continue;
-    vx += (Math.sign(dx) || 1) * (1 - dy / WAY) * (1 - Math.abs(dx) / ROOM) * AROUND;
-  }
-  if (c.x < 36) vx += ((36 - c.x) / 36) * 1.5;
-  if (c.x > W - 36) vx -= ((c.x - (W - 36)) / 36) * 1.5;
-  if (c.lane && c.y > G.losY - PPY) vx += c.lane; // a scrambling quarterback heads for the lane he saw
-  vx = clamp(vx, -0.9, 0.9);
   const side = Math.abs(vx) < 0.15 ? 0 : Math.sign(vx);
   if (side && side !== c.cutSide) {
     if (G.t - c.cutAt < c.habit.cut)
