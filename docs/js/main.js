@@ -110,7 +110,6 @@ function update(dt) {
     const f = Math.max(0, sc.stam) / sc.sta;
     $('stab').style.width = f * 100 + '%';
     $('stab').style.background = f > 0.5 ? '#7dff7d' : f > 0.25 ? '#ffd23f' : '#ff5a3d';
-    $('stat').textContent = 'STA ' + Math.max(0, Math.round(sc.stam)) + '/' + sc.sta;
   }
   if (G.clockOn) {
     // redraw the HUD when the displayed second changes

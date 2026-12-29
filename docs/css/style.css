@@ -71,7 +71,7 @@ body{font-family:var(--pixel)}
 #who em{font-style:normal;font-size:.84em;white-space:nowrap;color:#7dff7d}
 #sta{visibility:hidden;line-height:1.3;margin-top:-1px;font-size:max(5px,6*var(--p));padding:0 calc(5*var(--p))}
 #sta.on{visibility:visible}
-#sta i{display:block;height:calc(5*var(--p));background:#2c3a50;margin-top:calc(2*var(--p))}
+#sta i{display:block;height:calc(5*var(--p));background:#2c3a50;margin-top:calc(4*var(--p))}
 #sta i b{display:block;height:100%;width:100%;background:#7dff7d}
 
 /* the console's small buttons, always in the same places: only their names change, and one with nothing to do is faded */
