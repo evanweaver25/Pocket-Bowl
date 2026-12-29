@@ -286,8 +286,8 @@ export function drawPop(f) {
   } else if (ask.kind === 'hire') {
     const c = COACHES[ask.coach];
     b.append(
-      el('h2', '', 'HIRE ' + c.name + '?'),
-      el('small', '', c.style),
+      el('h2', '', 'HIRE ' + c.style + '?'),
+      el('small', '', c.name),
       el('p', '', COACHES[coachOfClub(f, f.team)].name + ' LEAVES. NO MORE CHANGES THIS YEAR.'),
       foot('HIRE', 'gold', false, () => {
         view.ask = null;

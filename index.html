@@ -37,15 +37,15 @@
     <div id="pills" data-ui>
       <button type="button" id="chg">CHANGE</button>
       <button type="button" id="back">BACK</button>
-      <button type="button" id="menuBtn">MENU</button>
+      <button type="button" id="menuBtn">PAUSE</button>
       <button type="button" class="tobtn" disabled>TIMEOUT</button>
     </div>
 
     <div id="dcall" data-ui>
-      <div class="ch"><span id="dtitle">CALL THE DEFENSE</span><span id="dinfo"></span><span class="hb"><button type="button" id="droster">ROSTER</button><button type="button" id="dstats">STATS</button><button type="button" id="dguide">RATINGS</button></span></div>
+      <div class="ch"><span id="dtitle">CALL THE DEFENSE</span><span id="dinfo"></span><span class="hb"><button type="button" id="droster">ROSTER</button><button type="button" id="dstats">STATS</button><button type="button" id="dguide">GUIDE</button></span></div>
       <div id="dpkg" class="bar"></div>
       <div class="split">
-        <div class="plan"><div id="dcalls" class="plays"></div><div id="dquick" class="bar"><button type="button" id="dcoach">COACH'S CALL</button><button type="button" id="dlast">LAST CALL</button></div><button type="button" id="dgo" class="goplay">CALL DEFENSE</button></div>
+        <div class="plan"><div id="dcalls" class="plays"></div><div id="dquick" class="bar"><button type="button" id="dcoach">COACH'S PLAY</button><button type="button" id="dlast">LAST CALL</button></div><button type="button" id="dgo" class="goplay">CALL DEFENSE</button></div>
         <div class="look"><canvas id="dprev" width="270" height="190" aria-label="How your call lines up"></canvas><div id="dblitz" class="bar"></div></div>
       </div>
     </div>
@@ -68,7 +68,7 @@
     </div>
 
     <div id="call" data-ui>
-      <div class="ch"><span>CALL A PLAY</span><span class="hb"><button type="button" id="rosterBtn">ROSTER</button><button type="button" id="statsBtn">STATS</button><button type="button" id="guideBtn">RATINGS</button></span></div>
+      <div class="ch"><span>CALL A PLAY</span><span class="hb"><button type="button" id="rosterBtn">ROSTER</button><button type="button" id="statsBtn">STATS</button><button type="button" id="guideBtn">GUIDE</button></span></div>
       <div id="forms" class="bar"></div>
       <div id="ptabs" class="bar"></div>
       <div class="split">
@@ -88,30 +88,30 @@
       <div id="rpop" hidden></div>
     </div>
     <div id="stats" data-ui>
-      <div class="ch"><span>GAME STATS</span><span class="hb"><button type="button" id="sclose">&lt; BACK</button></span></div>
+      <div class="ch back"><span class="hb"><button type="button" id="sclose">&lt; BACK</button></span><span>GAME STATS</span></div>
       <div id="stabs"></div>
       <div id="sbody"></div>
     </div>
     <div id="guide" data-ui>
-      <div class="ch"><span>RATINGS GUIDE</span><span class="hb"><button type="button" id="gclose">&lt; BACK</button></span></div>
+      <div class="ch back"><span class="hb"><button type="button" id="gclose">&lt; BACK</button></span><span>RATINGS GUIDE</span></div>
       <div id="gbody"></div>
     </div>
     <div id="stick"><i></i></div>
     <div id="astick"><i></i></div>
     <div class="ring" id="ringL">MOVE</div><div class="ring" id="ringR">THROW</div>
     <div id="sounds" data-ui>
-      <button type="button" id="mute">SND</button>
-      <button type="button" id="crowd">CROWD</button>
-      <button type="button" id="music">MUSIC</button>
+      <button type="button" id="mute"></button>
+      <button type="button" id="crowd"></button>
+      <button type="button" id="music"></button>
     </div>
-    <div id="opts" data-ui hidden role="dialog" aria-label="Menu">
+    <div id="opts" data-ui hidden role="dialog" aria-labelledby="optsName">
       <div class="box">
-        <h2>MENU</h2>
+        <div class="ohead"><button type="button" id="optsOut">&lt; BACK</button><h2 id="optsName">PAUSE</h2></div>
         <div id="speed"><label for="speedBar">SPEED <b id="speedAt">100%</b></label><button type="button" id="speedDown" aria-label="Slower">-</button><input type="range" id="speedBar"><button type="button" id="speedUp" aria-label="Faster">+</button></div>
         <div id="zoom"><span>ZOOM <b id="zoomAt">100</b></span><button type="button" id="zoomOut" aria-label="Zoom out">-</button><button type="button" id="zoomIn" aria-label="Zoom in">+</button></div>
-        <div id="shows"><button type="button" id="scout">OPP ART</button><button type="button" id="types">TYPES</button><button type="button" id="subs">AUTO SUBS</button></div>
-        <div id="aimHelp" role="group" aria-labelledby="aimName"><span id="aimName">THROW AIM SHOWS</span></div>
-        <div id="optsGo"><button type="button" id="optsMain">&lt; MAIN MENU</button><button type="button" id="optsLab">LAB</button><button type="button" id="optsBack">BACK TO GAME</button></div>
+        <div id="shows"><button type="button" id="sndBtn"></button><button type="button" id="crowdBtn"></button><button type="button" id="musBtn"></button><button type="button" id="scout"></button><button type="button" id="types"></button><button type="button" id="subs"></button></div>
+        <div id="aimHelp" role="group" aria-labelledby="aimName"><span id="aimName">THROW AIM</span></div>
+        <div id="optsGo"><button type="button" id="optsMain">MAIN MENU</button><button type="button" id="optsLab">LAB</button><button type="button" id="optsBack">BACK TO GAME</button></div>
       </div>
     </div>
 
@@ -127,16 +127,14 @@
         <button type="button" id="resumeBtn" hidden>RESUME</button>
         <button type="button" id="playBtn" data-only="both">PLAY</button>
         <button type="button" id="seasonBtn">FRANCHISE</button>
-        <div class="row four">
-          <button type="button" id="rosterBtn2">ROSTER<small class="kbd"> (R)</small></button>
-          <button type="button" id="guideBtn2">RATINGS</button>
-          <button type="button" id="labBtn">LAB</button>
+        <div class="row three">
+          <button type="button" id="rosterBtn2">TEAMS<small class="kbd"> (R)</small></button>
+          <button type="button" id="guideBtn2">GUIDE</button>
           <button type="button" id="testBtn">TEST<small class="kbd"> (T)</small></button>
         </div>
-        <div class="row three">
-          <button type="button" id="sndBtn">SND ON</button>
-          <button type="button" id="crowdBtn">CROWD ON</button>
-          <button type="button" id="musBtn">MUSIC ON</button>
+        <div class="row">
+          <button type="button" id="labBtn">LAB</button>
+          <button type="button" id="setBtn">SETTINGS</button>
         </div>
       </div>
       <div id="teams">
@@ -160,9 +158,8 @@
       </div>
     </div>
     <div id="labs" data-ui hidden role="dialog" aria-label="Lab">
-      <h2>LAB</h2>
+      <div class="ohead"><button type="button" id="labBack">&lt; BACK</button><h2>LAB</h2></div>
       <div id="labList"></div>
-      <button type="button" id="labBack">&lt; BACK</button>
     </div>
   </div>
 </div>

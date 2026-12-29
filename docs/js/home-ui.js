@@ -1,4 +1,4 @@
-/* The franchise between games: its home screen, the league and the menu. */
+/* The franchise between games: its home screen, the league and the rest. */
 import { btn, el } from './constants.js';
 import { clubs } from './franchise.js';
 import { savedWhere } from './franchise-store.js';
@@ -25,15 +25,17 @@ import { summary } from './teams-ui.js';
 import { showTitle } from './ui.js';
 
 const stage = (s, week) => ['WEEK ' + week + ' OF ' + s.weeks, 'SEMIFINAL', 'TITLE GAME'][roundOf(s, week)];
+/* A final score, the winner first. */
+function score(g) {
+  const w = winner(g),
+    [a, b] = scoreFor(g, w);
+  return name(w) + ' ' + a + ', ' + name(opponent(g, w)) + ' ' + b;
+}
 function lastLine(s) {
   const g = lastGame(s);
   if (!g) return el('p', '', 'NONE YET');
-  const [a, b] = scoreFor(g, s.team);
-  return box(
-    'lastg',
-    el('b', a > b ? 'tier4' : 'tier1', a > b ? 'WON' : 'LOST'),
-    el('span', '', a + '-' + b + (a > b ? ' OVER THE ' : ' TO THE ') + name(opponent(g, s.team)))
-  );
+  const won = winner(g) === s.team;
+  return box('lastg', el('b', won ? 'tier4' : 'tier1', won ? 'WON' : 'LOST'), el('span', '', score(g)));
 }
 function matchup(f, id) {
   const mine = summary(clubs(f)[f.team]),
@@ -102,15 +104,17 @@ function gameCard(f) {
 /* The standings, with a line under the four who make the playoffs. */
 function table(f, brief) {
   const s = f.season,
-    cols = brief ? '5cqh minmax(0,1fr) 13cqh 10cqh' : '4cqh minmax(0,1fr) 5cqh 5cqh 9cqh 10cqh',
-    t = box('list stand', cells('h', cols, ['#', 'TEAM', ...(brief ? ['W-L', '+/-'] : ['W', 'L', 'PTS', '+/-'])]));
+    cols = brief ? '5cqh minmax(0,1fr) 13cqh 10cqh' : '5cqh minmax(0,1fr) 13cqh 9cqh 10cqh',
+    t = box('list stand', cells('h', cols, ['#', 'TEAM', 'W-L', ...(brief ? [] : ['PTS']), '+/-']));
   standings(s).forEach((r, i) => {
     const d = (r.pf > r.pa ? '+' : '') + (r.pf - r.pa);
     t.appendChild(
       cells((r.team === s.team ? 'mine' : '') + (i === 3 ? ' line' : ''), cols, [
         i + 1,
         name(r.team),
-        ...(brief ? [r.w + '-' + r.l, d] : [r.w, r.l, r.pf, d])
+        r.w + '-' + r.l,
+        ...(brief ? [] : [r.pf]),
+        d
       ])
     );
   });
@@ -132,7 +136,7 @@ export function seasonHome(host, f) {
   );
 }
 
-/* ---------- league and menu ---------- */
+/* ---------- league and more ---------- */
 
 export function leaguePage(host, f) {
   const s = f.season;
@@ -159,9 +163,7 @@ export function leaguePage(host, f) {
     line = g => {
       const mine = plays(g, s.team) ? 'gold' : '';
       if (!isDone(g)) return el('p', mine, name(g.a) + ' VS ' + name(g.b));
-      const w = winner(g),
-        [a, b] = scoreFor(g, w);
-      return el('p', mine, name(w) + ' ' + a + ', ' + name(opponent(g, w)) + ' ' + b);
+      return el('p', mine, score(g));
     },
     post = s.games.filter(x => inPlayoffs(s, x)),
     ahead = !post.length && done && done < s.week;
@@ -191,7 +193,7 @@ const KEPT = {
   none: 'THIS BROWSER CANNOT SAVE: THE FRANCHISE LASTS UNTIL YOU CLOSE THE GAME.'
 };
 export function morePage(host, f) {
-  top(host, f, 'MENU');
+  top(host, f, 'MORE');
   host.append(
     box(
       'two',

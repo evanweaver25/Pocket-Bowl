@@ -22,7 +22,7 @@ careers, and great players go into the Hall of Fame when they retire. One franch
 Then the next year begins: some retire, the young grow and the old fade, contracts run out and can be renewed, and after free
 agency comes a three-round draft of 40 rookies and a last round of signings.
 
-The LAB button on the title screen, and in the menu during a game, holds features that can each be switched off: a defense that adapts to what you keep calling,
+The LAB button on the title screen, and under PAUSE during a game, holds features that can each be switched off: a defense that adapts to what you keep calling,
 receivers who slip past the man on them, catches that depend on how open the man is, pump fakes (yours and the computer's), and weather. The weather is picked beside the teams for PLAY and the
 test scenarios; in a franchise it is random.
 
@@ -49,10 +49,10 @@ The defensive alignment shown under your score, and the test scenarios behind th
 | `js/momentum.js` | MOMENTUM: nobody stops or turns in an instant |
 | `js/catching.js` | How a receiver goes after the ball, the chance of a catch, and the balance and speed he makes it with |
 | `js/weather.js`, `js/sky.js` | The weather, its picker and its effects; drawing it |
-| `js/scout.js` | The OPP ART, TYPES and AUTO SUBS switches in the menu |
-| `js/zoom.js` | The player's own zoom setting, the - and + in the menu |
-| `js/speed.js` | The player's own game speed, the slider in the menu |
-| `js/menu.js` | The MENU button's panel: your settings and the way to the main menu |
+| `js/scout.js` | The OPP ART, TYPES and AUTO SUBS switches in the settings |
+| `js/zoom.js` | The player's own zoom setting, the - and + in the settings |
+| `js/speed.js` | The player's own game speed, the slider in the settings |
+| `js/menu.js` | PAUSE and SETTINGS: your settings and the way to the main menu |
 | `js/setup.js` | Lining both teams up for a play |
 | `js/hot.js`, `js/pump.js` | Hot routes before the snap; pump fakes and who buys them |
 | `js/sim.js` | Per-frame simulation of a live play |
@@ -81,7 +81,7 @@ The defensive alignment shown under your score, and the test scenarios behind th
 | `js/badges.js` | Pixel badges of the old traits, kept for later; nothing uses them yet |
 | `js/people.js` | Ages, potential, growing and fading, and made-up new players |
 | `js/season-ui.js`, `js/franchise-store.js` | Moving between the franchise's screens, playing and simulating its games; saving it |
-| `js/home-ui.js` | The franchise between games: its home screen, the league and the menu |
+| `js/home-ui.js` | The franchise between games: its home screen, the league and MORE |
 | `js/office-ui.js`, `js/squad-ui.js` | The top of every franchise page and the offseason's steps; ratings with the depth chart, and contracts |
 | `js/signing-ui.js`, `js/deal-ui.js`, `js/player-ui.js` | Free agents and the draft; the pop-up that settles contracts, picks, cuts and hires; a player's page |
 | `js/parts-ui.js` | What those pages are built from: boxes, table rows, tabs, money |

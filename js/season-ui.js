@@ -4,6 +4,7 @@
    the stats in season-stats.js; the rules are in franchise.js and season.js, and the keeping of it in franchise-store.js. */
 import { awardsPage } from './awards-ui.js';
 import { $, btn, el, screenEl } from './constants.js';
+import { box } from './parts-ui.js';
 import { coachPage, coachesPage } from './coach-ui.js';
 import { closeYear, clubs, newFranchise, nextOffseason } from './franchise.js';
 import { franchise, loadFranchise, loading, saveFranchise } from './franchise-store.js';
@@ -201,7 +202,16 @@ export const franchiseTeams = (mine, theirs) => franchise && setTeams(mine, thei
 /* ---------- the screens ---------- */
 
 function welcome(host) {
-  host.appendChild(el('h2', '', 'FRANCHISE'));
+  host.appendChild(
+    box(
+      'head',
+      box(
+        'htop',
+        button('hm', '< BACK', () => showTitle('home')),
+        el('h2', '', 'FRANCHISE')
+      )
+    )
+  );
   if (loading) host.appendChild(el('div', 'busy', 'LOOKING FOR YOUR FRANCHISE...'));
   else
     host.append(
@@ -212,9 +222,8 @@ function welcome(host) {
           WEEKS +
           ' GAMES. THE TOP FOUR MEET IN THE PLAYOFFS.'
       ),
-      button('big', 'START A FRANCHISE', () => chooseTeams('franchise'))
+      button('gold big', 'START A FRANCHISE', () => chooseTeams('franchise'))
     );
-  host.appendChild(button('', 'MAIN MENU', () => showTitle('home')));
 }
 const PAGES = {
   hub: (host, f) => (f.season ? seasonHome(host, f) : offHome(host, f)),
@@ -238,7 +247,7 @@ export function render() {
   const host = $('season'),
     f = franchise;
   host.textContent = '';
-  host.classList.toggle('fran', !!f);
+  host.classList.add('fran');
   if (f) PAGES[view.page](host, f);
   else welcome(host);
   drawPop(f);

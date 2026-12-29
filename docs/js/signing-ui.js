@@ -113,7 +113,7 @@ function pickPage(host, f, drafting) {
       takeTurn(f, { done });
       changed();
     };
-  top(host, f, drafting ? 'DRAFT' : isLate(f) ? 'LAST SIGNINGS' : 'FREE AGENTS', {
+  top(host, f, drafting ? 'DRAFT' : isLate(f) ? 'LATE SIGNINGS' : 'FREE AGENTS', {
     cap: true,
     sub: now
       ? 'ROUND ' + (now.round + 1) + ', PICK ' + now.number

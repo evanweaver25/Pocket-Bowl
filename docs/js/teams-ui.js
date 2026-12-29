@@ -55,7 +55,7 @@ function build() {
     const name = el('span', 'tn', t.name);
     name.appendChild(el('small', '', id === mine ? 'YOUR TEAM' : t.style));
     const c = COACHES[t.coach],
-      coach = el('span', 'tc', 'COACH ' + c.name.split(' ')[1] + ': ' + c.style),
+      coach = el('span', 'tc', c.style + ': COACH ' + c.name.split(' ')[1]),
       ovr = el('span', 'to', 'OVR '),
       v = teamOverall(t);
     ovr.appendChild(el('b', tier(v), v));

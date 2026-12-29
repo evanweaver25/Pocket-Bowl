@@ -37,7 +37,7 @@ export function openHuddle() {
   $('hsame').hidden = !test;
   $('hsame').disabled = !last || tooLong(PLAYS[last.idx]);
   $('hsameN').textContent = last ? PLAYS[last.idx].name + '\nVS ' + callWords(last.def) : 'NOTHING YET';
-  $('hcoachT').textContent = userDef() ? "COACH'S CALL" : "COACH'S PLAY";
+  $('hcoachT').textContent = "COACH'S PLAY";
   $('hcoachN').textContent = text;
   $('hpickT').textContent = userDef() ? 'PICK A CALL' : test ? 'PICK BOTH SIDES' : 'PICK A PLAY';
   syncTimeouts();

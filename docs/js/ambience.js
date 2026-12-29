@@ -1,7 +1,7 @@
 /* The crowd and the music, both made on the spot with Web Audio: there are no sound files, and the tune is our own.
    The crowd is built like an old console's: square-wave voices, one-bit grit, and volumes that move in steps.
-   SND OFF silences everything; CROWD and MUSIC each turn only their own part off. */
-import { $ } from './constants.js';
+   SOUND OFF silences everything; CROWD and MUSIC each turn only their own part off. */
+import { $, setSwitch } from './constants.js';
 import { ac, muted, toggleMuted, unlockAudio } from './sound.js';
 import { G, ball, userDef } from './state.js';
 import { recallJson, remember } from './store.js';
@@ -234,19 +234,18 @@ export function tickAmbience(dt) {
   bus.music.gain.setTargetAtTime(tune, now, 0.12);
 }
 
-/* The buttons on the main menu say ON or OFF; the small ones during a game are crossed out when off. */
+/* Each is a switch in the settings and in the huddle. */
 const BUTTONS = {
-  SND: { ids: ['mute', 'sndBtn'], on: () => !muted, flip: toggleMuted },
+  SOUND: { ids: ['mute', 'sndBtn'], on: () => !muted, flip: toggleMuted },
   CROWD: { ids: ['crowd', 'crowdBtn'], on: () => crowdOn, flip: () => (crowdOn = !crowdOn) },
   MUSIC: { ids: ['music', 'musBtn'], on: () => musicOn, flip: () => (musicOn = !musicOn) }
 };
 
 function labels() {
   for (const [name, { ids, on }] of Object.entries(BUTTONS)) {
-    $(ids[1]).textContent = name + (on() ? ' ON' : ' OFF');
     for (const id of ids) {
-      $(id).setAttribute('aria-pressed', on());
-      $(id).classList.toggle('silent', !on() || muted);
+      setSwitch($(id), name, on());
+      $(id).classList.toggle('silent', muted);
     }
   }
 }

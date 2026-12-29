@@ -134,8 +134,8 @@ function steps(f) {
     f.draft && {
       page: 'market',
       late: true,
-      title: 'LAST SIGNINGS',
-      tag: 'LAST CALL',
+      title: 'LATE SIGNINGS',
+      tag: 'LATE SIGNINGS',
       fact: over && late ? over : pool(f).length + ' TO SIGN',
       bad: !!over && late,
       done: f.phase === 'ready',
@@ -227,7 +227,7 @@ const NAV = [
   ['pay', 'TEAM'],
   ['league', 'LEAGUE'],
   ['coaches', 'COACH'],
-  ['more', 'MENU']
+  ['more', 'MORE']
 ];
 export const navRow = () => box('nav', ...NAV.map(([page, label]) => button('', label, () => jump(page))));
 /* The top of a home screen: your team, its record and the year. */

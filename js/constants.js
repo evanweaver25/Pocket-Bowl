@@ -69,6 +69,13 @@ export const btn = (cls, text, onClick) => {
   return b;
 };
 
+/* Every on and off switch reads the same: its name, then ON or OFF. */
+export function setSwitch(b, name, on) {
+  b.setAttribute('aria-pressed', on);
+  b.classList.add('switch');
+  b.replaceChildren(el('span', '', name), el('b', '', on ? 'ON' : 'OFF'));
+}
+
 export const cv = $('cv'),
   ctx = cv.getContext('2d');
 ctx.imageSmoothingEnabled = false;

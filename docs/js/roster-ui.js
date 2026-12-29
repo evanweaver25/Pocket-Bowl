@@ -90,7 +90,7 @@ function showCoach(open) {
     box = el('div', 'box'),
     close = btn('x', 'X', () => showCoach(false));
   close.setAttribute('aria-label', 'Close');
-  box.append(close, el('h3', '', 'COACH ' + coach.name), el('p', '', coach.style + '. ' + coach.about));
+  box.append(close, el('h3', '', coach.style), el('p', '', coach.name + '. ' + coach.about));
   for (const [label, value] of describe(coach)) {
     const line = el('div');
     line.append(el('span', '', label), el('b', '', value));

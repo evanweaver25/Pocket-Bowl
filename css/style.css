@@ -121,15 +121,13 @@ body{font-family:var(--pixel)}
 #home{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:2.6cqh;width:116cqh}
 #home :is(#resumeBtn,.row){grid-column:1/-1}
 #tests{display:grid;grid-template-columns:1fr 1fr;gap:2.6cqh 4cqh;align-items:center;width:130cqh}
-#tests h2,#tests #testBack{grid-column:1/-1}
+#tests h2{grid-column:1/-1}
 #title button{font-family:var(--pixel);font-size:3.2cqh;color:var(--gold);background:#1d2735;border:.6cqh solid var(--gold);padding:2.8cqh;cursor:pointer}
 #title button:hover,#title button:focus-visible{background:#2c3a50}
 #title #playBtn,#title #resumeBtn{font-size:7cqh;padding:4.4cqh;color:var(--ink);background:var(--gold);box-shadow:1.4cqh 1.4cqh 0 #000}
 #title #playBtn:hover,#title #playBtn:focus-visible,#title #resumeBtn:hover,#title #resumeBtn:focus-visible{background:#ffe07a}
 #title.paused :is(#playBtn,#seasonBtn){font-size:3.6cqh;padding:3.4cqh;color:var(--gold);background:#1d2735;box-shadow:none}
-#title #testBack{border-color:#3a4658;color:var(--chalk);font-size:2.6cqh}
 #home .row{display:grid;grid-template-columns:1fr 1fr;gap:3cqh}
-#title :is(#testBtn,#guideBtn2,#rosterBtn2){font-size:3.6cqh;padding:3.4cqh}
 #title .row button{font-size:2.6cqh;padding:2.8cqh 1cqh}
 #home .row.three{grid-template-columns:repeat(3,minmax(0,1fr));gap:2.6cqh}
 #title #seasonBtn{font-size:5.2cqh;padding:4.4cqh 1cqh}
@@ -236,31 +234,21 @@ body{font-family:var(--pixel)}
 #sounds{position:absolute;right:calc(var(--side) + 2cqh);bottom:4.3cqh;display:none;gap:.9cqh}
 #screen[data-mode="huddle"] #sounds{display:flex}
 #sounds button{font-family:var(--pixel);font-size:max(6px,2cqh);color:var(--chalk);background:rgba(10,14,21,.75);border:.5cqh solid #3a4658;padding:1.2cqh 1cqh;cursor:pointer}
-#sounds .silent{color:#8a94a3;text-decoration:line-through}
-#home .silent{color:#8a94a3}
 /* the panel it opens: the player's settings, over the field */
 #opts{position:absolute;inset:0;z-index:20;display:grid;place-items:center;background:rgba(5,8,12,.45)}
 #opts[hidden]{display:none}
-#opts .box{width:92cqh;max-height:96cqh;overflow:auto;display:grid;gap:3cqh;padding:4cqh;background:rgba(14,20,29,.96);border:.7cqh solid var(--gold);text-align:center;font-size:max(8px,3cqh)}
-#opts h2{margin:0;font:inherit;color:var(--gold)}
 #opts button{font-family:var(--pixel);font-size:max(8px,3cqh);color:var(--chalk);background:#1d2735;border:.6cqh solid #3a4658;padding:3cqh 1cqh;cursor:pointer}
 #opts button:disabled{opacity:.3;cursor:default}
 #opts b{color:var(--gold);font-weight:400}
 #opts :is(button,input):focus-visible{outline:.7cqh solid var(--chalk);outline-offset:.4cqh}
-#speed{display:grid;grid-template-columns:14cqh 1fr 14cqh;gap:2cqh;align-items:center}
-#speed label{grid-column:1/-1}
 #speed input{-webkit-appearance:none;appearance:none;width:100%;height:9cqh;margin:0;background:linear-gradient(#3a4658,#3a4658) center/100% 2cqh no-repeat;cursor:pointer;touch-action:none}
 #speed input::-webkit-slider-thumb{-webkit-appearance:none;width:6cqh;height:9cqh;background:var(--gold);border:.6cqh solid var(--ink);border-radius:0}
 #speed input::-moz-range-thumb{width:5cqh;height:8cqh;background:var(--gold);border:.6cqh solid var(--ink);border-radius:0}
 #zoom{display:grid;grid-template-columns:1fr 14cqh 14cqh;gap:2cqh;align-items:center}
 #zoom span{text-align:left}
-#aimHelp{display:grid;grid-template-columns:repeat(4,1fr);gap:1.5cqh}
-#aimHelp span{grid-column:1/-1;text-align:left}
 #opts #aimHelp button{color:#8a94a3;padding:3cqh 0;letter-spacing:-.04em}
 #opts #aimHelp button[aria-pressed="true"]{color:var(--ink);background:var(--gold);border-color:var(--gold)}
-#shows,#optsGo{display:grid;grid-template-columns:1fr 1fr;gap:2cqh}#shows{grid-template-columns:repeat(3,1fr)}#optsGo{grid-template-columns:auto auto auto}
-#opts #shows button{color:#8a94a3}
-#opts #shows button[aria-pressed="true"]{color:var(--ink);background:var(--gold);border-color:var(--gold)}
+#shows,#optsGo{display:grid;grid-template-columns:repeat(3,1fr);gap:2cqh}#optsGo[hidden]{display:none}
 #opts #optsBack{color:var(--ink);background:var(--gold);border-color:var(--gold)}
 #sounds button:focus-visible{outline:.7cqh solid var(--chalk);outline-offset:.4cqh}
 
@@ -403,7 +391,6 @@ body{font-family:var(--pixel)}
 }
 
 /* the lab, and the weather picker beside the teams */
-#home .row.four{grid-template-columns:repeat(4,minmax(0,1fr));gap:2.6cqh}
 #skyRow{grid-area:1/1;justify-self:end;align-self:center;font-size:2.3cqh;color:var(--chalk)}
 #skyRow[hidden]{display:none}
 #skyRow select{font-family:var(--pixel);font-size:max(8px,2.6cqh);color:var(--gold);background:#1d2735;border:.5cqh solid var(--gold);padding:1.2cqh;margin-left:1cqh;cursor:pointer}
@@ -411,23 +398,16 @@ body{font-family:var(--pixel)}
 #labs[hidden]{display:none}
 #labs button{font-family:var(--pixel);cursor:pointer}
 #labs button:hover,#labs button:focus-visible{background:#2c3a50}
-#labs h2{font-weight:400;font-size:4.4cqh;color:var(--chalk);margin-bottom:3cqh;text-align:center}
 #labList{width:200cqh;max-width:96cqw;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:2cqh}
 #labs .labSwitch{display:grid;grid-template-columns:1fr auto;gap:2cqh 1cqh;align-content:start;text-align:left;font-size:2.8cqh;padding:2.6cqh;margin:0;width:auto;color:var(--chalk);background:#1d2735;border:.5cqh solid #3a4658}
-#labs .labSwitch b{font-weight:400;color:#8a94a3}
-#labs .labSwitch[aria-pressed="true"]{border-color:#7dff7d}
-#labs .labSwitch[aria-pressed="true"] b{color:#7dff7d}
 #labs .labSwitch small{grid-column:1/-1;font-size:2.1cqh;line-height:1.7;color:#aeb8c6}
 #labs .labFeel{grid-template-columns:minmax(0,1fr);gap:1.4cqh}
 #labs .labFeel.on{border-color:#7dff7d}
 #labs .labFeel button{font-size:2.2cqh;color:var(--chalk);background:#131b26;border:.5cqh solid #3a4658;padding:1.9cqh 1.2cqh;display:flex;justify-content:space-between}
 #labs .labFeel button:first-child{font-size:2.8cqh;background:none;border:0;padding:0 0 .6cqh}
 #labs .labFeel button:disabled{opacity:.4;cursor:default}
-#labs .labFeel.on b{color:#7dff7d}
 #labs .feelRow{display:grid;grid-template-columns:auto 1fr 7cqh 7cqh;gap:.8cqh;align-items:center;font-size:2.2cqh}
 #labs .feelRow button{justify-content:center}
-#labs #labBack{margin-top:3cqh;font-size:3.2cqh;color:var(--gold);background:#1d2735;border:.6cqh solid var(--gold);padding:2.8cqh}
-#title #home .row.four button{font-size:2.4cqh;padding:2.9cqh .4cqh}
 
 /* ===== the franchise screens ===== */
 html{-webkit-text-size-adjust:100%;text-size-adjust:100%} /* iPhones held sideways enlarge some lines of text on their own */
@@ -643,3 +623,23 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%} /* iPhones held sidewa
 #season .two:has(>.pt){gap:2.4cqh 4cqh;align-items:start}
 #rbody .pt{margin-bottom:calc(var(--u)*2.4)}#rbody .pr.h{position:sticky;top:0;background:#080c12}
 #pop .pt{margin:1cqh 0}
+/* the settings, over the field or the main menu */
+#opts .box{width:min(124cqh,94cqw);max-height:96cqh;overflow:auto;display:grid;gap:2.4cqh;padding:3cqh;background:rgba(14,20,29,.96);border:.7cqh solid var(--gold);font-size:max(8px,2.8cqh)}
+#speed{display:grid;grid-template-columns:32cqh 12cqh 1fr 12cqh;gap:2cqh;align-items:center}
+#aimHelp{display:grid;grid-template-columns:32cqh repeat(4,1fr);gap:1.5cqh;align-items:center}
+/* a heading in the middle with the way back at its left */
+.ohead{position:relative;display:grid;place-items:center;min-height:7cqh}
+.ohead h2{margin:0;font-weight:400;font-size:4cqh;color:var(--gold)}
+#labs .ohead{width:200cqh;max-width:96cqw;margin-bottom:2.4cqh}
+.ch.back{justify-content:flex-start;gap:2.4cqh}
+:is(#labs,#opts,#title) :is(#labBack,#optsOut,#testBack){position:absolute;left:0;top:0;font-family:var(--pixel);font-size:2.6cqh;color:var(--chalk);background:#1d2735;border:.6cqh solid #3a4658;padding:1.6cqh 2.4cqh}
+#title #testBack{left:5cqh;top:3cqh}
+#optsOut[hidden]{display:none}
+/* every on and off switch: its name, then ON or OFF, green when on */
+#screen .switch b{font-weight:400;color:#8a94a3}
+#screen .switch[aria-pressed="true"]{border-color:#7dff7d}
+#screen .switch[aria-pressed="true"] b{color:#7dff7d}
+#screen .switch.silent:not(#mute,#sndBtn){opacity:.45}
+:is(#shows,#sounds) .switch b{margin-left:.7em}
+#opts #shows button{font-size:max(7px,2.5cqh)}
+#labs .ohead h2{color:var(--chalk)}

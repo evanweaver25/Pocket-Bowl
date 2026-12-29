@@ -1,6 +1,6 @@
 /* The LAB screen: the experiments, each with its own switch, remembered on this device. What each one does lives with the part of
    the game it changes. */
-import { $, el } from './constants.js';
+import { $, el, setSwitch } from './constants.js';
 import { recall, remember } from './store.js';
 
 export const LAB = {
@@ -59,7 +59,7 @@ function initAim() {
   pick(AIM[saved] ? saved : 'GREEN');
 }
 
-/* It lies over whatever opened it: the title screen or the menu of a game. */
+/* It lies over whatever opened it: the title screen or the settings of a game. */
 export const labOpen = () => !$('labs').hidden;
 export const closeLab = () => ($('labs').hidden = true);
 
@@ -69,13 +69,11 @@ export function initLab() {
   $('labBack').addEventListener('click', closeLab);
   for (const [id, [name, what]] of Object.entries(ABOUT)) {
     const b = el('button', 'labSwitch'),
-      state = el('b'),
       show = () => {
-        b.setAttribute('aria-pressed', LAB[id]);
-        state.textContent = LAB[id] ? 'ON' : 'OFF';
+        setSwitch(b, name, LAB[id]);
+        b.append(el('small', '', what));
       };
     b.type = 'button';
-    b.append(el('span', '', name), state, el('small', '', what));
     const saved = recall(KEY + id);
     if (saved) LAB[id] = saved === 'on';
     show();
@@ -99,13 +97,11 @@ function momentumCard() {
       b.addEventListener('click', go);
       return b;
     },
-    onOff = el('b'),
     stop = el('b'),
     picked = { delays: el('b'), catch: el('b') },
     show = () => {
-      power.setAttribute('aria-pressed', LAB.momentum);
+      setSwitch(power, 'MOMENTUM', LAB.momentum);
       card.classList.toggle('on', LAB.momentum);
-      onOff.textContent = LAB.momentum ? 'ON' : 'OFF';
       stop.textContent = FEEL.stop.toFixed(2) + 'S';
       for (const key in picked) picked[key].textContent = FEEL[key];
       const at = Math.round(FEEL.stop * 100);
@@ -131,7 +127,6 @@ function momentumCard() {
       return b;
     }),
     row = el('div', 'feelRow', 'STOP');
-  power.append(onOff);
   row.append(stop, less, more);
   card.append(power, row, ...cycles);
   LAB.momentum = recall(KEY + 'momentum') === 'on';
