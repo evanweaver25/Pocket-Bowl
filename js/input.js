@@ -135,6 +135,29 @@ function flick(a) {
   return !(dy > Math.abs(dx)) && pump(Math.abs(dx) > -dy ? Math.sign(dx) : 0);
 }
 
+/* Let go of a stick without doing anything with it: no throw, fake or jump. */
+function drop(z) {
+  ptr[z] = null;
+  (z === 'move' ? moveEl : aimEl).style.display = 'none';
+  lean(z, 0, 0);
+  syncStickClasses();
+}
+/* A phone does not always say that a thumb has lifted (a swipe from the edge, a notice, another app). The stick would stay held,
+   and every new touch on that side be ignored, until the game was restarted. So let go of whatever can no longer be down. */
+function dropStale(type) {
+  for (const z of ['move', 'aim']) if (ptr[z] && (!type || ptr[z].type === type)) drop(z);
+}
+function watchLostTouches() {
+  // a primary touch is the only one down, so any other we still hold has ended unheard
+  addEventListener('pointerdown', e => e.isPrimary && dropStale(e.pointerType), true);
+  // the screen has no finger left on it, yet a stick is still held: give the usual handlers their turn first
+  for (const type of ['touchend', 'touchcancel'])
+    addEventListener(type, e => e.touches.length || setTimeout(() => dropStale('touch')), true);
+  addEventListener('blur', () => dropStale());
+  addEventListener('pagehide', () => dropStale());
+  document.addEventListener('visibilitychange', () => document.hidden && dropStale());
+}
+
 function endPointer(e) {
   for (const z of ['move', 'aim']) {
     const a = ptr[z];
@@ -163,6 +186,7 @@ export function skipDead() {
 
 export function initInput() {
   initKeyboard();
+  watchLostTouches();
   screenEl.addEventListener('pointerdown', e => {
     if (G.sim || e.target.closest('[data-ui]')) return;
     unlockAudio();
@@ -188,6 +212,7 @@ export function initInput() {
     const p = at(e);
     ptr[z] = {
       id: e.pointerId,
+      type: e.pointerType,
       ox: p.x,
       oy: p.y,
       x: p.x,
@@ -220,5 +245,10 @@ export function initInput() {
   });
   screenEl.addEventListener('pointerup', endPointer);
   screenEl.addEventListener('pointercancel', endPointer);
+  screenEl.addEventListener('lostpointercapture', e => {
+    if (e.target !== screenEl) return; // a touch first belongs to what it lands on, which loses it to the screen
+    // after a normal lift the stick is already gone
+    for (const z of ['move', 'aim']) if (ptr[z]?.id === e.pointerId) drop(z);
+  });
   screenEl.addEventListener('contextmenu', e => e.preventDefault());
 }
