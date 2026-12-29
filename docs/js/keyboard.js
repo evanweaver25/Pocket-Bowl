@@ -14,7 +14,7 @@ import { toggleStats } from './stats.js';
 import { kickTap } from './kicking.js';
 import { closeReport } from './report.js';
 import { doDive, doSidestep, doStiffArm, movesMode } from './moves.js';
-import { autoThrow } from './passing.js';
+import { autoThrow, toggleBullet } from './passing.js';
 import { openRoster, rosterBack } from './roster-ui.js';
 import { G, keys, userDef, userOff, world } from './state.js';
 import { defAction, defJump, switchDef } from './userdef.js';
@@ -130,6 +130,7 @@ function fieldKey(e) {
       else if (e.code === 'KeyF') doDive();
       else if (e.code === 'KeyG') doStiffArm();
     }
+    if (e.code === 'KeyB') toggleBullet(); // for a throw held with the mouse
     if (digit(e) && userOff()) autoThrow(world.recv[digit(e) - 1], e.shiftKey);
   }
 }

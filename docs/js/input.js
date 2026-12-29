@@ -8,7 +8,7 @@ import { nextPlay, snap } from './game.js';
 import { kickTap } from './kicking.js';
 import { MOMENT_TAP, clearMoments } from './moments.js';
 import { isKick } from './playbook.js';
-import { releaseAim } from './passing.js';
+import { forward, releaseAim, toggleBullet } from './passing.js';
 import { G, keys, ptr, userDef, userOff, world } from './state.js';
 import { defJump } from './userdef.js';
 import { settled } from './ui.js';
@@ -123,13 +123,15 @@ function syncStickClasses() {
   screenEl.classList.toggle('am', !!ptr.aim);
 }
 
-/* PUMP FAKES: a fast swipe of the throw stick left, right or up is a fake that way; a downward one is still a lob. */
+/* PUMP FAKES: a push of the throw stick up, or a fast swipe of it left or right, is a fake that way; a pull down is a lob. */
 const FLICK = 180, // ms
   FLICK_FAR = 0.08; // of the screen's short side
 function flick(a) {
   const dx = a.x - a.ox,
     dy = a.y - a.oy;
-  if (!userOff() || performance.now() - a.t0 > FLICK || Math.hypot(dx, dy) <= span() * FLICK_FAR) return false;
+  // up means nothing else, so it may be slow
+  const quick = performance.now() - a.t0 <= FLICK;
+  if (!userOff() || !(quick || forward(dx, dy)) || Math.hypot(dx, dy) <= span() * FLICK_FAR) return false;
   return !(dy > Math.abs(dx)) && pump(Math.abs(dx) > -dy ? Math.sign(dx) : 0);
 }
 
@@ -137,9 +139,12 @@ function endPointer(e) {
   for (const z of ['move', 'aim']) {
     const a = ptr[z];
     if (!a || a.id !== e.pointerId) continue;
+    const thr = span() * 0.05;
+    // a quick tap on the left while the right thumb holds a throw switches it between lob and bullet
+    if (z === 'move' && e.type === 'pointerup' && ptr.aim && a.max < thr && performance.now() - a.t0 < 320)
+      toggleBullet();
     if (z === 'aim' && e.type === 'pointerup') {
       Object.assign(a, at(e));
-      const thr = span() * 0.05;
       if (G.mode === 'live' && userDef() && a.live && a.max < thr && performance.now() - a.t0 < 320) defJump(); // a quick tap, like a button
       if (!flick(a)) releaseAim();
     }

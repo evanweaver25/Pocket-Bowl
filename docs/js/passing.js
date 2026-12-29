@@ -25,21 +25,30 @@ export function aimTarget() {
   const rw = span(),
     dead = rw * 0.04,
     maxPull = (rw * 0.17) / 0.75 ** 3; // sensitivity cut by 25% three times: a longer pull for the same power and finer aim
-  // Pull back to lob (the ball flies opposite the drag). Push forward (up) for a bullet that flies the way you push.
+  // Pull back: the ball flies opposite the drag, as a lob until a tap switches it. Pushing forward is a fake, not a throw.
   const gx = a.x - a.ox,
     gy = a.y - a.oy,
     len = Math.hypot(gx, gy);
-  if (len < dead) return null;
-  const bullet = gy < 0 && -gy > Math.abs(gx) * 0.5,
-    sgn = bullet ? 1 : -1;
+  if (len < dead || forward(gx, gy)) return null;
+  const bullet = !!a.bullet;
   const pw = clamp((len - dead) / (maxPull - dead), 0, 1),
     range = 36 + pw * ((bullet ? bulletMax(world.qb) : world.qb.range) - 36);
   return {
-    tx: clamp(world.qb.x + ((sgn * gx) / len) * range, 4, W - 4),
-    ty: clamp(world.qb.y + ((sgn * gy) / len) * range, 2, WORLD_H - 2),
+    tx: clamp(world.qb.x - (gx / len) * range, 4, W - 4),
+    ty: clamp(world.qb.y - (gy / len) * range, 2, WORLD_H - 2),
     pw,
     bullet
   };
+}
+
+/* Whether a drag of the throw stick by (x, y) is a push up the screen. */
+export const forward = (x, y) => y < 0 && -y > Math.abs(x) * 0.5;
+
+/* While you hold a throw pulled back: lob to bullet and back. Each new pull starts as a lob. */
+export function toggleBullet() {
+  if (!aimTarget()) return;
+  ptr.aim.bullet = !ptr.aim.bullet;
+  sfx.step();
 }
 
 export function releaseAim() {
