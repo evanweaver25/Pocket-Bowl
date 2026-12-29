@@ -25,6 +25,7 @@ import { initDefCall } from './defcall-ui.js';
 import { initHuddle, openHuddle } from './huddle.js';
 import { initScout } from './scout.js';
 import { initZoom } from './zoom.js';
+import { initPicker } from './picker.js';
 import { initMenu, menuOpen } from './menu.js';
 import { TIMEOUTS, newRules } from './rules.js';
 import { coast } from './tackle.js';
@@ -170,6 +171,7 @@ function loop(ts) {
 function boot(d) {
   initMenu();
   initZoom();
+  initPicker();
   initSpeed();
   initScout();
   initLab();

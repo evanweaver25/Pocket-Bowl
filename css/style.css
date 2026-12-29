@@ -16,6 +16,13 @@ body{font-family:var(--pixel)}
 #screen{--side:12.5cqw;--bz:1.15cqh;--top:2.3cqh;--pad:max(48.5cqh,210*var(--p));--p:min(.1185cqw,.2564cqh);position:relative;flex:none;width:100vw;height:min(100vh,59vw);width:100dvw;height:min(100dvh,59dvw);container-type:size;overflow:hidden;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;background:#000}
 /* a phone held (or locked) upright: the whole screen is turned a quarter, to be played sideways (view.js does the same for touches) */
 @media (orientation:portrait) and (pointer:coarse){#screen{width:100vh;height:min(100vw,59vh);width:100dvh;height:min(100dvw,59dvh);transform:rotate(90deg)}}
+/* turned, the game draws its own dropdown lists (picker.js) */
+@media (orientation:portrait) and (pointer:coarse){#screen select{pointer-events:none}#screen :is(label,:has(>select)){cursor:pointer}}
+#picker{position:absolute;inset:0;z-index:30;display:grid;place-items:center;background:rgba(5,8,12,.8)}
+#picker>div{display:grid;gap:1.4cqh;max-width:92cqw;max-height:92cqh;overflow:auto;padding:2cqh;background:#0d131c;border:.6cqh solid #3a4658}
+#picker>.many{grid-template-columns:repeat(3,1fr)}
+#picker button{font-family:var(--pixel);font-size:3cqh;line-height:1.2;padding:3cqh 4cqw;color:var(--chalk);background:#1d2735;border:.6cqh solid #3a4658;cursor:pointer}
+#picker button.on{color:var(--gold);border-color:var(--gold)}
 /* the picture runs 3px past each edge of its window, so a shake never shows an edge; view.js sizes it */
 #field{position:absolute;left:var(--side);right:var(--side);top:var(--bz);bottom:var(--bz);overflow:hidden;background:#0d131c}
 #cv{position:absolute}
