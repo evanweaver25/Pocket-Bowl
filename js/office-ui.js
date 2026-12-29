@@ -83,7 +83,7 @@ function steps(f) {
       page: 'winter',
       title: 'PLAYER CHANGES',
       tag: 'CHANGES',
-      fact: some(f.news.retired.length, 'PLAYER') + ' RETIRED',
+      fact: some(f.news.retired.filter(p => p.team === f.team).length, 'PLAYER') + ' RETIRED',
       done: f.news.seen || !early
     },
     {

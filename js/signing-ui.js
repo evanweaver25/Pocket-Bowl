@@ -189,6 +189,19 @@ export function picksPage(host, f) {
 
 /* ---------- player changes ---------- */
 
+function retiredList(men) {
+  const list = playerTable(
+    'RETIRED',
+    [
+      ['OVR', 11],
+      ['AGE', 9]
+    ],
+    men.map(p => ({ pos: p.pos, name: p.name, sub: p.honored && 'HALL OF FAME', vals: [boxed(p.ovr), p.age] }))
+  );
+  if (!men.length) list.appendChild(el('p', 'small', 'NONE OF YOURS.'));
+  return list;
+}
+
 export function changesPage(host, f) {
   const { retired, changes } = f.news,
     ours = Object.keys(changes)
@@ -213,23 +226,7 @@ export function changesPage(host, f) {
         ],
         ours.map(p => ({ p, tap: his(p), vals: [boxed(p), p.age, moved(p)] }))
       ),
-      playerTable(
-        'RETIRED',
-        [
-          ['OVR', 11],
-          ['AGE', 9],
-          ['TEAM', 20]
-        ],
-        [...retired]
-          .sort((a, b) => (b.team === f.team) - (a.team === f.team))
-          .map(p => ({
-            pos: p.pos,
-            name: p.name,
-            sub: p.honored && 'HALL OF FAME',
-            mine: p.team === f.team,
-            vals: [boxed(p.ovr), p.age, name(p.team)]
-          }))
-      )
+      retiredList(retired.filter(p => p.team === f.team)) // only your own
     )
   );
 }
