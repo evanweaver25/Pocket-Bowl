@@ -253,9 +253,10 @@ body{font-family:var(--pixel)}
 #sounds button:focus-visible{outline:.7cqh solid var(--chalk);outline-offset:.4cqh}
 
 .touch{display:none}
-#hot{position:absolute;z-index:4;display:none;flex-direction:column;gap:1cqh}
-#screen[data-mode="pre"] #hot:not([hidden]){display:flex}
-#hot button{font-family:var(--pixel);font-size:max(8px,2.8cqh);color:var(--chalk);background:rgba(10,14,21,.9);border:.7cqh solid var(--gold);padding:2cqh 2.8cqh;cursor:pointer;-webkit-tap-highlight-color:transparent}
+#hot{position:absolute;z-index:4;display:none;grid-template-columns:repeat(3,auto);gap:1cqh}
+#screen[data-mode="pre"] #hot:not([hidden]){display:grid}
+#hot.line{grid-template-columns:none;grid-auto-flow:column}
+#hot button{font-family:var(--pixel);font-size:max(8px,2.8cqh);color:var(--chalk);background:rgba(10,14,21,.9);border:.7cqh solid var(--gold);padding:2cqh 2cqh;cursor:pointer;-webkit-tap-highlight-color:transparent}
 #hot button[aria-pressed="true"]{color:var(--ink);background:var(--gold)}
 /* the heading of a full screen, with its buttons beside it */
 .ch{display:flex;align-items:center;justify-content:space-between;font-size:3.2cqh;color:var(--gold)}

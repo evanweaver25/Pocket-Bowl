@@ -68,7 +68,7 @@ function hotTap(e, mouse) {
   const p = fieldSpot(e),
     r = nearest(world.recv.filter(canHot), p.x, p.y, HOT_REACH);
   if (r) {
-    openHot(r, at(e));
+    openHot(r);
     return true;
   }
   if (!picking()) return false;

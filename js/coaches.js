@@ -369,14 +369,14 @@ function favorites(coach, end) {
   return { ...coach.sets, '5wr': ((all - coach.sets['5wr']) * want) / (1 - want) };
 }
 /* Which run or short pass it is, out of those `can` be called: a power back brings more dives, an elusive one more sweeps and
-   draws, a receiving one more screens. A sweep goes behind the maulers when one side has more of them. */
+   draws, a receiving one more screens. A sweep or a counter goes behind the maulers when one side has more of them. */
 export function whichPlay(coach, tag, can, back, line) {
   const named = part => can.filter(n => n.includes(part)),
     even = Object.fromEntries(can.map(n => [n, 1]));
   if (tag === 'SHORT' && is(back, 'RECEIVING') && can.includes('RB SCREEN'))
     return weighted(more(even, 'RB SCREEN', coach, 1));
   if (tag !== 'RUN' && !(tag === 'QB' && can.length > 1)) return weighted(even); // a sneak is the only one of its kind
-  const kind = { DIVE: named('DIVE').length, SWEEP: named('SWEEP').length, DRAW: named('DRAW').length };
+  const kind = Object.fromEntries(['DIVE', 'SWEEP', 'DRAW', 'COUNTER'].map(k => [k, named(k).length]));
   let w = kind;
   if (tag === 'RUN' && is(back, 'POWER')) w = more(kind, 'DIVE', coach, 1);
   if (tag === 'RUN' && is(back, 'ELUSIVE')) {
@@ -384,10 +384,10 @@ export function whichPlay(coach, tag, can, back, line) {
     w = { ...kind, DIVE: ((can.length - kind.DIVE) * less) / (1 - less) };
   }
   const pick = weighted(w);
-  if (pick !== 'SWEEP') return named(pick)[0];
+  if (pick !== 'SWEEP' && pick !== 'COUNTER') return named(pick)[0];
   const count = pos => line.filter(p => pos.includes(p.pos) && is(p, 'MAULER')).length,
     side = Math.sign(count(['RG', 'RT']) - count(['LT', 'LG'])) || (Math.random() < 0.5 ? -1 : 1);
-  return named(side < 0 ? 'SWEEP LEFT' : 'SWEEP RIGHT')[0];
+  return named(pick + (side < 0 ? ' LEFT' : ' RIGHT'))[0];
 }
 
 const SITTING = 0.85; // the share of runs of a team that only wants the clock to run out

@@ -260,5 +260,48 @@ export const PLAYS = [
   { name: 'PUNT', kind: 'punt', tag: 'KICK', qbBack: 4.5,
     players: KICK_LINE },
   { name: 'KICKOFF', kind: 'kickoff', tag: 'HIDDEN', qbBack: 4.5,
-    players: KICK_LINE }
+    players: KICK_LINE },
+
+  /* ---- newer ones go last: a game set aside remembers its play by its place in this list ---- */
+  /* the back steps one way, then takes the ball back behind the guards who pull to `side` */
+  { name: 'COUNTER LEFT', kind: 'run', tag: 'RUN', qbBack: 1.6, side: -1,
+    players: [
+      { x: 22, back: .6, route: [[0, 6]] },
+      { x: CX + 4, back: 5, route: [[2.5, 1], [0, 2.6], [-5, 4.5], [-8, 10]], handoff: true },
+      { x: 169, back: .3, route: [[0, 5]] },
+      { x: 205, back: .5, route: [[0, 6]] },
+      { x: 248, back: .6, route: [[0, 6]] } ] },
+  { name: 'COUNTER RIGHT', kind: 'run', tag: 'RUN', qbBack: 1.6, side: 1,
+    players: [
+      { x: 22, back: .6, route: [[0, 6]] },
+      { x: CX - 4, back: 5, route: [[-2.5, 1], [0, 2.6], [5, 4.5], [8, 10]], handoff: true },
+      { x: 169, back: .3, route: [[0, 5]] },
+      { x: 205, back: .5, route: [[0, 6]] },
+      { x: 248, back: .6, route: [[0, 6]] } ] },
+  /* the slot clears out the middle and the wide man digs in behind him */
+  { name: 'DAGGER', kind: 'pass', tag: 'MEDIUM', qbBack: 4,
+    flex: { route: [[0, 5], [-4, 5.5]] },
+    players: [
+      { x: 22, back: .6, route: [[0, 12], [0, 10]] },
+      { x: CX - 18, back: 4.5, route: [[-8, 1], [-10, 3]] },
+      { x: 169, back: .3, route: [[0, 3], [-14, 4.5]] },
+      { x: 205, back: .5, route: [[0, 30]], cont: true },
+      { x: 248, back: .6, route: [[0, 13], [-14, 13.5]] } ] },
+  /* a slant, then gone: for defenders who jump slants */
+  { name: 'SLUGGO', kind: 'pass', tag: 'DEEP', qbBack: 4.5,
+    flex: { route: [[0, 8], [6, 9]] },
+    players: [
+      { x: 22, back: .6, route: [[0, 2], [3, 5], [3.5, 30]], cont: true },
+      { x: CX - 18, back: 4.5, route: [[-6, 1], [-8, 3]] },
+      { x: 169, back: .3, route: [[0, 6], [0, 4.5]] },
+      { x: 205, back: .5, route: [[0, 10], [.5, 8]] },
+      { x: 248, back: .6, route: [[0, 2], [-3, 5], [-3.5, 30]], cont: true } ] },
+  /* everybody ends up on one side, at three depths, for a quarterback who rolls that way */
+  { name: 'PA BOOT', kind: 'pass', tag: 'P-ACT', qbBack: 4, needsBack: true, fake: true,
+    players: [
+      { x: 22, back: .6, route: [[0, 11], [20, 13]], cont: true },
+      { x: CX, back: 6, route: [[0, 4.5], [-2, 6], [-10, 7.5]] },
+      { x: 169, back: .3, route: [[-3, 1.5], [4, 2], [9, 4]] },
+      { x: 205, back: .5, route: [[0, 6], [8, 7]] },
+      { x: 248, back: .6, route: [[0, 14], [0, 12]] } ] }
 ];

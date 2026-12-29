@@ -13,7 +13,7 @@ Five formations, handoffs, quarterback runs and scrambles, passes, play action, 
 quarters, three timeouts a half and overtime; fumbles, interceptions and stamina; a chip-tune crowd and music. There are eight
 teams, each with its own coach: pick yours and the computer's, then play both offense and defense, calling your own defense.
 
-Before a pass, tap a receiver to give one man a hot route: go, slant, hitch or out. A tight end can also be told to block.
+Before a pass, tap a receiver to give one man a hot route: go, slant, hitch or drag, a comeback for a man split wide, an out for the others. A tight end can also be told to block.
 
 Franchise mode: pick a team, choose a coach, cut it down to a $200M salary cap, take turns signing free agents, set the depth chart, then play
 sixteen weeks and the playoffs. Every other game is simulated with the real game engine. Everyone has an age, a potential and a

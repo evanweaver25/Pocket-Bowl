@@ -1,8 +1,9 @@
 /* Hot routes: before the snap of a pass, tap a receiver and give him another route. One man a play.
    A tight end can also be told to BLOCK, which does not use up the hot route. */
-import { $, CX, PPY, el } from './constants.js';
+import { $, CX, PPY, W, clamp, el } from './constants.js';
 import { setRoute } from './players.js';
 import { G, world } from './state.js';
+import { onScreen } from './view.js';
 
 /* Each route as [px toward the middle in yards, yards past the line], and the kind THEY ADAPT counts it as. */
 const ROUTES = {
@@ -28,8 +29,33 @@ const ROUTES = {
       [-7, 6.5]
     ],
     kind: 'SHORT'
+  },
+  DRAG: {
+    wps: [
+      [0, 1.5],
+      [18, 3]
+    ],
+    kind: 'SHORT'
+  },
+  COMEBACK: {
+    wps: [
+      [0, 12],
+      [-1, 9.5]
+    ],
+    kind: 'MEDIUM'
   }
 };
+/* Who is offered what: a man split wide has no room for an out, so he comes back to the ball instead. */
+const WIDE = 5 * PPY, // px from the sideline
+  OFFERS = {
+    back: ['GO', 'SLANT', 'HITCH', 'OUT'],
+    wide: ['GO', 'SLANT', 'HITCH', 'DRAG', 'COMEBACK'],
+    slot: ['GO', 'SLANT', 'HITCH', 'DRAG', 'OUT']
+  };
+const offers = r =>
+  OFFERS[r.pos === 'RB' && r.sy > G.losY + 2 * PPY ? 'back' : Math.min(r.sx, W - r.sx) < WIDE ? 'wide' : 'slot'];
+const REACH = 10, // px of the field from the middle of a man to clear his feet and his ring
+  EDGE = 4; // px of the screen kept between the buttons and the edge of the field
 let man = null; // the receiver whose routes are on offer
 
 export const picking = () => (G.mode === 'pre' && !$('hot').hidden ? man : null);
@@ -77,26 +103,28 @@ function keepIn(r, on) {
 }
 /* Who can be given one: not the back who takes the play action fake. */
 export const canHot = r => !(G.play.fake && r === world.recv[1]);
-/* Offers the routes for r, beside the spot touched (px of the screen). */
-export function openHot(r, at) {
+/* Offers the routes for r, under him. */
+export function openHot(r) {
   man = r;
   const box = $('hot');
   box.replaceChildren(
-    ...[...Object.keys(ROUTES), ...(r.pos === 'TE' ? ['BLOCK'] : []), ...(r.hot || r.stays ? ['UNDO'] : [])].map(
-      name => {
-        const b = el('button', '', name);
-        b.type = 'button';
-        b.setAttribute('aria-pressed', name === 'BLOCK' ? !!r.stays : r.hot && G.hot.name === name);
-        b.addEventListener('click', () =>
-          name === 'BLOCK' ? keepIn(r, true) : give(r, name === 'UNDO' ? null : name)
-        );
-        return b;
-      }
-    )
+    ...[...offers(r), ...(r.pos === 'TE' ? ['BLOCK'] : []), ...(r.hot || r.stays ? ['UNDO'] : [])].map(name => {
+      const b = el('button', '', name);
+      b.type = 'button';
+      b.setAttribute('aria-pressed', name === 'BLOCK' ? !!r.stays : r.hot && G.hot.name === name);
+      b.addEventListener('click', () => (name === 'BLOCK' ? keepIn(r, true) : give(r, name === 'UNDO' ? null : name)));
+      return b;
+    })
   );
   box.hidden = false;
-  const room = box.offsetParent,
-    right = at.x < room.clientWidth / 2;
-  box.style.left = (right ? at.x + 24 : at.x - 24 - box.offsetWidth) + 'px';
-  box.style.top = Math.max(4, Math.min(room.clientHeight - box.offsetHeight - 4, at.y - box.offsetHeight / 2)) + 'px';
+  const room = $('field'),
+    at = onScreen(r.x, r.y),
+    under = at.y + REACH * at.scale,
+    left = room.offsetLeft + EDGE,
+    lowest = () => room.offsetTop + room.clientHeight - box.offsetHeight - EDGE;
+  box.classList.remove('line');
+  if (under > lowest()) box.classList.add('line'); // a back deep in the field: all in one row, to fit below him
+  box.style.left =
+    clamp(at.x - box.offsetWidth / 2, left, room.offsetLeft + room.clientWidth - box.offsetWidth - EDGE) + 'px';
+  box.style.top = Math.min(under, lowest()) + 'px';
 }
