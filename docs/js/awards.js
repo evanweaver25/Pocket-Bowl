@@ -21,7 +21,7 @@ export const LOCK_POINTS = 3.5, // for each locked snap above the average share 
 const WINS_COUNT = 1; // in the MVP race: his team's wins against his own numbers, both in standard deviations
 const OFFENSE = ['QB', 'RB', 'WR', 'TE'],
   DEFENSE = ['DL', 'LB', 'CB', 'S'],
-  STARTERS = { QB: 8, RB: 8, CATCHER: 8, DL: 32, LB: 32, CB: 32, S: 16 }; // in the league: who sets the average
+  STARTERS = { QB: 1, RB: 1, CATCHER: 1, DL: 4, LB: 4, CB: 4, S: 2 }; // for each team in the league: who sets the average
 // how many of each position make an All-Pro team; the best are the first team (AP-1), the next as many the second (AP-2)
 const ALL_PRO = { QB: 1, RB: 1, WR: 2, TE: 1, K: 1, DL: 4, LB: 3, CB: 2, S: 2 };
 
@@ -61,7 +61,7 @@ export function awards(players, stats, records) {
       group
         .map(x => x.points)
         .sort((a, b) => b - a)
-        .slice(0, STARTERS[name])
+        .slice(0, STARTERS[name] * Object.keys(records).length)
     );
     for (const x of group) {
       const z = above(x.points),

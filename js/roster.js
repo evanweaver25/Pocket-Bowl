@@ -1,4 +1,4 @@
-/* The eight teams and their ratings. SPD speed, STR strength, ACC accuracy, CTH catching, BLK blocking, TKL tackling, COV coverage, JUK juking,
+/* The twelve teams, in two conferences of six, and their ratings. SPD speed, STR strength, ACC accuracy, CTH catching, BLK blocking, TKL tackling, COV coverage, JUK juking,
    AWR awareness, and for defenders PRS pass rush and BSK ball skills. Stats, saved ratings and saved seasons know a player by his
    ID, which never changes and is never reused: a new player takes the next number. Last names are kept different from one
    another so banners stay clear. */
@@ -23,7 +23,7 @@ const K = (id, no, full, str, acc) => P(id, no, full, 'K', [40, 20, 10, 10, 10, 
    the bench the other formations bring on; the line; the kicker; and the defense, best first at each position, with two backup linemen for the goal line at the end. */
 export const TEAMS = {
   // A spread offense for the fastest back, a receiving tight end and the best pass rusher; average at receiver and corner
-  dragons: { name: 'DRAGONS', coach: 'okafor', style: 'SPEED KILLS', about: 'Fastest back in the league and a fierce pass rush. Thin at left tackle.',
+  dragons: { name: 'DRAGONS', conf: 'EAST', coach: 'okafor', style: 'SPEED KILLS', about: 'Fastest back in the league and a fierce pass rush. Thin at left tackle.',
     kit: { main: '#d63a3a', dark: '#9e1f2b', trim: '#ffe0e0' },
     qb: P('p001', 9, 'ADRIAN KNOX', 'QB', [56, 30, 20, 20, 15, 52, 82], { str: 80, acc: 81 }),
     skill: [ P('p002', 88, 'CALVIN RHODES', 'WR', [70, 95, 38, 29, 23, 52, 87]),
@@ -47,7 +47,7 @@ export const TEAMS = {
            P('p241', 71, 'BUCK HARGETT', 'DL', [31, 20, 76, 67, 16, 24, 50, 54, 18], { str: 77 }), P('p242', 76, 'TYRELL NOAKES', 'DL', [34, 20, 76, 59, 16, 24, 49, 70, 18], { str: 60 }) ] },
 
   // Elite quarterback, a deep threat and a shutdown corner; no run game and ordinary lines
-  bears: { name: 'BEARS', coach: 'harlow', style: 'AIR ATTACK', about: 'Elite passer and a shutdown corner. Weak run game, soft up front.',
+  bears: { name: 'BEARS', conf: 'EAST', coach: 'harlow', style: 'AIR ATTACK', about: 'Elite passer and a shutdown corner. Weak run game, soft up front.',
     kit: { main: '#f0801e', dark: '#c8651a', trim: '#fff4dc' },
     qb: P('p031', 12, 'MARCUS HALE', 'QB', [50, 30, 20, 20, 15, 46, 89], { str: 92, acc: 92 }),
     skill: [ P('p032', 81, 'DARIUS VANCE', 'WR', [63, 91, 35, 29, 20, 54, 89]),
@@ -71,7 +71,7 @@ export const TEAMS = {
            P('p243', 71, 'GRADY LOOMIS', 'DL', [25, 20, 69, 63, 19, 27, 42, 47, 19], { str: 73 }), P('p244', 76, 'OBI ANYANWU', 'DL', [36, 20, 69, 57, 19, 27, 45, 68, 19], { str: 49 }) ] },
 
   // The power back, the best line and a run-stopping front; a modest passer, receivers and corners
-  wolves: { name: 'WOLVES', coach: 'grimes', style: 'GROUND AND POUND', about: 'A power back who never tires, behind the best line. Modest corners.',
+  wolves: { name: 'WOLVES', conf: 'WEST', coach: 'grimes', style: 'GROUND AND POUND', about: 'A power back who never tires, behind the best line. Modest corners.',
     kit: { main: '#2f62d6', dark: '#1a3a8f', trim: '#cfe0ff' },
     qb: P('p061', 10, 'VICTOR DRAKE', 'QB', [54, 30, 20, 20, 15, 50, 78], { str: 77, acc: 79 }),
     skill: [ P('p062', 80, 'BLAKE KELLER', 'WR', [86, 84, 40, 29, 20, 79, 76]),
@@ -95,7 +95,7 @@ export const TEAMS = {
            P('p245', 71, 'CLETUS BARROW', 'DL', [27, 20, 76, 68, 17, 27, 52, 48, 19], { str: 76 }), P('p246', 77, 'RENZO VITALE', 'DL', [35, 20, 76, 57, 17, 27, 45, 70, 19], { str: 56 }) ] },
 
   // Sound nearly everywhere: an elite possession receiver, left tackle and coverage linebacker; average corners
-  mules: { name: 'MULES', coach: 'bigsby', style: 'WELL ROUNDED', about: 'Sure-handed star receiver and a do-it-all linebacker. Few weak spots.',
+  mules: { name: 'MULES', conf: 'EAST', coach: 'bigsby', style: 'WELL ROUNDED', about: 'Sure-handed star receiver and a do-it-all linebacker. Few weak spots.',
     kit: { main: '#8e5bd6', dark: '#5b3696', trim: '#eadcff' },
     qb: P('p091', 8, 'BUDDY SLOAN', 'QB', [50, 30, 20, 20, 15, 40, 91], { str: 69, acc: 92 }),
     skill: [ P('p092', 82, 'PERCY TUBBS', 'WR', [85, 99, 32, 26, 20, 61, 95]),
@@ -119,7 +119,7 @@ export const TEAMS = {
            P('p247', 76, 'HOMER DIGGS', 'DL', [26, 20, 74, 66, 12, 19, 43, 53, 16], { str: 76 }), P('p248', 67, 'SAUL WEXLER', 'DL', [39, 20, 74, 59, 12, 19, 48, 65, 16], { str: 53 }) ] },
 
   // The best corners and an elite safety; modest at quarterback, linebacker and line
-  sharks: { name: 'SHARKS', coach: 'strand', style: 'LOCKDOWN DEFENSE', about: 'The best secondary in the league. Modest passer, thin up front.',
+  sharks: { name: 'SHARKS', conf: 'EAST', coach: 'strand', style: 'LOCKDOWN DEFENSE', about: 'The best secondary in the league. Modest passer, thin up front.',
     kit: { main: '#17a2a2', dark: '#0b6466', trim: '#d6fbf8' },
     qb: P('p121', 14, 'GRAHAM WHITLOCK', 'QB', [52, 30, 20, 20, 15, 46, 83], { str: 63, acc: 79 }),
     skill: [ P('p122', 80, 'MARIO DELGADO', 'WR', [88, 88, 38, 29, 23, 80, 79]),
@@ -143,7 +143,7 @@ export const TEAMS = {
            P('p249', 77, 'MAGNUS ROLFE', 'DL', [26, 20, 70, 65, 13, 23, 47, 48, 17], { str: 73 }), P('p250', 70, 'ISAAC TIBBS', 'DL', [33, 20, 70, 54, 13, 23, 46, 69, 17], { str: 48 }) ] },
 
   // Four elite players and the fastest receivers; little depth, a weak line beside its left tackle
-  comets: { name: 'COMETS', coach: 'vollmer', style: 'STARS AND SPEED', about: 'Big arm, fast receivers and four stars. Thin behind them.',
+  comets: { name: 'COMETS', conf: 'WEST', coach: 'vollmer', style: 'STARS AND SPEED', about: 'Big arm, fast receivers and four stars. Thin behind them.',
     kit: { main: '#e8b923', dark: '#8f6d00', trim: '#fff6c8' },
     qb: P('p151', 5, 'TRAVIS BLAYLOCK', 'QB', [60, 30, 20, 20, 15, 53, 74], { str: 90, acc: 75 }),
     skill: [ P('p152', 1, 'DESHAWN JETT', 'WR', [99, 85, 33, 26, 20, 72, 89], { type: 'DEEP THREAT' }),
@@ -167,7 +167,7 @@ export const TEAMS = {
            P('p251', 71, 'BUDDY CREWS', 'DL', [27, 20, 70, 62, 12, 27, 49, 49, 16], { str: 69 }), P('p252', 76, 'LEVI STARK', 'DL', [37, 20, 70, 51, 12, 27, 40, 65, 16], { str: 49 }) ] },
 
   // The best pass rushers and blitzers, a power back and a quarterback who can run
-  vipers: { name: 'VIPERS', coach: 'demarco', style: 'RELENTLESS BLITZ', about: 'Blitzes from everywhere. A strong back and a quarterback who can run.',
+  vipers: { name: 'VIPERS', conf: 'WEST', coach: 'demarco', style: 'RELENTLESS BLITZ', about: 'Blitzes from everywhere. A strong back and a quarterback who can run.',
     kit: { main: '#3a3f4a', dark: '#111318', trim: '#a8e63c' },
     qb: P('p181', 7, 'DOMINIC CORDERO', 'QB', [84, 30, 20, 20, 15, 49, 78], { str: 79, acc: 80 }),
     skill: [ P('p182', 83, 'JARED SLADE', 'WR', [85, 84, 38, 29, 23, 87, 83]),
@@ -191,7 +191,7 @@ export const TEAMS = {
            P('p253', 71, 'DUKE MERCADO', 'DL', [24, 20, 76, 68, 12, 24, 45, 54, 16], { str: 70 }), P('p254', 76, 'JONAH PELL', 'DL', [35, 20, 76, 59, 12, 24, 42, 70, 16], { str: 51 }) ] },
 
   // An accurate passer, the best tight end and a technical line; slow receivers and a thin defensive front
-  owls: { name: 'OWLS', coach: 'prior', style: 'PRECISION PASSING', about: 'The smartest passer, sure hands and the best tight end. Little speed.',
+  owls: { name: 'OWLS', conf: 'WEST', coach: 'prior', style: 'PRECISION PASSING', about: 'The smartest passer, sure hands and the best tight end. Little speed.',
     kit: { main: '#e9edf5', dark: '#1c2a5c', trim: '#31448c' },
     qb: P('p211', 16, 'EVERETT ASHBY', 'QB', [44, 30, 20, 20, 15, 42, 97], { str: 76, acc: 97 }),
     skill: [ P('p212', 17, 'THEO WHITMAN', 'WR', [61, 86, 39, 29, 23, 52, 87]),
@@ -212,9 +212,109 @@ export const TEAMS = {
            P('p235', 20, 'ADRIAN MERRITT', 'CB', [71, 52, 37, 50, 72, 42, 75, 54, 88]), P('p236', 24, 'DESMOND LANGLEY', 'CB', [72, 52, 37, 51, 79, 42, 68, 53, 65]),
            P('p237', 29, 'WINSTON SOAMES', 'CB', [65, 52, 37, 55, 70, 42, 66, 52, 66]), P('p238', 39, 'ELLIOT WHITCOMB', 'CB', [71, 52, 37, 41, 60, 42, 58, 51, 55]),
            P('p239', 31, 'GIDEON PRESCOTT', 'S', [91, 51, 55, 76, 93, 38, 76, 56, 92], { type: 'CENTER FIELD' }), P('p240', 42, 'LUKAS ELLERY', 'S', [77, 51, 55, 74, 73, 38, 76, 55, 72]),
-           P('p255', 71, 'OTTO BRANNOCK', 'DL', [30, 22, 71, 67, 13, 21, 52, 52, 17], { str: 70 }), P('p256', 76, 'PERCY GANTT', 'DL', [39, 22, 71, 52, 13, 21, 46, 66, 17], { str: 50 }) ] }
+           P('p255', 71, 'OTTO BRANNOCK', 'DL', [30, 22, 71, 67, 13, 21, 52, 52, 17], { str: 70 }), P('p256', 76, 'PERCY GANTT', 'DL', [39, 22, 71, 52, 13, 21, 46, 66, 17], { str: 50 }) ] },
+
+  // Two towering tight ends behind a mauling line; hardly any speed outside
+  yetis: { name: 'YETIS', conf: 'EAST', coach: 'lindqvist', style: 'BIG AND COLD', about: 'Two huge tight ends and a line to match. Few deep threats.',
+    kit: { main: '#8fd3f5', dark: '#2f6f96', trim: '#f4fbff' },
+    qb: P('p257', 10, 'HOLDEN BJORNSON', 'QB', [52, 31, 22, 21, 16, 42, 83], { str: 78, acc: 88 }),
+    skill: [ P('p258', 15, 'MAGNUS RYLANCE', 'WR', [78, 90, 37, 28, 23, 53, 77]),
+             P('p259', 33, 'IVOR STENMARK', 'RB', [75, 80, 51, 35, 16, 91, 59], { sta: 95, str: 74 }),
+             P('p260', 83, 'ANDERS HALLGRIM', 'TE', [86, 99, 94, 48, 22, 47, 56], { str: 77, type: 'BLOCKER' }),
+             P('p261', 16, 'ROSS TAMARACK', 'WR', [68, 83, 39, 30, 23, 69, 81]),
+             P('p262', 13, 'LEIF GUNDERSON', 'WR', [80, 68, 38, 25, 21, 63, 78]) ],
+    bench: [ P('p263', 12, 'PIERCE WINTERS', 'WR', [82, 53, 31, 27, 19, 66, 71]), P('p264', 17, 'DANE KOSKINEN', 'WR', [42, 73, 37, 28, 20, 46, 78]),
+             P('p265', 88, 'BRAM TJADER', 'TE', [77, 83, 96, 50, 26, 40, 65], { str: 77 }), P('p266', 39, 'NILS EKLUND', 'RB', [64, 49, 51, 35, 16, 64, 50], { sta: 79, str: 80 }) ],
+    ol: [ P('p267', 68, 'GUNNAR HOLTGREN', 'LT', [27, 21, 92, 40, 10, 16, 49], { str: 84 }), P('p268', 50, 'TORSTEN BRENNER', 'LG', [25, 21, 90, 41, 13, 15, 67], { str: 77 }),
+          P('p269', 75, 'ALARIC NYSTROM', 'C', [28, 21, 77, 39, 12, 17, 61], { str: 86 }), P('p270', 53, 'BO SVENDSEN', 'RG', [28, 19, 69, 38, 10, 15, 56], { str: 87 }),
+          P('p271', 51, 'ULF RASMUSSEN', 'RT', [30, 22, 90, 39, 13, 17, 57], { str: 78 }) ],
+    k: K('p272', 8, 'KNUT AALTO', 73, 80),
+    def: [ P('p273', 90, 'FINN DRAGOMIR', 'DL', [42, 20, 78, 82, 13, 17, 64, 87, 15], { str: 81 }), P('p274', 98, 'STELLAN FROSTAD', 'DL', [41, 20, 83, 71, 15, 23, 58, 88, 19], { str: 74 }),
+           P('p275', 95, 'OLAF BIRKELAND', 'DL', [31, 21, 78, 83, 16, 25, 55, 58, 19], { str: 83 }), P('p276', 94, 'JORIS MAKELA', 'DL', [42, 21, 77, 77, 15, 26, 51, 80, 18], { str: 58 }),
+           P('p277', 59, 'SOREN VINTER', 'LB', [67, 37, 68, 73, 97, 32, 84, 62, 73]), P('p278', 48, 'EINAR LUNDQUIST', 'LB', [65, 34, 64, 81, 78, 39, 80, 57, 62]),
+           P('p279', 54, 'HALE THORSEN', 'LB', [56, 30, 65, 85, 66, 34, 70, 62, 44]), P('p280', 52, 'VIGGO ASPLUND', 'LB', [60, 35, 65, 63, 70, 30, 64, 64, 42]),
+           P('p281', 24, 'MIKKO SALONEN', 'CB', [76, 48, 36, 59, 82, 46, 68, 64, 84]), P('p282', 23, 'TEEMU RANTA', 'CB', [83, 47, 37, 45, 64, 49, 58, 63, 77]),
+           P('p283', 36, 'CASPIAN WILDE', 'CB', [65, 38, 32, 44, 76, 40, 59, 47, 64]), P('p284', 30, 'ROALD SKARSGARD', 'CB', [63, 37, 33, 57, 60, 37, 55, 49, 62]),
+           P('p285', 29, 'ARVID NORDIN', 'S', [84, 49, 58, 95, 74, 41, 71, 65, 72]), P('p286', 47, 'PAVEL ZIMA', 'S', [83, 38, 62, 52, 80, 42, 59, 66, 86]),
+           P('p287', 78, 'IGOR KAPLAN', 'DL', [31, 23, 73, 66, 12, 21, 52, 51, 17], { str: 68 }), P('p288', 71, 'BJARNE HOVLAND', 'DL', [36, 20, 71, 58, 18, 27, 45, 69, 20], { str: 48 }) ] },
+
+  // A mind reader at quarterback and the best pair of safeties; an ordinary line and pass rush
+  jokers: { name: 'JOKERS', conf: 'WEST', coach: 'castellan', style: 'SLEIGHT OF HAND', about: 'A brilliant passer and two safeties who take the ball away. Modest pass rush.',
+    kit: { main: '#e64b9c', dark: '#8c1f5a', trim: '#ffe3f1' },
+    qb: P('p289', 8, 'LUCIAN MARCHETTI', 'QB', [62, 30, 20, 19, 15, 58, 96], { str: 81, acc: 93 }),
+    skill: [ P('p290', 17, 'DEVON SPARKS', 'WR', [61, 93, 38, 29, 22, 54, 93]),
+             P('p291', 25, 'ROMEO VALENTINE', 'RB', [81, 87, 53, 34, 15, 83, 70], { sta: 82, str: 67 }),
+             P('p292', 85, 'CORY BIXBY', 'TE', [64, 99, 67, 44, 20, 49, 61], { str: 71 }),
+             P('p293', 14, 'JULES FONTENOT', 'WR', [87, 78, 41, 29, 24, 63, 76]),
+             P('p294', 15, 'MILO CARDOZA', 'WR', [89, 63, 33, 26, 19, 67, 75]) ],
+    bench: [ P('p295', 13, 'ACE LARKSPUR', 'WR', [77, 67, 42, 29, 19, 62, 65]), P('p296', 19, 'DUSTY PENNINGTON', 'WR', [46, 82, 39, 26, 19, 44, 71]),
+             P('p297', 80, 'REX ALCOTT', 'TE', [64, 57, 78, 41, 16, 24, 46], { str: 77 }), P('p298', 36, 'SONNY BELMONT', 'RB', [83, 56, 56, 36, 14, 72, 54], { sta: 80, str: 53 }) ],
+    ol: [ P('p299', 65, 'VICTOR ROMANO', 'LT', [25, 20, 82, 38, 10, 12, 50], { str: 74 }), P('p300', 61, 'GENE HOLLOWELL', 'LG', [23, 20, 70, 34, 10, 14, 36], { str: 82 }),
+          P('p301', 51, 'HARVEY DUNMORE', 'C', [28, 22, 93, 40, 10, 16, 60], { str: 75 }), P('p302', 70, 'TITO BASTIAN', 'RG', [27, 20, 69, 40, 10, 14, 45], { str: 80 }),
+          P('p303', 73, 'ABEL CROWDER', 'RT', [24, 20, 85, 38, 10, 16, 65], { str: 74 }) ],
+    k: K('p304', 5, 'ENZO CARAWAY', 97, 71),
+    def: [ P('p305', 93, 'MONTE SAVOY', 'DL', [45, 20, 76, 68, 18, 28, 62, 89, 20], { str: 79 }), P('p306', 96, 'RICKY DELMONICO', 'DL', [43, 22, 76, 80, 18, 21, 63, 85, 22], { str: 65 }),
+           P('p307', 94, 'LAZARO QUINTERO', 'DL', [28, 24, 77, 84, 17, 22, 62, 61, 20], { str: 73 }), P('p308', 92, 'HUGO TREVINO', 'DL', [35, 20, 77, 78, 14, 19, 46, 63, 17], { str: 68 }),
+           P('p309', 41, 'SOLOMON CREED', 'LB', [65, 33, 66, 88, 94, 36, 88, 70, 80], { type: 'COVERAGE' }), P('p310', 56, 'NIGEL WHITTLE', 'LB', [65, 30, 64, 82, 78, 38, 85, 87, 43]),
+           P('p311', 49, 'PHINEAS SHAWCROSS', 'LB', [64, 31, 66, 86, 55, 40, 86, 70, 43]), P('p312', 54, 'DARBY MCCABE', 'LB', [64, 37, 63, 71, 62, 33, 72, 68, 43]),
+           P('p313', 31, 'JULIUS PACE', 'CB', [83, 55, 39, 55, 75, 52, 78, 60, 99]), P('p314', 24, 'TERRELL FINNERTY', 'CB', [65, 50, 37, 49, 76, 46, 70, 61, 92]),
+           P('p315', 34, 'KEITH MONAGHAN', 'CB', [75, 50, 36, 49, 69, 44, 63, 54, 68]), P('p316', 20, 'LEROY BANKSTON', 'CB', [60, 47, 38, 51, 62, 49, 55, 59, 72]),
+           P('p317', 23, 'CORNELIUS VALE', 'S', [93, 55, 55, 89, 95, 41, 78, 59, 98], { type: 'CENTER FIELD' }), P('p318', 47, 'ORSON GRAVES', 'S', [80, 52, 60, 90, 84, 46, 61, 68, 84]),
+           P('p319', 72, 'BARRETT KNIGHTLY', 'DL', [26, 20, 74, 60, 18, 27, 52, 50, 19], { str: 82 }), P('p320', 76, 'OSWALD PINE', 'DL', [34, 20, 76, 56, 12, 24, 42, 69, 16], { str: 52 }) ] },
+
+  // A quarterback who runs like a back, beside one of the best backs; short of talent nearly everywhere else
+  outlaws: { name: 'OUTLAWS', conf: 'WEST', coach: 'whittaker', style: 'RUN FOR IT', about: 'A star back and the fastest quarterback of all. Little else.',
+    kit: { main: '#8a5a34', dark: '#54331a', trim: '#f6e6cc' },
+    qb: P('p321', 5, 'CASSIDY WILDER', 'QB', [93, 30, 22, 20, 17, 86, 79], { str: 84, acc: 80 }),
+    skill: [ P('p322', 14, 'JESSE HOLLISTER', 'WR', [63, 99, 36, 28, 20, 52, 83]),
+             P('p323', 28, 'WYATT DALTREY', 'RB', [95, 50, 64, 36, 17, 95, 67], { sta: 84, str: 83 }),
+             P('p324', 87, 'TRAVIS BOWIE', 'TE', [76, 87, 60, 39, 19, 53, 52], { str: 68 }),
+             P('p325', 10, 'COLE RAMSEY', 'WR', [76, 76, 31, 24, 21, 77, 80]),
+             P('p326', 11, 'BUTCH LARAMIE', 'WR', [61, 88, 31, 23, 16, 54, 72]) ],
+    bench: [ P('p327', 15, 'CHET MADIGAN', 'WR', [84, 52, 38, 29, 18, 60, 61]), P('p328', 19, 'DALLAS STARKEY', 'WR', [44, 74, 39, 27, 19, 42, 70]),
+             P('p329', 86, 'RHETT CIMARRON', 'TE', [60, 58, 79, 47, 18, 28, 55], { str: 73 }), P('p330', 25, 'LEVI CASTANEDA', 'RB', [77, 41, 58, 34, 14, 63, 60], { sta: 75, str: 93 }) ],
+    ol: [ P('p331', 54, 'BOONE TUCKER', 'LT', [24, 18, 74, 38, 10, 14, 54], { str: 84 }), P('p332', 59, 'JEB HARKNESS', 'LG', [29, 20, 73, 40, 10, 15, 51], { str: 93 }),
+          P('p333', 79, 'ROY MAVERICK', 'C', [25, 21, 79, 39, 11, 17, 47], { str: 75 }), P('p334', 74, 'CLINT BARSTOW', 'RG', [27, 20, 76, 39, 11, 17, 51], { str: 78 }),
+          P('p335', 72, 'GUS WHEELER', 'RT', [27, 19, 78, 39, 10, 15, 43], { str: 75 }) ],
+    k: K('p336', 8, 'ANGUS TEXADA', 80, 72),
+    def: [ P('p337', 92, 'MARSHAL COLFAX', 'DL', [33, 21, 74, 83, 19, 21, 68, 80, 21], { str: 73 }), P('p338', 95, 'EARL SHILOH', 'DL', [45, 21, 74, 65, 18, 22, 62, 91, 20], { str: 68 }),
+           P('p339', 90, 'RUFUS TANNER', 'DL', [32, 21, 78, 72, 13, 22, 55, 63, 19], { str: 77 }), P('p340', 98, 'WADE CHISHOLM', 'DL', [39, 21, 71, 61, 22, 26, 51, 81, 22], { str: 58 }),
+           P('p341', 57, 'TUCKER HAYWOOD', 'LB', [65, 31, 64, 87, 89, 35, 71, 68, 57]), P('p342', 47, 'DOYLE MCGRAW', 'LB', [62, 32, 64, 76, 78, 36, 75, 53, 61]),
+           P('p343', 55, 'AMOS BIRCH', 'LB', [62, 27, 67, 76, 69, 38, 69, 66, 44]), P('p344', 56, 'HANK RIOJA', 'LB', [61, 34, 61, 63, 66, 31, 59, 65, 43]),
+           P('p345', 27, 'QUINN DURANGO', 'CB', [74, 41, 32, 50, 75, 40, 68, 50, 87]), P('p346', 29, 'ELIAS PRESTWICK', 'CB', [76, 39, 33, 46, 73, 40, 64, 48, 71]),
+           P('p347', 20, 'JOAQUIN REYNA', 'CB', [72, 51, 36, 55, 66, 41, 68, 52, 64]), P('p348', 22, 'EMILIO SANTANA', 'CB', [52, 51, 35, 42, 68, 51, 50, 55, 62]),
+           P('p349', 21, 'SHANE LONGMIRE', 'S', [89, 48, 51, 64, 89, 38, 74, 52, 95]), P('p350', 45, 'TRACE REDFORD', 'S', [82, 35, 49, 92, 64, 32, 73, 53, 64]),
+           P('p351', 71, 'BARNEY TULLY', 'DL', [24, 21, 69, 67, 18, 28, 43, 49, 20], { str: 69 }), P('p352', 78, 'CLEM HOBART', 'DL', [35, 20, 69, 58, 14, 23, 49, 72, 16], { str: 43 }) ] },
+
+  // One terrifying end and a blitzing linebacker; a wild arm behind a leaky line
+  hounds: { name: 'HOUNDS', conf: 'EAST', coach: 'raines', style: 'HUNT THE PASSER', about: 'The fiercest pass rusher around. A wild arm behind a leaky line.',
+    kit: { main: '#7d2340', dark: '#4a0f22', trim: '#ffd9a0' },
+    qb: P('p353', 16, 'BRADY KENNARD', 'QB', [66, 29, 20, 21, 15, 55, 70], { str: 90, acc: 77 }),
+    skill: [ P('p354', 18, 'TERRANCE BLUDSOE', 'WR', [61, 94, 35, 28, 19, 52, 95]),
+             P('p355', 25, 'MARQUIS FIELDING', 'RB', [85, 58, 43, 33, 16, 80, 55], { sta: 83, str: 65 }),
+             P('p356', 88, 'PETE HUNTLEY', 'TE', [73, 91, 62, 43, 19, 49, 57], { str: 72 }),
+             P('p357', 12, 'DWIGHT CHASE', 'WR', [95, 68, 42, 28, 24, 64, 75]),
+             P('p358', 13, 'LAMAR TRACEY', 'WR', [57, 84, 29, 22, 18, 53, 80]) ],
+    bench: [ P('p359', 11, 'OTIS GREELEY', 'WR', [82, 53, 38, 28, 20, 63, 70]), P('p360', 15, 'NEIL BASSETT', 'WR', [46, 65, 38, 27, 19, 43, 80]),
+             P('p361', 82, 'STUART RUTLEDGE', 'TE', [51, 74, 66, 42, 20, 44, 55], { str: 73 }), P('p362', 21, 'VERNON HARRIER', 'RB', [76, 61, 50, 35, 16, 79, 50], { sta: 76, str: 45 }) ],
+    ol: [ P('p363', 68, 'CONRAD MASTERS', 'LT', [21, 17, 80, 38, 10, 12, 61], { str: 71 }), P('p364', 63, 'IRVIN POLK', 'LG', [23, 19, 64, 35, 11, 12, 35], { str: 83 }),
+          P('p365', 75, 'WALT GRISWOLD', 'C', [27, 19, 69, 38, 10, 14, 59], { str: 87 }), P('p366', 67, 'DESHAWN COLLIER', 'RG', [23, 19, 80, 39, 10, 14, 64], { str: 70 }),
+          P('p367', 66, 'BERNARD STAFFORD', 'RT', [29, 20, 89, 37, 10, 16, 52], { str: 64 }) ],
+    k: K('p368', 7, 'ALEC POINTER', 83, 72),
+    def: [ P('p369', 96, 'KONRAD FANG', 'DL', [44, 20, 81, 91, 17, 19, 61, 97, 19], { str: 88, type: 'RUSHER' }), P('p370', 91, 'ISAIAH HUNT', 'DL', [46, 19, 79, 77, 18, 26, 64, 95, 19], { str: 72 }),
+           P('p371', 94, 'MOSES GRAYSON', 'DL', [30, 20, 84, 79, 16, 25, 59, 65, 20], { str: 77 }), P('p372', 97, 'LUTHER BOWDEN', 'DL', [28, 23, 75, 75, 15, 20, 65, 62, 18], { str: 68 }),
+           P('p373', 58, 'ROCCO SAVAGE', 'LB', [59, 34, 66, 93, 80, 38, 91, 93, 45]), P('p374', 56, 'TERRY BRISTOW', 'LB', [63, 25, 67, 87, 64, 33, 78, 87, 46]),
+           P('p375', 54, 'MAURICE STALKER', 'LB', [57, 31, 68, 87, 49, 33, 74, 60, 43]), P('p376', 45, 'GERALD FOXE', 'LB', [56, 26, 64, 72, 59, 30, 60, 68, 42]),
+           P('p377', 27, 'KEVON SWIFTWATER', 'CB', [65, 55, 38, 50, 77, 44, 75, 55, 93]), P('p378', 34, 'DARNELL WARDEN', 'CB', [64, 50, 38, 51, 80, 42, 70, 56, 71]),
+           P('p379', 26, 'PATRICK KEEN', 'CB', [61, 52, 37, 56, 75, 40, 65, 52, 61]), P('p380', 28, 'ALONZO TRAPP', 'CB', [71, 49, 36, 42, 55, 41, 57, 51, 56]),
+           P('p381', 35, 'SIMEON ROWE', 'S', [85, 46, 52, 66, 73, 38, 73, 59, 91]), P('p382', 44, 'CALEB BARKER', 'S', [79, 47, 57, 71, 75, 40, 54, 67, 66]),
+           P('p383', 76, 'TROY MASTERSON', 'DL', [26, 21, 71, 67, 14, 23, 47, 41, 18], { str: 82 }), P('p384', 79, 'NATHAN CURRY', 'DL', [40, 22, 73, 53, 13, 20, 48, 70, 17], { str: 49 }) ] }
 };
 for (const id in TEAMS) TEAMS[id].id = id;
+
+/* The conferences: name -> the ids of its teams. */
+export const CONFERENCES = {};
+for (const id in TEAMS) (CONFERENCES[TEAMS[id].conf] ||= []).push(id);
 
 /* The two teams in the current game. 'home' is the one the player runs and 'away' the computer's, whichever clubs they are. */
 export const ROSTER = { home: TEAMS.bears, away: TEAMS.wolves };

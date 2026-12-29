@@ -206,12 +206,20 @@ export function say(text) {
 const ORD = ['', '1ST', '2ND', '3RD', '4TH'];
 const downAndDistance = () => ORD[Math.min(G.down, 4)] + ' & ' + (G.fdY <= TOP_GOAL ? 'GOAL' : yardsToGo());
 
+/* Whether a color (#rrggbb) is too light for white letters. */
+const isLight = c => {
+  const part = i => parseInt(c.slice(i, i + 2), 16);
+  return part(1) * 0.299 + part(3) * 0.587 + part(5) * 0.114 > 190;
+};
 export function updateHud() {
   if (G.sim) return;
   $('hn').textContent = ROSTER.home.name;
   $('an').textContent = ROSTER.away.name;
-  $('hud').style.setProperty('--home', ROSTER.home.kit.main);
-  $('hud').style.setProperty('--away', ROSTER.away.kit.main);
+  for (const side of ['home', 'away']) {
+    const { main, dark } = ROSTER[side].kit;
+    $('hud').style.setProperty('--' + side, main);
+    $('hud').style.setProperty('--' + side + 'Name', isLight(main) ? dark : '#fff');
+  }
   $('sh').textContent = String(G.home).padStart(2, '0');
   $('sa').textContent = String(G.away).padStart(2, '0');
   const trying = G.mode === 'pat' || G.two || (K.active && K.kind === 'xp' && K.phase !== 'result');

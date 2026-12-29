@@ -3,7 +3,7 @@
 import { lockPct } from './awards.js';
 import { $, el } from './constants.js';
 import { TEAMS, listed } from './roster.js';
-import { FINAL, inPlayoffs, isDone, opponent, played, plays, roundOf } from './season.js';
+import { inPlayoffs, isDone, opponent, played, plays, roundOf } from './season.js';
 import { clubs } from './franchise.js';
 import { top } from './office-ui.js';
 import { box } from './parts-ui.js';
@@ -304,7 +304,7 @@ export function playerStats(host, p, book) {
       host.appendChild(
         lines(title, 'WK', p, cols, [
           ...games.map(g => ({
-            pos: post ? (roundOf(book, g.week) === FINAL ? 'F' : 'SF') : g.week,
+            pos: post ? ['', 'WC', 'CF', 'F'][roundOf(book, g.week)] : g.week,
             name: 'VS ' + TEAMS[opponent(g, p.team)].name,
             stats: book.logs[g.id][p.id] || {},
             games: 1

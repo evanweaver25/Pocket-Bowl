@@ -39,8 +39,8 @@ body{font-family:var(--pixel)}
 .lcd::after{content:"";position:absolute;inset:0;background:repeating-linear-gradient(#0000 0 2px,#0003 2px 3px),repeating-linear-gradient(90deg,#0000 0 2px,#0002 2px 3px)}
 .lcd.away,#man{left:auto;right:calc((var(--side) - 91.5*var(--p))/2)}
 #screen[data-mode="title"] :is(#hud,#pills){display:none}
-.team{--c:var(--home)}.team.away{--c:var(--away)}
-.team .tm{background:var(--c);color:#fff;font-size:max(6px,8*var(--p));line-height:1;padding:calc(6*var(--p)) 0 calc(5*var(--p));border-bottom:calc(3*var(--p)) solid var(--c);text-shadow:1px 1px #0008}
+.team{--c:var(--home);--n:var(--homeName)}.team.away{--c:var(--away);--n:var(--awayName)}
+.team .tm{background:var(--c);color:var(--n,#fff);font-size:max(6px,8*var(--p));line-height:1;padding:calc(6*var(--p)) 0 calc(5*var(--p));border-bottom:calc(3*var(--p)) solid var(--c)}
 .team.has .tm{border-color:var(--gold)} /* they have the ball */
 .team b{font-weight:400;font-size:calc(28*var(--p));line-height:1;color:var(--gold);text-shadow:calc(2*var(--p)) calc(2*var(--p)) #000a}
 .team u{display:flex;justify-content:center;gap:calc(3*var(--p));text-decoration:none}

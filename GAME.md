@@ -10,7 +10,7 @@ A retro 11-on-11 football game. Plain ES modules, no build step. Serve the folde
 ## What is in the game
 
 Five formations, handoffs, quarterback runs and scrambles, passes, play action, punts, kickoffs, field goals, extra points and two-point tries; four three-minute
-quarters, three timeouts a half and overtime; fumbles, interceptions and stamina; a chip-tune crowd and music. There are eight
+quarters, three timeouts a half and overtime; fumbles, interceptions and stamina; a chip-tune crowd and music. There are twelve
 teams, each with its own coach: pick yours and the computer's, then play both offense and defense, calling your own defense.
 
 Before a pass, tap a receiver to give one man a hot route: go, slant, hitch or drag, a comeback for a man split wide, an out for the others. A tight end can also be told to block.

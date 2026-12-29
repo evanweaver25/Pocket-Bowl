@@ -6,10 +6,13 @@ import { pop } from './deal-ui.js';
 import { banner, navRow, top } from './office-ui.js';
 import { box, cells, kit, rated } from './parts-ui.js';
 import {
+  ROUNDS,
+  THROUGH,
   finish,
   gamesIn,
   inPlayoffs,
   isDone,
+  isOut,
   lastGame,
   myGame,
   opponent,
@@ -20,11 +23,12 @@ import {
   winner
 } from './season.js';
 import { freshLines } from './records.js';
+import { TEAMS } from './roster.js';
 import { act, button, go, name } from './season-ui.js';
 import { summary } from './teams-ui.js';
 import { showTitle } from './ui.js';
 
-const stage = (s, week) => ['WEEK ' + week + ' OF ' + s.weeks, 'SEMIFINAL', 'TITLE GAME'][roundOf(s, week)];
+const stage = (s, week) => ROUNDS[roundOf(s, week)] || 'WEEK ' + week + ' OF ' + s.weeks;
 /* A final score, the winner first. */
 function score(g) {
   const w = winner(g),
@@ -78,9 +82,10 @@ function gameCard(f) {
   if (!g)
     return box(
       'card do',
-      el('h1', '', 'YOUR SEASON IS OVER'),
+      el('h1', '', isOut(s) ? 'YOUR SEASON IS OVER' : 'A WEEK OFF'),
+      isOut(s) ? null : el('p', '', 'FIRST PLACE GOES STRAIGHT TO THE CONFERENCE FINAL.'),
       act.problem() ? el('p', 'tier1', act.problem()) : null,
-      box('acts', button('gold big', 'SIM THE REST', act.rest))
+      box('acts', button('gold big', isOut(s) ? 'SIM THE REST' : 'SIM THE ' + stage(s, s.week), act.rest))
     );
   const id = opponent(g, s.team),
     r = standings(s).find(x => x.team === id);
@@ -101,15 +106,15 @@ function gameCard(f) {
     id
   );
 }
-/* The standings, with a line under the four who make the playoffs. */
-function table(f, brief) {
+/* A conference's standings, with a line under those who make the playoffs. */
+function table(f, conf, brief) {
   const s = f.season,
     cols = brief ? '5cqh minmax(0,1fr) 13cqh 10cqh' : '5cqh minmax(0,1fr) 13cqh 9cqh 10cqh',
-    t = box('list stand', cells('h', cols, ['#', 'TEAM', 'W-L', ...(brief ? [] : ['PTS']), '+/-']));
-  standings(s).forEach((r, i) => {
+    t = box('list stand', cells('h', cols, ['#', conf, 'W-L', ...(brief ? [] : ['PTS']), '+/-']));
+  standings(s, s.conferences[conf]).forEach((r, i) => {
     const d = (r.pf > r.pa ? '+' : '') + (r.pf - r.pa);
     t.appendChild(
-      cells((r.team === s.team ? 'mine' : '') + (i === 3 ? ' line' : ''), cols, [
+      cells((r.team === s.team ? 'mine' : '') + (i === THROUGH - 1 ? ' line' : ''), cols, [
         i + 1,
         name(r.team),
         r.w + '-' + r.l,
@@ -130,7 +135,7 @@ export function seasonHome(host, f) {
         gameCard(f),
         box('card slim', el('h3', '', 'LAST GAME'), lastLine(f.season), ...freshLines(f).map(t => el('p', 'record', t)))
       ),
-      box('card', table(f, true))
+      box('card', table(f, TEAMS[f.team].conf, true))
     ),
     navRow()
   );
@@ -170,12 +175,12 @@ export function leaguePage(host, f) {
   host.append(
     box(
       'two',
-      box('card', table(f)),
+      box('card stands', ...Object.keys(s.conferences).map(c => table(f, c))),
       box(
         'card games',
-        el('h3', '', post.length ? 'PLAYOFFS' : 'WEEK ' + (done || 1)),
-        ...(post.length ? post : gamesIn(s, done || 1)).map(line),
-        ...(ahead ? [el('h3', '', 'WEEK ' + s.week), ...gamesIn(s, s.week).map(line)] : [])
+        ...(post.length ? [...new Set(post.map(x => x.week))].reverse() : ahead ? [done, s.week] : [done || 1]).flatMap(
+          week => [el('h3', '', ROUNDS[roundOf(s, week)] || 'WEEK ' + week), ...gamesIn(s, week).map(line)]
+        )
       )
     )
   );

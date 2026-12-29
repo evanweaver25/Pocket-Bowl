@@ -3,9 +3,12 @@
 import { LONGEST } from './stats.js';
 
 export const WEEKS = 16; // regular season games in a new season
-/* How far into the playoffs a week is: 0 in the regular season, then the semifinals and the title game. */
-const SEMIS = 1;
-export const FINAL = 2;
+/* How far into the playoffs a week is: 0 in the regular season, then the wild card games, the conference finals and the
+   title game. Three teams go through from each conference, and the first of them skips the wild card. */
+export const WILD = 1,
+  FINAL = 3,
+  THROUGH = 3;
+export const ROUNDS = ['', 'WILD CARD', 'CONFERENCE FINAL', 'TITLE GAME'];
 export const roundOf = (s, week = s.week) => Math.max(0, week - s.weeks);
 export const inPlayoffs = (s, g) => roundOf(s, g.week) > 0;
 
@@ -19,35 +22,41 @@ const shuffle = (list, rng) => {
 };
 const game = (week, i, a, b) => ({ id: 'w' + week + 'g' + i, week, a, b, sa: null, sb: null, ot: false });
 
-/* Every team plays every week. A lap is a round robin, each of the other seven once; the laps repeat, each in an order of
-   its own, until the weeks are full. Nobody meets the same side two weeks running. */
-function schedule(teams, rng = Math.random) {
-  const order = shuffle(teams, rng),
-    n = order.length,
-    rounds = [];
-  for (let r = 0; r < n - 1; r++) {
+/* A round robin: the weeks it takes for everyone to meet everyone once. */
+function roundRobin(order) {
+  const n = order.length;
+  return Array.from({ length: n - 1 }, (_, r) => {
     // the circle method: the first team stays put while the rest go round
     const ring = [order[0], ...order.slice(1).map((_, i) => order[1 + ((i + r) % (n - 1))])];
-    rounds.push(Array.from({ length: n / 2 }, (_, i) => [ring[i], ring[n - 1 - i]]));
-  }
-  const weeks = [...rounds];
-  while (weeks.length < WEEKS) {
-    const lap = shuffle(rounds, rng);
-    if (lap[0] !== weeks[weeks.length - 1]) weeks.push(...lap);
-  }
+    return Array.from({ length: n / 2 }, (_, i) => [ring[i], ring[n - 1 - i]]);
+  });
+}
+/* Every team plays every week: the five others of its conference twice, once in each half of the season, and the six of the
+   other conference once. Nobody meets the same side two weeks running. */
+function schedule(conferences, rng = Math.random) {
+  const [east, west] = Object.values(conferences).map(c => shuffle(c, rng)),
+    rounds = roundRobin(east).map((games, r) => [...games, ...roundRobin(west)[r]]),
+    across = east.map((_, r) => east.map((t, i) => [t, west[(i + r) % west.length]])),
+    half = among => shuffle([...rounds, ...among], rng),
+    first = half(across.slice(0, 3));
+  let second = half(across.slice(3));
+  while (second[0] === first.at(-1)) second = half(across.slice(3));
+  const weeks = [...first, ...second];
   return weeks.slice(0, WEEKS).flatMap((pairs, w) => pairs.map(([a, b], i) => game(w + 1, i, a, b)));
 }
 
-export function newSeason(team, teams, number, rng = Math.random) {
+/* `conferences` is { name: the ids of its teams }. */
+export function newSeason(team, conferences, number, rng = Math.random) {
   return {
     id: 'S' + Date.now().toString(36) + Math.floor(rng() * 1e6).toString(36),
     number,
     team,
     weeks: WEEKS, // a season keeps the length it was started with
-    order: shuffle(teams, rng), // the last tiebreaker, drawn once at the start
-    games: schedule(teams, rng),
+    conferences,
+    order: shuffle(Object.values(conferences).flat(), rng), // the last tiebreaker, drawn once at the start
+    games: schedule(conferences, rng),
     week: 1,
-    seeds: null,
+    seeds: null, // who is in the playoffs: the first three of each conference, best first
     champion: null,
     stats: {}, // player id -> regular season totals, all teams. What awards should be judged on
     post: {}, // the same for the playoffs, never mixed with the regular season
@@ -108,8 +117,9 @@ function breakTie(s, rows) {
   );
 }
 
-export function standings(s) {
-  const rows = s.order.map(t => record(s, t)),
+/* The table of the whole league, or of `among`. */
+export function standings(s, among = s.order) {
+  const rows = s.order.filter(t => among.includes(t)).map(t => record(s, t)),
     wins = [...new Set(rows.map(r => r.w))].sort((a, b) => b - a);
   return wins.flatMap(w =>
     breakTie(
@@ -146,14 +156,17 @@ function advance(s) {
     if (roundOf(s) === FINAL) s.champion = winner(gamesIn(s)[0]);
     else {
       if (s.week === s.weeks) {
-        s.seeds = standings(s)
-          .slice(0, 4)
-          .map(r => r.team);
-        const [a, b, c, d] = s.seeds;
-        s.games.push(game(s.week + 1, 0, a, d), game(s.week + 1, 1, b, c));
-      } else if (roundOf(s) === SEMIS) {
-        const [a, b] = gamesIn(s).map(winner);
-        s.games.push(game(s.week + 1, 0, a, b));
+        const best = Object.values(s.conferences).map(c =>
+          standings(s, c)
+            .slice(0, THROUGH)
+            .map(r => r.team)
+        );
+        s.seeds = best.flat();
+        s.games.push(...best.map(([, b, c], i) => game(s.week + 1, i, b, c)));
+      } else if (roundOf(s)) {
+        const won = gamesIn(s).map(winner);
+        if (roundOf(s) === WILD) s.games.push(...won.map((w, i) => game(s.week + 1, i, s.seeds[i * THROUGH], w)));
+        else s.games.push(game(s.week + 1, 0, ...won));
       }
       s.week++;
     }
@@ -162,15 +175,14 @@ function advance(s) {
 
 /* Out of it: nothing left for your team to play, now or later. */
 export function isOut(s) {
-  if (s.champion || !roundOf(s)) return false;
-  return !gamesIn(s).some(g => plays(g, s.team) && !isDone(g)) && !aliveAfter(s);
+  return !s.champion && !!roundOf(s) && (!s.seeds.includes(s.team) || !!beaten(s));
 }
-// you have won this week's playoff game and wait for the other one
-const aliveAfter = s => gamesIn(s).some(g => isDone(g) && plays(g, s.team) && winner(g) === s.team);
+// the playoff game your team lost
+const beaten = s => s.games.find(g => inPlayoffs(s, g) && isDone(g) && plays(g, s.team) && winner(g) !== s.team);
 
 export function finish(s) {
   if (s.champion === s.team) return 'CHAMPIONS';
   if (s.seeds && !s.seeds.includes(s.team)) return 'MISSED THE PLAYOFFS';
-  const lost = s.games.find(g => inPlayoffs(s, g) && isDone(g) && plays(g, s.team) && winner(g) !== s.team);
-  return lost ? (roundOf(s, lost.week) === FINAL ? 'LOST THE TITLE GAME' : 'LOST IN THE SEMIFINAL') : '';
+  const lost = beaten(s);
+  return lost ? 'LOST THE ' + ROUNDS[roundOf(s, lost.week)] : '';
 }

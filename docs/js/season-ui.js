@@ -220,7 +220,7 @@ function welcome(host) {
         'small',
         'RUN ONE TEAM. GET UNDER THE SALARY CAP, SIGN FREE AGENTS, SET YOUR DEPTH CHART, THEN PLAY ' +
           WEEKS +
-          ' GAMES. THE TOP FOUR MEET IN THE PLAYOFFS.'
+          ' GAMES. THE TOP THREE OF EACH CONFERENCE MAKE THE PLAYOFFS.'
       ),
       button('gold big', 'START A FRANCHISE', () => chooseTeams('franchise'))
     );

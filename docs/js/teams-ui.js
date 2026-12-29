@@ -5,10 +5,10 @@ import { overall, teamOverall, tier } from './overall.js';
 import { startGame } from './game.js';
 import { showSkyPick } from './weather.js';
 import { unlockAudio } from './sound.js';
-import { TEAMS } from './roster.js';
+import { CONFERENCES, TEAMS } from './roster.js';
 import { showTitle } from './ui.js';
 
-export const IDS = ['dragons', 'bears', 'wolves', 'sharks', 'comets', 'vipers', 'owls', 'mules'];
+export const IDS = Object.values(CONFERENCES).flat(); // conference by conference
 
 let mode = 'both', // what is being set up: the game, or one of the test scenarios
   mine = null; // your pick, once made
