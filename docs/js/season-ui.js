@@ -18,7 +18,7 @@ import { freshLines, noteGame } from './records.js';
 import { recordsPage } from './records-ui.js';
 import { quickGame } from './quicksim.js';
 import { ROSTER, TEAMS, setTeams } from './roster.js';
-import { WEEKS, isDone, isOut, lastGame, myGame, opponent, otherGames, plays, recordGame } from './season.js';
+import { WEEKS, isDone, isOut, lastGame, myGame, opponent, otherGames, plays, recordGame, roundOf } from './season.js';
 import { leaders, statTables } from './season-stats.js';
 import { unlockAudio } from './sound.js';
 import { G } from './state.js';
@@ -101,6 +101,19 @@ async function simRest(s, week) {
   for (let g = otherGames(s)[0]; g && (g.week === week || isOut(s)); g = otherGames(s)[0]) await simulate(s, g);
 }
 
+/* The rest of the regular season, yours included. Every game is kept as it ends, so STOP loses nothing: it waits for the
+   week to be over. */
+let toPost = ''; // 'on' while it runs, 'stop' once you have asked it to stop
+async function simSeason(s) {
+  toPost = 'on';
+  try {
+    while (!roundOf(s) && toPost === 'on')
+      for (const { week } = s; s.week === week;) await simulate(s, myGame(s) || otherGames(s)[0]);
+  } finally {
+    toPost = '';
+  }
+}
+
 async function run(work) {
   if (busy) return;
   problem = '';
@@ -161,6 +174,12 @@ export const act = {
   paused: isPaused,
   play: g => (isPaused(g) ? resumeGame() : playMine(franchise.season, g)),
   sim: g => simMine(franchise.season, g),
+  toPlayoffs: () => run(() => simSeason(franchise.season)),
+  stopping: () => toPost, // '' unless the rest of the regular season is being simulated
+  stop() {
+    toPost = 'stop';
+    render();
+  },
   rest: () => run(() => simRest(franchise.season, franchise.season.week)),
   nextYear() {
     G.resume = null;

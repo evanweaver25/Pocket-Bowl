@@ -1,5 +1,5 @@
 /* The franchise between games: its home screen, the league and the menu. */
-import { el } from './constants.js';
+import { btn, el } from './constants.js';
 import { clubs } from './franchise.js';
 import { savedWhere } from './franchise-store.js';
 import { pop } from './deal-ui.js';
@@ -49,7 +49,19 @@ function matchup(f, id) {
 function gameCard(f) {
   const s = f.season,
     g = myGame(s);
-  if (act.busy()) return box('card do', el('h1', '', 'SIMMING'), el('p', '', act.busy()));
+  if (act.busy()) {
+    const season = act.stopping(),
+      me = season && standings(s).find(x => x.team === s.team),
+      stop = season && btn('gold2', season === 'stop' ? 'STOPPING AFTER THIS WEEK' : 'STOP', act.stop);
+    if (stop) stop.disabled = season === 'stop';
+    return box(
+      'card do',
+      season ? el('small', '', stage(s, s.week) + ' - YOU ARE ' + me.w + '-' + me.l) : null,
+      el('h1', '', 'SIMMING'),
+      el('p', '', act.busy()),
+      stop ? box('acts', stop) : null
+    );
+  }
   if (s.champion)
     return kit(
       box(
@@ -81,7 +93,8 @@ function gameCard(f) {
         'acts',
         button('gold big', act.paused(g) ? 'RESUME GAME' : 'PLAY GAME', () => act.play(g)),
         button('gold2', 'SIM GAME', () => act.sim(g))
-      )
+      ),
+      inPlayoffs(s, g) ? null : box('acts', button('gold2', 'SIM TO PLAYOFFS', act.toPlayoffs))
     ),
     id
   );
