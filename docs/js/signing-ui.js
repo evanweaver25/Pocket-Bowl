@@ -1,5 +1,5 @@
 /* Free agents and the draft in one layout, with your team beside the list; every pick so far; and what the winter changed. */
-import { el } from './constants.js';
+import { $, el } from './constants.js';
 import { TERM, pop, quick } from './deal-ui.js';
 import { saveFranchise } from './franchise-store.js';
 import {
@@ -105,6 +105,7 @@ function pickPage(host, f, drafting) {
     found = (drafting ? held(f, 'draft') : pool(f)).filter(p => pos === 'ALL' || groupOf(p.pos) === pos),
     set = g => {
       view.pos = g;
+      $('title').scrollTop = 0; // the new list from its top
       refresh();
     },
     turn = done => () => {

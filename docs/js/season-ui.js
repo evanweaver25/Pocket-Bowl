@@ -40,31 +40,33 @@ export const button = (cls, text, onClick) => {
   return b;
 };
 export const name = id => TEAMS[id].name;
+/* The page is built with the scroll at the top and moved after: iPhone Safari can lose a panel that follows the scroll
+   (the team beside the free agents) when a shorter page is built under an old scroll. */
+function show(y) {
+  $('title').scrollTop = 0;
+  render();
+  $('title').scrollTop = y;
+}
 export function go(page, extra) {
   trail.push({ ...view, y: $('title').scrollTop });
   view = { page, ...extra };
-  render();
-  $('title').scrollTop = 0;
+  show(0);
 }
 /* A page straight from a home screen: BACK leads there. */
 export function jump(page, extra) {
   trail = page === 'hub' ? [] : [{ page: 'hub' }];
   view = { page, ...extra };
-  render();
-  $('title').scrollTop = 0;
+  show(0);
 }
 /* The page opened from the home screen that led to this one, and whether this is a page inside it. */
 export const path = () => ({ from: (trail[1] || view).page, inside: trail.length > 1 });
 export function back() {
   view = trail.pop() || { page: 'hub' };
-  render();
-  $('title').scrollTop = view.y || 0;
+  show(view.y || 0);
 }
 /* Show the page again where it stands, after a tap that changed only what is on it. */
 export function refresh() {
-  const y = $('title').scrollTop;
-  render();
-  $('title').scrollTop = y;
+  show($('title').scrollTop);
 }
 /* The same after a tap that changed the franchise, which is saved. */
 export function changed() {
