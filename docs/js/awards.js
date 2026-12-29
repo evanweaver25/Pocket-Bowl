@@ -1,4 +1,4 @@
-/* The season's awards: MVP (offense), DMVP (defense) and the All-Pro team, from regular season totals. No screen and no
+/* The season's awards: MVP (offense), DMVP (defense) and the two All-Pro teams, from regular season totals. No screen and no
    storage here: give it the players, their totals and the standings. */
 
 import { didSomething } from './stats.js';
@@ -21,6 +21,7 @@ const QB_BOOST = 1.75; // quarterbacks' MVP scores, so that a great year can bea
 const OFFENSE = ['QB', 'RB', 'WR', 'TE'],
   DEFENSE = ['DL', 'LB', 'CB', 'S'],
   STARTERS = { QB: 8, SKILL: 40, DL: 32, LB: 32, CB: 32, S: 16 }; // in the league: who sets the average
+// how many of each position make an All-Pro team; the best are the first team (AP-1), the next as many the second (AP-2)
 const ALL_PRO = { QB: 1, RB: 1, WR: 2, TE: 1, K: 1, DL: 4, LB: 3, CB: 2, S: 2 };
 
 export const lockPct = s => (s.cvr ? Math.round((100 * (s.lck || 0)) / s.cvr) : null);
@@ -68,7 +69,8 @@ export function awards(players, stats, records) {
       list
         .filter(x => x.p.pos === pos)
         .sort((a, b) => b.points - a.points)
-        .slice(0, n)
+        .slice(0, 2 * n)
+        .map((x, i) => ({ ...x, prize: i < n ? 'AP-1' : 'AP-2' }))
     )
   };
 }

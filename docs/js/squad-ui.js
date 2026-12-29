@@ -6,15 +6,11 @@ import { top } from './office-ui.js';
 import { overall } from './overall.js';
 import { LONG, box, money, nameOf, rated, slot, tableRow, tabs } from './parts-ui.js';
 import { LINEMEN, grade, groupOf } from './people.js';
-import { ratingsOf } from './roster-ui.js';
+import { RATES, ratingsOf } from './roster-ui.js';
 import { TEAMS } from './roster.js';
 import { button, changed, go, name, refresh, view } from './season-ui.js';
 
-const OFFENSE = ['QB', 'RB', 'WR', 'TE', 'OL', 'K'],
-  RATES = {
-    off: ['spd', 'str', 'acc', 'cth', 'juk', 'blk', 'awr', 'sta'],
-    def: ['spd', 'str', 'tkl', 'cov', 'bsk', 'prs', 'awr', 'sta']
-  };
+const OFFENSE = ['QB', 'RB', 'WR', 'TE', 'OL', 'K'];
 
 const rateCells = (p, rates) => {
   const has = ratingsOf(p.pos);

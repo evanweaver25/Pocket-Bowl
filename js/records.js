@@ -152,7 +152,7 @@ export function noteYear(f) {
 
 export const NEEDED = 18;
 const POINTS = { mvp: 5, pro: 3, led: 1, title: 1, record: 3 },
-  STARS = 2, // All-Pro years before his titles count
+  STARS = 2, // first-team All-Pro years before his titles count
   OLD = 8; // years before holding a career record counts
 /* Career yards, and the points for reaching the first mark or the second. */
 const CATCHES = ['ryd', 5500, 8000],
@@ -165,7 +165,7 @@ function caseFor(f, p) {
     sum = total(f, p),
     [key, low, high] = YARDS[p.pos] || [],
     mvp = won('MVP') + won('DMVP'),
-    pro = won('ALL-PRO'),
+    pro = won('AP-1'),
     titles = p.past.filter(y => f.years.some(x => x.year === y.year && x.champion === y.team)).length,
     led = p.past.reduce((t, y) => t + n(y, 'led'), 0),
     tops = f.years.length < OLD ? 0 : Object.values(records(f, 'career')).filter(l => l[0]?.id === p.id).length,

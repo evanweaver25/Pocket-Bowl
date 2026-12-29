@@ -31,6 +31,7 @@ import {
 import { toMarket } from './office-ui.js';
 import { overall } from './overall.js';
 import { box, cells, money, payYears, rated, short, some } from './parts-ui.js';
+import { boxed, playerTable } from './player-table.js';
 import { LINEMEN, grade, groupOf } from './people.js';
 import { ratingsOf } from './roster-ui.js';
 import { back, button, changed, refresh, view } from './season-ui.js';
@@ -166,7 +167,6 @@ function fillPop(f, b, close) {
   const list = fillers(f, f.team),
     total = list.reduce((n, x) => n + worth(x.p), 0),
     left = room(f, f.team) - total,
-    cols = '10cqh 1fr 9cqh 9cqh 14cqh',
     y = button('gold big', 'SIGN ' + (list.length > 1 ? 'ALL ' + list.length : 'HIM'), () => {
       view.ask = null;
       if (f.phase === 'market') takeTurn(f, { filled: true });
@@ -176,18 +176,14 @@ function fillPop(f, b, close) {
   y.disabled ||= left < 0;
   b.append(
     el('h2', '', 'FILL ' + some(list.length, 'SPOT')),
-    box(
-      'list',
-      cells('h', cols, ['SPOT', 'CHEAPEST', 'OVR', 'AGE', 'PAY']),
-      ...list.map(({ p, g, n }) =>
-        cells('', cols, [
-          g === 'OL' ? 'OL' : g + n,
-          el('span', 'who', short(p)),
-          rated(overall(p)),
-          p.age,
-          money(worth(p))
-        ])
-      )
+    playerTable(
+      'CHEAPEST',
+      [
+        ['OVR', 11],
+        ['AGE', 10],
+        ['PAY', 13]
+      ],
+      list.map(({ p, g, n }) => ({ p, pos: g === 'OL' ? 'OL' : g + n, vals: [boxed(p), p.age, money(worth(p))] }))
     ),
     box('mcap', el('span', '', 'CAP SPACE REMAINING'), el('b', left < 0 ? 'tier1' : 'tier4', cash(left))),
     box('acts', y, button('', 'CLOSE', close))
@@ -314,9 +310,10 @@ export function drawPop(f) {
     const mine = held(f, f.team);
     b.append(
       el('h2', '', some(mine.length, 'PLAYER') + ' NOT RE-SIGNED'),
-      box(
-        'list',
-        ...mine.map(m => cells('', '1fr 10cqh 10cqh', [el('span', 'who', short(m)), m.pos, rated(overall(m))]))
+      playerTable(
+        'PLAYER',
+        [['OVR', 11]],
+        mine.map(p => ({ p, vals: [boxed(p)] }))
       ),
       foot('LET THEM GO', 'danger', false, () => {
         view.ask = null;

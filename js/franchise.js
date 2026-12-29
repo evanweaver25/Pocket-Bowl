@@ -240,9 +240,11 @@ function squeeze(f, team, out) {
       else break;
     }
 }
-/* A franchise from before the 29 spots. In midseason everyone it has plays on and the empty spots are filled; in the
+/* A franchise from before there were two All-Pro teams, or before the 29 spots. In midseason everyone it has plays on and the empty spots are filled; in the
    offseason your own team keeps those it has too many of until you have chosen (`illegal`). */
 export function upgrade(f) {
+  for (const p of Object.values(f.players))
+    for (const y of p.past) y.won = y.won.map(w => (w === 'ALL-PRO' ? 'AP-1' : w));
   if (f.squad) {
     if (f.phase === 'season') fillAll(f); // begun when there were fewer spots
     return;
@@ -661,7 +663,12 @@ export const yearOf = (s, p, won = []) => ({
 export function closeYear(f) {
   const s = f.season,
     { won } = seasonAwards(s, clubs(f)),
-    prizes = { MVP: won.mvp.slice(0, 1), DMVP: won.dmvp.slice(0, 1), 'ALL-PRO': won.allPro };
+    prizes = {
+      MVP: won.mvp.slice(0, 1),
+      DMVP: won.dmvp.slice(0, 1),
+      'AP-1': won.allPro.filter(x => x.prize === 'AP-1'),
+      'AP-2': won.allPro.filter(x => x.prize === 'AP-2')
+    };
   for (const p of Object.values(f.players))
     if (p.team)
       p.past.push(

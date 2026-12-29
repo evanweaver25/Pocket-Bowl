@@ -3,8 +3,10 @@ import { lockPct, LOCK_MIN } from './awards.js';
 import { el } from './constants.js';
 import { clubs, seasonAwards } from './franchise.js';
 import { top } from './office-ui.js';
-import { box, short } from './parts-ui.js';
-import { name } from './season-ui.js';
+import { box } from './parts-ui.js';
+import { defends } from './people.js';
+import { playerTable } from './player-table.js';
+import { go, name } from './season-ui.js';
 
 /* The numbers behind a score, short. */
 function line({ p, s }) {
@@ -16,27 +18,47 @@ function line({ p, s }) {
   return v('tkl') + ' TKL, ' + v('sck') + ' SK, ' + v('int') + ' INT, ' + v('brk') + ' PBU' + lock;
 }
 
-const position = x => x.p.pos;
+const team = x => x.prize;
 export function awardsPage(host, f) {
   const book = f.season,
     { records, won } = seasonAwards(book, clubs(f));
   const lists = box('two');
-  const list = (title, entries, label) => {
-    const part = el('div', 'sbox stat lead5');
-    part.appendChild(el('h3', '', title));
-    entries.forEach((x, i) => {
-      const r = records[x.p.team],
-        item = el('div', 'award' + (x.p.team === book.team ? ' mine' : '')),
-        who = el('b', '', label(x, i) + ' ' + short(x.p));
-      if (label !== position) who.appendChild(el('small', '', x.p.pos));
-      item.append(who, el('span', '', name(x.p.team) + ' ' + r.w + '-' + r.l + '. ' + line(x)));
-      part.appendChild(item);
-    });
-    lists.appendChild(part);
+  // `place` is what stands at the end of a row; the best get it in green
+  const list = (title, entries, place) => {
+    const best = place(entries[0] || {}, 0);
+    const row = (x, i) => {
+      const r = records[x.p.team];
+      return {
+        p: x.p,
+        sub: line(x),
+        mine: x.p.team === book.team,
+        tap: () => go('player', { id: x.p.id }),
+        vals: [name(x.p.team) + ' ' + r.w + '-' + r.l, el('b', place(x, i) === best ? 'tier4' : '', place(x, i))]
+      };
+    };
+    lists.appendChild(
+      playerTable(
+        title,
+        [
+          ['TEAM', 34],
+          ['', 13]
+        ],
+        entries.map(row)
+      )
+    );
   };
   top(host, f, 'AWARDS');
-  list('MOST VALUABLE PLAYER', won.mvp, (x, i) => (i ? i + 1 + '.' : 'MVP'));
-  list('DEFENSIVE MVP', won.dmvp, (x, i) => (i ? i + 1 + '.' : 'DMVP'));
-  list('ALL-PRO TEAM', won.allPro, position);
+  list('MOST VALUABLE PLAYER', won.mvp, (x, i) => (i ? i + 1 : 'MVP'));
+  list('DEFENSIVE MVP', won.dmvp, (x, i) => (i ? i + 1 : 'DMVP'));
+  list(
+    'ALL-PRO OFFENSE',
+    won.allPro.filter(x => !defends(x.p)),
+    team
+  );
+  list(
+    'ALL-PRO DEFENSE',
+    won.allPro.filter(x => defends(x.p)),
+    team
+  );
   host.appendChild(lists);
 }

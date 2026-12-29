@@ -2,12 +2,12 @@
    which is a season (season.js), and the franchise's clubs. */
 import { lockPct } from './awards.js';
 import { $, el } from './constants.js';
-import { overall } from './overall.js';
 import { TEAMS, listed } from './roster.js';
 import { FINAL, inPlayoffs, isDone, opponent, played, plays, roundOf } from './season.js';
 import { clubs } from './franchise.js';
 import { top } from './office-ui.js';
-import { box, short } from './parts-ui.js';
+import { box } from './parts-ui.js';
+import { boxed, playerTable } from './player-table.js';
 import { defends } from './people.js';
 import { button, go, name, render, view } from './season-ui.js';
 import { row } from './stats.js';
@@ -165,13 +165,9 @@ const WIDTH = {
 }; // or 9.4
 const gridOf = cols => cols.map(c => (WIDTH[c[0]] || 9.4) + 'cqh').join(' ');
 
-/* A row that opens a player's page, at his games. */
-function playerRow(p, cls, grid, cells) {
-  const r = button('srow ' + cls, undefined, () => go('player', { id: p.id, tab: 'stats' }));
-  r.style.gridTemplateColumns = grid;
-  for (const c of cells) r.appendChild(el('span', '', c));
-  return r;
-}
+const columns = cols => cols.map(c => [c[0], (WIDTH[c[0]] || 9.4) * 1.45]);
+/* A tap on a row opens the player's page, at his games. */
+const his = p => () => go('player', { id: p.id, tab: 'stats' });
 
 /* One team's players, with the other teams a tap away. */
 export function statTables(host, f) {
@@ -202,25 +198,21 @@ export function statTables(host, f) {
     return;
   }
   const t = TABLES[statTab],
-    cols = t.cols.filter(c => !(perGame && c[2] === 'total')),
-    grid = '1fr 6.2cqh ' + gridOf(cols),
-    box = el('div', 'sbox stat');
-  box.appendChild(row('h', grid, ['PLAYER', 'OVR', ...cols.map(c => c[0])]));
+    cols = t.cols.filter(c => !(perGame && c[2] === 'total'));
   const men = listed(clubs(f)[team])
     .filter(p => t.who(p))
     .map(p => ({ p, s: b.stats[p.id] || {} }))
     .sort((x, y) => t.sort(y.s) - t.sort(x.s));
-  for (const { p, s } of men) {
-    const cells = cols.map(([, value, count]) =>
-      perGame && count === true ? per(value(s, games), games) : value(s, games, perGame, p)
-    );
-    const line = playerRow(p, 'o', grid, [p.name, overall(p), ...cells]);
-    line.firstChild.appendChild(el('small', '', p.pos));
-    line.dataset.id = p.id;
-    box.appendChild(line);
-  }
+  const value =
+    (p, s) =>
+    ([, get, count]) =>
+      perGame && count === true ? per(get(s, games), games) : get(s, games, perGame, p);
   host.append(
-    box,
+    playerTable(
+      name(team),
+      [['OVR', 11], ...columns(cols)],
+      men.map(({ p, s }) => ({ p, no: true, tap: his(p), vals: [boxed(p), ...cols.map(value(p, s))] }))
+    ),
     el(
       'p',
       'small',
@@ -246,28 +238,28 @@ export function leaders(host, f) {
   top(host, f, 'LEADERS', { also: amounts() });
   halves(host, b);
   const all = IDS.flatMap(team => listed(clubs(f)[team]).map(p => ({ p, team, s: b.stats[p.id] || {} }))),
-    grid = '5cqh 1fr 18cqh 14cqh';
+    cols = [
+      ['TEAM', 22],
+      [perGame ? 'AVG' : 'TOTAL', 14]
+    ];
   for (const [title, key, who] of LEADERS) {
-    const box = el('div', 'sbox stat lead5'),
-      worth = x => (perGame ? n(x.s, key) / (b.games(x.team) || 1) : n(x.s, key)),
+    const worth = x => (perGame ? n(x.s, key) / (b.games(x.team) || 1) : n(x.s, key)),
       best = all
         .filter(x => n(x.s, key) > 0 && (!who || who(x.p)))
         .sort((x, y) => worth(y) - worth(x))
-        .slice(0, SHOWN);
-    box.dataset.key = key;
-    box.appendChild(el('h3', '', title));
-    if (!best.length) box.appendChild(el('p', 'small', 'NONE YET.'));
-    best.forEach((x, i) => {
-      const line = playerRow(x.p, 'o' + (x.team === b.team ? ' mine' : ''), grid, [
-        i + 1,
-        short(x.p),
-        name(x.team),
-        perGame ? worth(x).toFixed(1) : worth(x)
-      ]);
-      line.children[1].appendChild(el('small', '', x.p.pos));
-      box.appendChild(line);
-    });
-    lists.appendChild(box);
+        .slice(0, SHOWN),
+      part = playerTable(
+        title,
+        cols,
+        best.map(x => ({
+          p: x.p,
+          mine: x.team === b.team,
+          tap: his(x.p),
+          vals: [name(x.team), perGame ? worth(x).toFixed(1) : worth(x)]
+        }))
+      );
+    if (!best.length) part.appendChild(el('p', 'small', 'NONE YET.'));
+    lists.appendChild(part);
   }
   host.appendChild(lists);
 }

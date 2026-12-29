@@ -176,31 +176,22 @@ body{font-family:var(--pixel)}
 #season .srow{font-size:2.3cqh}
 #season .srow.mine{color:var(--gold)}
 #season .stat .srow{font-size:2cqh;column-gap:.6cqh}
+#season .log .srow span:nth-child(2){text-align:left}
 #season .small{font-size:1.9cqh;line-height:1.8;color:var(--chalk);opacity:.7}
 #season .tabs{display:grid;grid-template-columns:repeat(5,1fr);gap:1.2cqh}
 #season .tabs.two{grid-template-columns:1fr 1fr}
 #season .tabs.four{grid-template-columns:repeat(4,1fr)}
 /* a player's row, when it opens his game log */
-#title #season button.srow{font-size:2cqh;color:var(--chalk);background:none;border:0;border-bottom:.3cqh solid #1d2735;padding:1.5cqh 0;text-align:left}
-#title #season button.srow.mine{color:#4ade6a}
-#season :is(.lead5,.log) .srow span:nth-child(2){text-align:left}
-#title #season button.srow:is(:hover,:focus-visible){background:#1d2735}
 #title #season .tabs button{font-size:2.2cqh;padding:2.2cqh .4cqh;color:var(--chalk);border-color:#3a4658}
 #title #season .tabs.half button{color:var(--gold)}
 #title #season .tabs button.on{background:var(--gold);border-color:var(--gold);color:var(--ink)}
-#season .award{display:grid;gap:1cqh;font-size:2.3cqh;line-height:1.4;padding:1.6cqh 0;border-bottom:.3cqh solid #1d2735}
-#season .award b{font-weight:400}
-#season .award span{font-size:2cqh;opacity:.8}
-#season .award.mine b{color:#4ade6a}
 /* the franchise's own pages use the whole width */
 #season small{display:block}
 .badge{width:3.6cqh;height:3.6cqh;margin-left:1.2cqh;vertical-align:middle;image-rendering:pixelated}
-.rrow .badge{width:calc(var(--u)*3.6);height:calc(var(--u)*3.6);margin:calc(var(--u)*-1) 0 calc(var(--u)*-1) calc(var(--u)*1)}
 .trow b,.panel b{font-weight:400}
 .panel{flex:1;border:.6cqh solid #3a4658;background:#0e141f;padding:2cqh;font-size:2.4cqh;line-height:1.7;text-align:left;color:var(--chalk);display:flow-root}
 .panel>*+*{margin-top:1.2cqh}
 .rates{display:grid;grid-template-columns:repeat(4,1fr);gap:1cqh}
-.halves{display:grid;grid-template-columns:1fr 1fr;gap:2cqh;align-items:start}
 .trow{display:grid;gap:1cqh;align-items:center;font-size:2.3cqh;color:var(--chalk);padding:.9cqh 1cqh;text-align:center}
 .trow:nth-child(odd){background:#111826}
 .trow.h{font-size:1.8cqh;color:#8d9bb0;background:none;border-bottom:.5cqh solid #3a4658;padding-bottom:1.4cqh}
@@ -391,14 +382,6 @@ body{font-family:var(--pixel)}
 #rbody{flex:1;min-height:0;overflow:auto;touch-action:pan-y;padding-bottom:calc(var(--u)*3)}
 #title #season select{font-family:var(--pixel);font-size:2.1cqh;padding:1.6cqh 2cqh;color:var(--chalk);background:#1d2735;border:.6cqh solid #3a4658;border-radius:0;margin-left:auto}
 .rkey{display:flex;justify-content:flex-end;gap:calc(var(--u)*3.6);font-size:calc(var(--u)*1.8);padding:calc(var(--u)*2) 0 calc(var(--u)*.6)}
-.rrow{display:grid;grid-template-columns:calc(var(--u)*10.8) minmax(0,1fr) calc(var(--u)*13.3) repeat(var(--n),calc(var(--u)*12.8));align-items:center;text-align:center;font-size:calc(var(--u)*3.1);padding:calc(var(--u)*2) 0}
-.rrow:nth-child(odd){background:#111826}
-.rrow.h{position:sticky;top:0;background:#080c12;border-bottom:calc(var(--u)*.6) solid #3a4658;font-size:calc(var(--u)*2.05);color:#8d9bb0;padding:calc(var(--u)*2.6) 0 calc(var(--u)*1.8)}
-.rrow.h span:nth-child(2){text-align:left;font-size:calc(var(--u)*2.3);color:var(--chalk)}
-.rrow:not(.h) .slot{font-size:calc(var(--u)*2.4);color:#7fc4ff}
-.rrow .nm{text-align:left;font-size:calc(var(--u)*2.6);line-height:1.5}
-.rrow small{display:block;font-size:calc(var(--u)*1.8);color:#7fc4ff;margin-top:calc(var(--u)*.5)}
-.rrow .ovr{font-size:calc(var(--u)*3.6);background:#1d2735;margin:0 calc(var(--u)*1.5);padding:calc(var(--u)*1.3) 0}
 #rpop{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;background:rgba(8,12,18,.6)}
 #rpop[hidden]{display:none}
 #rpop .box{position:relative;width:calc(var(--u)*140);max-height:96%;overflow:auto;background:#0e141d;border:calc(var(--u)*.8) solid var(--chalk);box-shadow:calc(var(--u)*1.5) calc(var(--u)*1.5) 0 #000;padding:calc(var(--u)*4) calc(var(--u)*5)}
@@ -554,8 +537,6 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%} /* iPhones held sidewa
 .fran .trow .badge,.fran .trow p.who{line-height:1.5}
 
 .fran .lastg b{white-space:nowrap}
-#title #season.fran .halves .who,#title #season.fran .halves .who button{white-space:nowrap;font-size:2cqh}
-.fran .halves .trow{font-size:2cqh;column-gap:.4cqh}
 .fran .tap{padding-block:1.1cqh!important}.fran .tap .who small{margin-top:.5cqh}
 .fran .pass{display:flex}#title #season.fran .pass button{padding:2.2cqh 1.2cqh;white-space:nowrap}
 .fran .split.a .beside{padding:.8cqh}.fran .split.a .beside>*+*{margin-top:.2cqh}
@@ -582,7 +563,6 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%} /* iPhones held sidewa
 #title #season.fran .nrow.top{color:#8d9bb0;font-size:1.7cqh}
 .fran .nrow>b{text-align:center}.fran .men{gap:.8cqh}
 .fran .card.slim{padding:1.6cqh 2.4cqh}.fran .card.slim>*+*{margin-top:.6cqh}
-.fran .halves .mine{color:var(--gold)}
 #pop.show{position:absolute;z-index:7;inset:0;display:flex;align-items:center;justify-content:center;background:rgba(4,7,12,.78)}
 #pop .box{display:grid;gap:2.4cqh;width:112cqh;max-height:92cqh;overflow:auto;background:#0e141f;border:.8cqh solid var(--chalk);box-shadow:1.4cqh 1.4cqh 0 #000;padding:3.4cqh;text-align:center;color:var(--chalk);font-size:2.3cqh}
 #pop h2{font-weight:400;font-size:3.6cqh;line-height:1.4;color:var(--gold)}
@@ -611,16 +591,13 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%} /* iPhones held sidewa
 #title #season.fran .tt.plist .c button{font-size:calc(var(--u)*1.9);padding:1.7cqh .8cqh}
 
 /* league leaders */
-#season :is(.stat .srow,.lead5 .award) small{display:inline;margin-left:1.2cqh;font-size:1.6cqh;color:#5cb8ff}
 
 .fran .facts{align-content:start}.fran .facts>*+*{margin-top:0}
 
 #season.fran{width:100%}
 .fran .panel{flex:none;align-self:stretch}
 #title #season.fran :is(.tabs,.pick) button.on{background:var(--chalk);border-color:var(--chalk);color:var(--ink)}
-#title #season.fran button.srow{padding:1.5cqh 0;border-color:#1d2735}
 #season.fran .stat .srow{column-gap:1.8cqh}
-.fran .two:has(.lead5){gap:2.4cqh 6cqh}
 .fran .htop h2:has(~.gap){flex:none!important;font-size:2.8cqh!important;white-space:nowrap}
 .fran .htop .badge{margin-left:1.4cqh}
 .fran .htop .chip{padding:.6cqh 1.6cqh;gap:.3cqh;font-size:1.6cqh}.fran .htop .chip b{font-size:3cqh}
@@ -632,12 +609,6 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%} /* iPhones held sidewa
 /* the record book */
 #season .record{color:#4ade6a;font-size:1.9cqh;line-height:1.6}
 #report .record{font-size:2.2cqh;text-align:center;color:#4ade6a}
-#season .hall .trow{font-size:1.9cqh}
-#season .hall .trow.h{font-size:1.6cqh}
-#season .hall .trow>span:first-child{text-align:left}
-#title #season.fran .hall .trow.mine{color:#4ade6a}
-#title #season.fran .books .srow{font-size:2cqh;padding:1.4cqh 0;column-gap:1cqh;white-space:nowrap}
-#title #season.fran .books .srow.mine{color:#4ade6a}
 /* ---------- the 29 spots and the practice squad ---------- */
 .tt.pay .tr2{grid-template-columns:calc(var(--u)*10) minmax(0,1fr) calc(var(--u)*11) calc(var(--u)*8) calc(var(--u)*14) calc(var(--u)*9) calc(var(--u)*12) calc(var(--u)*8) calc(var(--u)*22) calc(var(--u)*15)}
 .tt .c small,.tt .tr2 .c button{white-space:nowrap}
@@ -662,3 +633,22 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%} /* iPhones held sidewa
 .tr2 .nm{overflow:hidden}.fran .nrow small{white-space:nowrap}
 #title #season.fran .nrow.ps{grid-template-columns:14.5cqh minmax(0,1fr) 0 10cqh;margin-top:.8cqh}
 .fran .capb b{white-space:nowrap}.fran .htop .capb{font-size:1.95cqh}
+/* the table for players (player-table.js) */
+.pt{--u:min(1cqh,.46cqw);text-align:left}
+.pr{display:grid;align-items:center;width:100%;min-height:calc(var(--u)*7.6);font-size:calc(var(--u)*2.6);line-height:1.2;color:var(--chalk)}
+#title #season button.pr{font-size:calc(var(--u)*2.6);padding:0;color:var(--chalk);background:none;border:0;text-align:left}
+.pt .pr:nth-child(even),#title #season .pt button.pr:nth-child(even){background:#111826}
+#title #season .pt button.pr:is(:hover,:focus-visible){background:#1d2735}
+.pr.tall{min-height:calc(var(--u)*9.6)}
+.pr.h{min-height:calc(var(--u)*5);font-size:calc(var(--u)*2);color:#8d9bb0;border-bottom:calc(var(--u)*.5) solid #3a4658}
+.pr b{font-weight:400}.pr .dim{color:#56657b}
+.ps{text-align:center;color:#5cb8ff;font-size:calc(var(--u)*2.2)}.pr.low .ps{color:#8d9bb0}.pr.h .ps{color:inherit;font-size:inherit}
+.pn{font-size:calc(var(--u)*2.5);white-space:nowrap}.pr.h .pn{font-size:calc(var(--u)*2.4);color:var(--gold)}.pr.mine .pn{color:var(--gold)}
+.pn em{font-style:normal;color:#8d9bb0;font-size:calc(var(--u)*1.9);margin-left:calc(var(--u)*1.4)}
+.pn small{display:block;margin-top:calc(var(--u)*.9);font-size:calc(var(--u)*1.9);color:#b8c2d2}
+.pc{text-align:center;white-space:nowrap}.pc small{font-size:calc(var(--u)*1.9);color:#7fc4ff}
+.pr.tall .pc{align-self:start;padding-top:calc(var(--u)*1.7)}
+.obox{display:block;background:#1d2735;padding:calc(var(--u)*.6) 0;margin:0 calc(var(--u)*.8)}
+#season .two:has(>.pt){gap:2.4cqh 4cqh;align-items:start}
+#rbody .pt{margin-bottom:calc(var(--u)*2.4)}#rbody .pr.h{position:sticky;top:0;background:#080c12}
+#pop .pt{margin:1cqh 0}

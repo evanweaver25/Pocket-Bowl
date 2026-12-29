@@ -27,12 +27,6 @@ export function cells(cls, cols, list) {
   }
   return r;
 }
-/* His name, which opens his page. */
-export function person(p) {
-  const both = el('span', 'who');
-  both.append(button('link', short(p), () => go('player', { id: p.id })));
-  return both;
-}
 /* Buttons side by side, one of them on; `set` is what a tap changes about the page. */
 export function tabs(list, on, set) {
   const host = el('div', 'pick');

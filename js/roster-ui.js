@@ -2,7 +2,9 @@
 import { archetype } from './archetypes.js';
 import { COACHES, describe } from './coaches.js';
 import { $, btn, el, screenEl } from './constants.js';
-import { overall, tier } from './overall.js';
+import { GROUPS } from './franchise.js';
+import { tier } from './overall.js';
+import { boxed, playerTable } from './player-table.js';
 import { CLUBS, ROSTER, TEAMS, listed } from './roster.js';
 import { IDS } from './teams-ui.js';
 
@@ -24,6 +26,11 @@ const OFFENSE = [
     ['SAFETIES', ['S'], DEFENDER]
   ];
 export const ratingsOf = pos => [...OFFENSE, ...DEFENSE].find(g => g[1].includes(pos))[2];
+/* The columns of a team's ratings, here and on the franchise's team page. */
+export const RATES = {
+  off: ['spd', 'str', 'acc', 'cth', 'juk', 'blk', 'awr', 'sta'],
+  def: ['spd', 'str', 'tkl', 'cov', 'bsk', 'prs', 'awr', 'sta']
+};
 /* The colors the ratings are shown in (style.css). */
 const KEY = ['UNDER 50', '50-65', '66-79', '80-89', '90+'];
 
@@ -31,27 +38,26 @@ let clubs = TEAMS, // the league being looked at
   team = 'dragons',
   defense = false;
 
-const rating = (v, cls = '') => el('span', cls + tier(v), v);
-
-/* A player's line. */
-function row(p, cols) {
-  const r = el('div', 'rrow'),
-    name = el('span', 'nm', p.first + ' ' + p.name),
-    type = archetype(p);
-  r.dataset.name = p.name;
-  name.appendChild(el('em', 'num', p.no));
-  if (type) name.appendChild(el('small', '', type.name));
-  r.append(el('span', 'slot', p.pos), name, rating(overall(p), 'ovr '), ...cols.map(k => rating(p[k])));
-  return r;
-}
-
-function group([title, positions, cols], players) {
-  const box = el('section'),
-    head = el('div', 'rrow h');
-  box.style.setProperty('--n', cols.length);
-  head.append(...['POS', title, 'OVR', ...cols.map(k => k.toUpperCase())].map(t => el('span', '', t)));
-  box.append(head, ...players.filter(p => positions.includes(p.pos)).map(p => row(p, cols)));
-  return box;
+/* A group's table: the ratings in the order of the franchise's team page, a dash where one does nothing for him. */
+function group([title, positions, has], players, rates) {
+  const line = positions.length > 1; // the offensive line, by position
+  return playerTable(
+    title,
+    [['', 24], ['OVR', 11], ...rates.map(k => [k.toUpperCase(), 11])],
+    players
+      .filter(p => positions.includes(p.pos))
+      .map((p, i) => ({
+        p,
+        pos: line ? p.pos : p.pos + (i + 1),
+        low: !line && i >= GROUPS[p.pos].start,
+        no: true,
+        vals: [
+          el('small', '', archetype(p)?.name || ''),
+          boxed(p),
+          ...rates.map(k => (has.includes(k) ? el('b', tier(p[k]), p[k]) : el('b', 'dim', '-')))
+        ]
+      }))
+  );
 }
 
 /* One club's ratings, offense or defense, under the color key. */
@@ -59,13 +65,13 @@ function ratingsList(club, def) {
   const key = el('div', 'rkey'),
     players = listed(club);
   key.append(...KEY.map((text, i) => el('span', 'tier' + (i + 1), text)));
-  return [key, ...(def ? DEFENSE : OFFENSE).map(g => group(g, players))];
+  return [key, ...(def ? DEFENSE : OFFENSE).map(g => group(g, players, RATES[def ? 'def' : 'off']))];
 }
 
 function build() {
   const host = $('rbody');
   host.textContent = '';
-  host.append(...ratingsList(clubs[team], defense, clubs !== TEAMS));
+  host.append(...ratingsList(clubs[team], defense));
   host.scrollTop = 0;
   $('rteam').value = team;
   $('rname').textContent = TEAMS[team].name;

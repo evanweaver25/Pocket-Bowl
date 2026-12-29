@@ -1,6 +1,6 @@
 /* Game stats and the stats screen. */
 import { $, el, screenEl } from './constants.js';
-import { overall } from './overall.js';
+import { boxed, playerTable } from './player-table.js';
 import { ROSTER } from './roster.js';
 
 export const ST = {};
@@ -71,22 +71,19 @@ export const STAB = [
     name: 'RECEIVING',
     cols: ['CATCH', 'YDS', 'DROPS', 'BRK TKL'],
     keys: ['rec', 'ryd', 'drp', 'cbt'],
-    list: () => [...ROSTER.home.skill, ...used()],
-    pos: true
+    list: () => [...ROSTER.home.skill, ...used()]
   },
   {
     name: 'RUSHING',
     cols: ['RUSHES', 'RUSH YDS', 'AVG', 'BRK TKL'],
     keys: ['rush', 'rsyd', 'avg', 'rbt'],
-    list: () => [ROSTER.home.qb, ...ROSTER.home.skill, ...used()],
-    pos: true
+    list: () => [ROSTER.home.qb, ...ROSTER.home.skill, ...used()]
   },
   {
     name: 'DEFENSE',
     cols: ['TKL', 'BRK', 'SACKS', 'INT'],
     keys: ['tkl', 'brk', 'sck', 'int'],
-    list: () => ROSTER.home.def,
-    pos: true
+    list: () => ROSTER.home.def
   }
 ];
 
@@ -109,8 +106,6 @@ function buildStats() {
     host = $('sbody');
   host.textContent = '';
   document.querySelectorAll('.stab').forEach((b, i) => b.classList.toggle('on', i === statTab));
-  const cols = '1fr 6cqh ' + (t.pos ? '6cqh ' : '') + t.cols.map(() => '11.6cqh').join(' ');
-  host.appendChild(row('h', cols, ['PLAYER', 'OVR', ...(t.pos ? ['POS'] : []), ...t.cols]));
   const rows = t
     .list()
     .filter(p => !p.standIn)
@@ -118,12 +113,14 @@ function buildStats() {
   const score = x =>
     statTab === 3 ? x.tkl + x.brk + x.sck + x.int : statTab === 0 ? x.pyd : statTab === 1 ? x.ryd : x.rsyd;
   rows.sort((a, b) => score(b.s) - score(a.s));
-  for (const { p, s } of rows) {
-    const v = t.keys.map(k => (k === 'avg' ? (s.rush ? (s.rsyd / s.rush).toFixed(1) : '-') : s[k] || 0));
-    host.appendChild(
-      row('o', cols, ['#' + p.no + ' ' + p.first[0] + '. ' + p.name, overall(p), ...(t.pos ? [p.pos] : []), ...v])
-    );
-  }
+  const value = s => k => (k === 'avg' ? (s.rush ? (s.rsyd / s.rush).toFixed(1) : '-') : s[k] || 0);
+  host.appendChild(
+    playerTable(
+      'PLAYER',
+      [['OVR', 11], ...t.cols.map(c => [c, 18])],
+      rows.map(({ p, s }) => ({ p, no: true, vals: [boxed(p), ...t.keys.map(value(s))] }))
+    )
+  );
 }
 
 export function toggleStats(on) {

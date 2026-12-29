@@ -22,7 +22,8 @@ import {
 } from './franchise.js';
 import { isLate, top } from './office-ui.js';
 import { overall } from './overall.js';
-import { LONG, box, cells, kit, money, nameOf, person, rated, slot, tableRow } from './parts-ui.js';
+import { LONG, box, kit, money, nameOf, rated, slot, tableRow } from './parts-ui.js';
+import { boxed, playerTable } from './player-table.js';
 import { grade, groupOf } from './people.js';
 import { button, changed, go, name, refresh, view } from './season-ui.js';
 
@@ -160,23 +161,29 @@ export function marketPage(host, f) {
 export function draftPage(host, f) {
   pickPage(host, f, true);
 }
+const his = p => () => go('player', { id: p.id });
 export function picksPage(host, f) {
-  const cols = '10cqh 1fr 1.4fr 10cqh 10cqh 10cqh',
-    list = box('list', cells('h', cols, ['PICK', 'TEAM', 'PLAYER', 'POS', 'OVR', 'POT']));
   top(host, f, 'ALL PICKS');
-  for (const n of [...(f.draft.log || [])].reverse()) {
-    const p = f.players[n.id];
-    list.appendChild(
-      cells(n.team === f.team ? 'mine' : '', cols, [
-        n.number,
-        name(n.team),
-        person(p),
-        groupOf(p.pos),
-        rated(overall(p)),
-        grade(p)
-      ])
+  const cols = [
+      ['OVR', 11],
+      ['POT', 11],
+      ['PICK', 14],
+      ['TEAM', 26]
+    ],
+    list = playerTable(
+      'PLAYER',
+      cols,
+      [...(f.draft.log || [])].reverse().map(n => {
+        const p = f.players[n.id];
+        return {
+          p,
+          pos: groupOf(p.pos),
+          mine: n.team === f.team,
+          tap: his(p),
+          vals: [boxed(p), grade(p), n.number, name(n.team)]
+        };
+      })
     );
-  }
   host.append(list);
 }
 
@@ -184,8 +191,6 @@ export function picksPage(host, f) {
 
 export function changesPage(host, f) {
   const { retired, changes } = f.news,
-    cols = 'minmax(0,1fr) 8cqh 8cqh 8cqh 12cqh',
-    wide = 'minmax(0,1fr) 8cqh 8cqh 8cqh 17cqh',
     ours = Object.keys(changes)
       .map(id => f.players[id])
       .filter(p => p && (p.team === f.team || p.held === f.team))
@@ -195,44 +200,35 @@ export function changesPage(host, f) {
     saveFranchise(f);
   }
   top(host, f, 'PLAYER CHANGES');
+  const moved = p => el('b', changes[p.id] > 0 ? 'tier4' : 'tier1', (changes[p.id] > 0 ? '+' : '') + changes[p.id]);
   host.append(
     box(
-      'two halves',
-      box(
-        'card',
-        el('h3', '', 'CHANGES'),
-        box(
-          'list',
-          cells('h', cols, ['PLAYER', 'POS', 'AGE', 'OVR', '+/-']),
-          ...ours.map(p =>
-            cells('', cols, [
-              person(p),
-              p.pos,
-              p.age,
-              rated(overall(p)),
-              el('b', changes[p.id] > 0 ? 'tier4' : 'tier1', (changes[p.id] > 0 ? '+' : '') + changes[p.id])
-            ])
-          )
-        )
+      'two',
+      playerTable(
+        'CHANGES',
+        [
+          ['OVR', 11],
+          ['AGE', 9],
+          ['+/-', 11]
+        ],
+        ours.map(p => ({ p, tap: his(p), vals: [boxed(p), p.age, moved(p)] }))
       ),
-      box(
-        'card',
-        el('h3', '', 'RETIRED'),
-        box(
-          'list',
-          cells('h', wide, ['PLAYER', 'POS', 'AGE', 'OVR', 'TEAM']),
-          ...[...retired]
-            .sort((a, b) => (b.team === f.team) - (a.team === f.team))
-            .map(p =>
-              cells(p.team === f.team ? 'mine' : '', wide, [
-                el('span', 'who', p.name + (p.honored ? ' - HALL OF FAME' : '')),
-                p.pos,
-                p.age,
-                rated(p.ovr),
-                name(p.team)
-              ])
-            )
-        )
+      playerTable(
+        'RETIRED',
+        [
+          ['OVR', 11],
+          ['AGE', 9],
+          ['TEAM', 20]
+        ],
+        [...retired]
+          .sort((a, b) => (b.team === f.team) - (a.team === f.team))
+          .map(p => ({
+            pos: p.pos,
+            name: p.name,
+            sub: p.honored && 'HALL OF FAME',
+            mine: p.team === f.team,
+            vals: [boxed(p.ovr), p.age, name(p.team)]
+          }))
       )
     )
   );
