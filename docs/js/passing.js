@@ -32,7 +32,8 @@ export function aimTarget() {
   if (len < dead || forward(gx, gy)) return null;
   const bullet = !!a.bullet;
   const pw = clamp((len - dead) / (maxPull - dead), 0, 1),
-    range = 36 + pw * ((bullet ? bulletMax(world.qb) : world.qb.range) - 36);
+    lob = 36 + pw * (world.qb.range - 36),
+    range = bullet ? Math.min(lob, bulletMax(world.qb)) : lob; // the same spot, unless it is beyond a bullet
   return {
     tx: clamp(world.qb.x - (gx / len) * range, 4, W - 4),
     ty: clamp(world.qb.y - (gy / len) * range, 2, WORLD_H - 2),
