@@ -2,7 +2,7 @@
    ever complete and from one version: a file that does not match fails the download, and the old copy carries on. */
 const FILES = {
   "app/app.css": "sha256-YoxluIsagY6dEJr2LiOCCTzWqZDOegNxtC52kOWk7+Q=",
-  "app/app.js": "sha256-OCuC9X/RIgiXd4bHWSX8/ZP8rvvSRxDQWD1r4grK3XY=",
+  "app/app.js": "sha256-Vwgt8W4vKvVYQytZyXX4UCyllHyMMC3tCd3Tgp91Yts=",
   "app/fonts/OFL.txt": "sha256-cFlgwygaV2XswLWb1O18pZ7tFldIB2vC/D6P2/65RLA=",
   "app/fonts/press-start-2p.woff2": "sha256-QhRLl70pQupgbl2IBoTq4Pe+XIBL3Vex+qxajXaZrm4=",
   "app/icons/icon-180.png": "sha256-bCQSV4f6fYFh09uVQNalookvcgAeB7ad7izYNpAXJhk=",
@@ -71,8 +71,8 @@ const FILES = {
   "js/pump.js": "sha256-nd7ToINyX6J3NXt+DWt4wi6Bb88VeIrCy2sbmskh/vs=",
   "js/punt.js": "sha256-CT+hjxI2urpfgrq0kkpgazIskJpC378nAI6XXgPpXa8=",
   "js/quicksim.js": "sha256-nwF+N/fXe5awRMcRGVE9UJzRL8Bc6NxlKk2S/UPYM28=",
-  "js/records-ui.js": "sha256-iIviXeV628gquVb3konIrsirL86Ju9UJ3QgfZNxArD8=",
-  "js/records.js": "sha256-WrCikdpfFIsKcaeJRhtdG2YOPR/UDGPrnwZvJF8Vysc=",
+  "js/records-ui.js": "sha256-R1kl49LImHUdvDit3I2tCV9DgWFPKif5xSZd7bU31O8=",
+  "js/records.js": "sha256-GuQBa4LESV/5UmxSQFCjEpnnsF/+DtjRjfzaNzHagMg=",
   "js/render.js": "sha256-aLM393eXQNhi02YHQXkygUt6WJIbPR9V4tZGu2awQhI=",
   "js/report.js": "sha256-y41RO+bQjUcbYUbcCbqA99K8zsNi9cRxhWbT+vw4SsU=",
   "js/roster-ui.js": "sha256-JoN/G2AZP2fmKoEfvRsxXtbsKLprPG5UWR4OaiXXgKw=",
@@ -106,7 +106,7 @@ const FILES = {
   "manifest.webmanifest": "sha256-2hM+RYMQcrzvJTNmhgWcSN0gF5RAK+ggfouM1edT1kE="
 };
 const PREFIX = 'pocket-bowl-app-',
-  CACHE = PREFIX + '1.63.0-2bc8c45d16',
+  CACHE = PREFIX + '1.64.0-e418c1ed3b',
   full = path => new URL(path, self.registration.scope).href;
 
 self.addEventListener('install', e =>
@@ -116,7 +116,7 @@ self.addEventListener('install', e =>
       try {
         await Promise.all(
           Object.entries(FILES).map(async ([path, integrity]) => {
-            const r = await fetch(full(path) + '?v=1.63.0-2bc8c45d16', { cache: 'reload', integrity });
+            const r = await fetch(full(path) + '?v=1.64.0-e418c1ed3b', { cache: 'reload', integrity });
             if (!r.ok) throw new Error(path);
             await cache.put(full(path), r);
           })

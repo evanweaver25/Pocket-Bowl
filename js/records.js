@@ -151,7 +151,7 @@ export function noteYear(f) {
 /* ---------- the Hall of Fame ---------- */
 
 export const NEEDED = 18;
-const POINTS = { mvp: 5, pro: 3, led: 1, title: 1, record: 3 },
+const POINTS = { mvp: 5, pro: 3, second: 1, led: 1, title: 1, record: 3 },
   STARS = 2, // first-team All-Pro years before his titles count
   OLD = 8; // years before holding a career record counts
 /* Career yards, and the points for reaching the first mark or the second. */
@@ -174,6 +174,7 @@ function caseFor(f, p) {
     points:
       mvp * POINTS.mvp +
       pro * POINTS.pro +
+      won('AP-2') * POINTS.second +
       led * POINTS.led +
       (pro >= STARS ? titles * POINTS.title : 0) +
       tops * POINTS.record +
